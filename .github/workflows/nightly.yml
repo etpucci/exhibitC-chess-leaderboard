@@ -2,8 +2,8 @@ name: Update Nightly Leaderboard
 
 on:
   schedule:
-    # Runs every night at 9:30 PM EAT (18:30 UTC)
-    - cron: '30 18 * * *'
+    # Runs every night at 10:00 PM EAT (19:00 UTC)
+    - cron: '0 19 * * *'
   workflow_dispatch: # Lets you also click a button to run it manually anytime
 
 permissions:
