@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>exhibit CHESS CLUB — Nightly Gauntlet</title>
+  <style>
+    :root { --bg:#0d0f12; --card:#161a20; --text:#f3f5f7; --muted:#9aa3b2; --accent:#22c55e; --border:#262c36; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); padding:20px; }
+    .wrap { max-width:720px; margin:0 auto; }
+    h1 { margin:0 0 4px; font-size:1.5rem; letter-spacing:0.04em; }
+    .sub { color:var(--muted); margin:0 0 20px; font-size:0.95rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
+    table { width:100%; border-collapse:collapse; font-size:0.95rem; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:0.8rem; text-transform:uppercase; }
+    .pts { font-weight:700; color:var(--accent); }
+    .note { color:var(--muted); font-size:0.85rem; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>exhibit CHESS CLUB</h1>
+    <p class="sub">Nightly Gauntlet (Rapid → Blitz → Bullet) · Dec 29 Standings</p>
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Player</th><th>Blitz</th><th>Bullet</th><th>Pts</th><th>TB</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="note" id="meta">Loaded from built-in Dec 29 snapshot.</p>
+    </div>
+  </div>
+  <script>
+    const fallback = [
+      { rank:1, player:"puccithemachine", blitz:"1st (10)", bullet:"2nd (7)", pts:17, tb:5.0 },
+      { rank:2, player:"kidusyz", blitz:"2nd (7)", bullet:"3rd (5)", pts:12, tb:3.0 },
+      { rank:3, player:"Robel2705", blitz:"DNP (0)", bullet:"1st (10)", pts:10, tb:3.0 },
+      { rank:4, player:"MATITOCOLD1", blitz:"3rd (5)", bullet:"4th (3)", pts:8, tb:2.5 },
+      { rank:5, player:"nimo_5", blitz:"4th (3)", bullet:"6th (1)", pts:4, tb:2.5 },
+      { rank:6, player:"RPGamU", blitz:"5th (2)", bullet:"5th (2)", pts:4, tb:2.0 },
+      { rank:7, player:"abenu082", blitz:"DNP (0)", bullet:"7th (0.5)", pts:0.5, tb:0.0 }
+    ];
+    function render(rows, sourceText) {
+      document.getElementById("rows").innerHTML = rows.map(r =>
+        `<tr><td>${r.rank}</td><td>${r.player}</td><td>${r.blitz}</td><td>${r.bullet}</td><td class="pts">${r.pts}</td><td>${r.tb}</td></tr>`
+      ).join("");
+      document.getElementById("meta").textContent = sourceText;
+    }
+    fetch("./leaderboard.json")
+      .then(res => res.ok ? res.json() : Promise.reject())
+      .then(data => render(data.standings || fallback, "Live from leaderboard.json"))
+      .catch(() => render(fallback, "Showing Dec 29 snapshot (leaderboard.json not added yet)."));
+  </script>
+</body>
+</html>
