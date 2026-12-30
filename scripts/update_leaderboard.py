@@ -86,13 +86,15 @@ def load_previous_players():
 
 
 def build_player_list():
-    combined = fetch_club_members() + KNOWN_PLAYERS + load_previous_players()
-    players_by_lower = {}
-    for username in combined:
+    # KNOWN_PLAYERS casing takes priority; then club members; then previous JSON.
+    canonical = {p.lower(): p for p in KNOWN_PLAYERS}
+
+    for username in fetch_club_members() + load_previous_players():
         key = username.strip().lower()
         if key and key not in EXCLUDED_PLAYERS:
-            players_by_lower.setdefault(key, username.strip())
-    return list(players_by_lower.values())
+            canonical.setdefault(key, username.strip())
+
+    return list(canonical.values())
 
 
 def fetch_player_games(username, year, month):
@@ -123,9 +125,12 @@ def tournament_format(game):
 
 
 def score_result(res):
-    if res == "win":
+    if not isinstance(res, str):
+        return 0.0
+    r = res.strip().lower()
+    if r in ("win", "bye"):
         return 1.0
-    if res in (
+    if r in (
         "agreed",
         "repetition",
         "stalemate",
@@ -139,17 +144,27 @@ def score_result(res):
 
 def leg_placement(games, fmt, eligible):
     scores = {}
+    played = set()
+
     for g in games:
         if tournament_format(g) != fmt:
             continue
         for side in ("white", "black"):
-            u = (g.get(side, {}).get("username") or "").lower()
+            raw = g.get(side, {}).get("username")
+            u = (raw or "").strip().lower()
             if not u or u in EXCLUDED_PLAYERS or u not in eligible:
                 continue
-            scores[u] = scores.get(u, 0.0) + score_result(
-                g.get(side, {}).get("result")
-            )
-    ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
+            res = g.get(side, {}).get("result")
+            # Count a player as having participated if they have a real game/bye entry
+            if res:
+                played.add(u)
+            scores[u] = scores.get(u, 0.0) + score_result(res)
+
+    ranked = sorted(
+        ((u, scores[u]) for u in played),
+        key=lambda kv: kv[1],
+        reverse=True,
+    )
     return ranked, scores
 
 
@@ -216,6 +231,8 @@ def main():
                 continue
 
             ranked, scores = leg_placement(games, fmt, eligible)
+            print(f"[{date}] {fmt}: {len(ranked)} ranked players -> {[(display.get(u, u), pts) for u, pts in ranked]}")
+
             for idx, (u, _) in enumerate(ranked):
                 rank = idx + 1
                 name = display.get(u, u)
