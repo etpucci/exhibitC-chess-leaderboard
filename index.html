@@ -117,7 +117,7 @@
         </span>
       </div>
 
-      <div class="mt-4 border-t border-white/10 pt-3 text-xs text-gray-400"><strong class="text-white">Season Standings</strong> · <span id="nightsCountBadge">1 Night Logged</span></div>
+      <div class="mt-4 border-t border-white/10 pt-4 text-xs text-gray-400"><strong class="text-white">Season Standings</strong> · <span id="nightsCountBadge">1 Night Logged</span></div>
     </header>
 
     <!-- Toast / Status Banner -->
@@ -186,15 +186,12 @@
       </div>
     </section>
 
-    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md" aria-label="Tournament history calendar">
-      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📅 Tournament History</h2><div class="flex items-center gap-2"><button id="calPrev" type="button" class="rounded-lg border border-white/15 px-3 py-2">‹</button><span id="calMonth" class="min-w-32 text-center text-sm"></span><button id="calNext" type="button" class="rounded-lg border border-white/15 px-3 py-2">›</button><button id="calToday" type="button" class="rounded-lg border border-emerald-500/40 px-3 py-2 text-emerald-300">Today</button></div></div>
-      <div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-gray-400"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      <div id="calDays" class="mt-2 grid grid-cols-7 gap-1"></div>
-      <div id="calResults" class="mt-4 overflow-x-auto rounded-xl bg-obsidian/60 p-3 text-xs" aria-live="polite"></div>
+    <section aria-label="Tournament calendar" class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📅 Tournament History</h2><div class="flex items-center gap-2"><button id="calPrev" type="button" class="rounded-lg border border-white/15 px-3 py-2">‹</button><span id="calMonth" class="min-w-28 text-center text-sm"></span><button id="calNext" type="button" class="rounded-lg border border-white/15 px-3 py-2">›</button><button id="calToday" type="button" class="rounded-lg border border-emerald-500/40 px-3 py-2 text-emerald-300">Today</button></div></div>
+      <div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-gray-400"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div id="calDays" class="mt-2 grid grid-cols-7 gap-1"></div><div id="calResults" class="mt-4 overflow-x-auto rounded-xl bg-obsidian/60 p-3 text-xs" aria-live="polite"></div>
     </section>
-    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md" aria-label="Average tournament rankings">
-      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📊 Average Tournament Rankings</h2><div class="flex gap-2"><button id="avgWeek" type="button" class="rounded-lg border border-white/15 px-3 py-2">Weekly</button><button id="avgMonth" type="button" class="rounded-lg border border-white/15 px-3 py-2">Monthly</button></div></div>
-      <p id="avgLabel" class="mt-2 text-xs text-gray-400"></p><div id="avgResults" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
+    <section aria-label="Average tournament rankings" class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📊 Average Tournament Rankings</h2><div class="flex gap-2"><button id="avgWeek" type="button" class="rounded-lg border border-white/15 px-3 py-2">Weekly</button><button id="avgMonth" type="button" class="rounded-lg border border-white/15 px-3 py-2">Monthly</button></div></div><p id="avgLabel" class="mt-2 text-xs text-gray-400"></p><div id="avgResults" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
     </section>
     <!-- Scoring Rules Accordion -->
     <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 backdrop-blur-md">
@@ -205,7 +202,7 @@
         aria-controls="rulesPanel"
         class="flex w-full items-center justify-between px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-white/[0.02]"
       >
-        <span>Scoring Rules &amp; Tiebreakers</span>
+        <span>🏆 How Rankings &amp; Points Work</span>
         <svg id="rulesChevron" class="h-4 w-4 text-gray-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
@@ -221,6 +218,13 @@
           <div class="rounded-lg bg-obsidian/80 p-2.5">7th+: <strong class="text-gray-200">0.5 pts</strong></div>
           <div class="rounded-lg bg-obsidian/80 p-2.5">DNP: <strong class="text-gray-500">0 pts</strong></div>
         </div>
+          <div class="mt-4 space-y-3 text-gray-300">
+            <p><strong class="text-ethYellow">🥇 Nightly Champion:</strong> Only your best two placement scores from Rapid, Blitz, and Bullet count, plus any verified bounty. This gives latecomers a chance to win.</p>
+            <p><strong class="text-ethYellow">🏆 Season Champion:</strong> Every tournament placement point earned throughout the season counts, plus verified bounties. Regular participation matters.</p>
+            <p><strong class="text-ethYellow">📊 Weekly &amp; Monthly Rankings:</strong> Rapid, Blitz, and Bullet are ranked separately by average finishing position. Lower is better. Only completed tournaments entered count. More appearances break an average tie.</p>
+            <p><strong class="text-ethYellow">🎯 Rapid Champion Bounty:</strong> +2 points for defeating that night's Rapid winner in an eligible official club tournament game, maximum once per player per night. Only verified wins earn the bonus.</p>
+            <p><strong class="text-ethYellow">⏰ Missed or canceled events:</strong> DNP gives zero placement points, not negative points. Canceled events do not penalize anyone.</p>
+          </div>
         <p class="mt-3 text-gray-400">
           <strong class="text-gray-200">Tiebreaker:</strong> Sum of Swiss game points across legs (e.g. 5.0, 3.0, 2.5). Canceled legs award 0 pts and do not penalize attendance.
         </p>
@@ -242,8 +246,7 @@
     const GRAND_PRIX_POINTS = { 1: 10, 2: 7, 3: 5, 4: 3, 5: 2, 6: 1, 7: 0.5, DNP: 0 };
 
     const DEC_29_NIGHT = {
-      id: 'dec-29',
-      date: '2026-12-29',
+      id: 'dec-29', date: '2026-12-29',
       label: 'Dec 29 Nightly',
       rapidCanceled: true,
       entries: {
@@ -258,8 +261,7 @@
     };
 
     let state = {
-      view: 'season',
-      calMonth: '2026-12', calSelected: '2026-12-29', avgMode: 'week',
+      view: 'season', calMonth: '2026-12', calSelected: '2026-12-29', avgMode: 'week',
       nights: [structuredClone(DEC_29_NIGHT)],
       liveUpdatedAt: null,
       usingLiveJson: false,
@@ -289,7 +291,7 @@
           bulletRank: null,
           totalPts: 0,
           tbGamePts: 0,
-          legsPlayed: 0,
+          legsPlayed: 0, bountyPts: 0,
         });
       }
 
@@ -306,6 +308,7 @@
           row.blitzPts += bzPts;
           row.bulletPts += buPts;
           row.totalPts += rPts + bzPts + buPts;
+            const bounty=Math.min(2,Math.max(0,Number(e.bountyPts)||0));row.totalPts+=bounty;row.bountyPts+=bounty;
           row.tbGamePts += Number(e.tbGamePts) || 0;
 
           if (!night.rapidCanceled && e.rapid !== 'DNP') row.legsPlayed += 1;
@@ -338,14 +341,11 @@
     }
 
     function render() {
-      const standings = computeStandings(state.nights);
-      const singleCanceledRapid = state.nights.length === 1 && state.nights[0].rapidCanceled;
-      document.getElementById('nightsCountBadge').textContent = `${state.nights.length} night(s) logged`;
-      document.getElementById('tableTitle').textContent = 'Season Standings';
-      document.getElementById('tableSubtitle').textContent = 'All tournament placement points + verified bounties · cumulative season';
-      renderPodium(standings, singleCanceledRapid);
-      renderTable(standings, singleCanceledRapid);
-      renderCalendar(); renderAverages();
+      const standings=computeStandings(state.nights), canceled=state.nights.length===1&&state.nights[0].rapidCanceled;
+      document.getElementById('nightsCountBadge').textContent=state.nights.length+' night(s) logged';
+      document.getElementById('tableTitle').textContent='Season Standings';
+      document.getElementById('tableSubtitle').textContent='All tournament placement points + verified bounties · cumulative season';
+      renderPodium(standings,canceled);renderTable(standings,canceled);renderCalendar();renderAverages();
     }
     function renderPodium(standings, singleCanceledRapid) {
       const top3 = standings.slice(0, 3);
@@ -364,6 +364,7 @@
           if (p.rapidPts > 0) badges.push(`Rapid ${p.rapidPts}p`);
           if (p.blitzPts > 0) badges.push(`Blitz ${p.blitzPts}p`);
           if (p.bulletPts > 0) badges.push(`Bullet ${p.bulletPts}p`);
+            if (p.bountyPts > 0) badges.push(`Bounty +${p.bountyPts}p`);
 
           return `
             <article class="rounded-2xl border ${ring} bg-surface/90 p-4 backdrop-blur-md ${glow} ${height}">
@@ -418,9 +419,6 @@
         .join('');
     }
 
-
-
-
     const rulesToggle = document.getElementById('rulesToggle');
     const rulesPanel = document.getElementById('rulesPanel');
     const rulesChevron = document.getElementById('rulesChevron');
@@ -432,7 +430,7 @@
     });
 
     document.getElementById('copyIgBtn').addEventListener('click', () => {
-      const activeNights = state.nights;
+      const activeNights=state.nights;
       const standings = computeStandings(activeNights);
       const [p1, p2, p3] = standings;
       const header = 'exhibit Chess Club — Season Standings';
@@ -469,56 +467,47 @@
       document.getElementById('toastBanner').classList.remove('flex');
     });
 
-    const MIN_DATE = '2026-12-29';
-    function dateOf(n) { const d=String(n.date||n.id||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d+'T12:00:00Z')) ? d : null; }
-    function todayEAT() {return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
-    function renderCalendar() {
-      const [y,m]=state.calMonth.split('-').map(Number), first=new Date(Date.UTC(y,m-1,1));
+    const MIN_DATE='2026-12-29';
+    function dateOf(n){const d=String(n.date||n.id||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&!Number.isNaN(Date.parse(d+'T12:00:00Z'))?d:null;}
+    function todayEAT(){const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const val=k=>parts.find(p=>p.type===k).value;return `${val('year')}-${val('month')}-${val('day')}`;}
+    function renderCalendar(){
+      const [y,m]=state.calMonth.split('-').map(Number),first=new Date(Date.UTC(y,m-1,1));
       document.getElementById('calMonth').textContent=first.toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
-      const grid=document.getElementById('calDays');grid.replaceChildren();
-      for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.appendChild(document.createElement('span'));
+      const grid=document.getElementById('calDays');grid.replaceChildren();for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.appendChild(document.createElement('span'));
       const count=new Date(Date.UTC(y,m,0)).getUTCDate();
       for(let day=1;day<=count;day++){
-        const date=state.calMonth+'-'+String(day).padStart(2,'0'), exists=state.nights.some(n=>dateOf(n)===date);
-        const btn=document.createElement('button');btn.type='button';btn.textContent=day;
-        btn.disabled=date<MIN_DATE || !exists;
-        btn.setAttribute('aria-label',date+(exists?', results available':', no recorded results'));
-        btn.className='rounded-lg py-2 text-xs font-bold '+(date===state.calSelected?'bg-ethYellow text-obsidian':exists?'bg-ethYellow/15 text-ethYellow hover:bg-ethYellow/30':date===todayEAT()?'border border-emerald-500 text-emerald-300':'text-gray-600');
+        const date=state.calMonth+'-'+String(day).padStart(2,'0'),exists=state.nights.some(n=>dateOf(n)===date),btn=document.createElement('button');
+        btn.type='button';btn.textContent=day;btn.disabled=date<MIN_DATE||!exists;btn.setAttribute('aria-label',date+(exists?', results available':', no results'));
+        btn.className='rounded-lg py-2 text-xs font-bold '+(date===state.calSelected?'bg-ethYellow text-obsidian':exists?'bg-ethYellow/15 text-ethYellow':date===todayEAT()?'border border-emerald-500 text-emerald-300':'text-gray-600');
         if(!btn.disabled)btn.addEventListener('click',()=>{state.calSelected=date;renderCalendar();});grid.appendChild(btn);
       }
-      const panel=document.getElementById('calResults'), night=state.nights.find(n=>dateOf(n)===state.calSelected);
+      const panel=document.getElementById('calResults'),night=state.nights.find(n=>dateOf(n)===state.calSelected);
       if(!night){panel.textContent='No recorded tournament results for this date.';return;}
-      const rows=computeStandings([night]);
-      const bestTwo=p=>{const e=night.entries[p]||{};const scores=[rankPts(e.rapid,night.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return scores[0]+scores[1]+Math.min(2,Math.max(0,Number(e.bountyPts)||0));};
-      rows.sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
-      panel.replaceChildren();const h=document.createElement('h3');h.className='font-bold text-white mb-2';h.textContent=state.calSelected+' · Nightly Championship (best 2 + bounty)';panel.appendChild(h);
-      const scroll=document.createElement('div');scroll.className='overflow-x-auto';const table=document.createElement('table');table.className='w-full min-w-[570px] text-left';
-      const tr=document.createElement('tr');['Rank','Player','Rapid','Blitz','Bullet','Bounty','Nightly pts'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.className='border-b border-white/20 p-2 text-gray-400';tr.appendChild(th);});table.appendChild(tr);
-      rows.forEach((r,i)=>{const e=night.entries[r.player]||{},values=['#'+(i+1),r.player,night.rapidCanceled?'Canceled':(e.rapid??'DNP'),e.blitz??'DNP',e.bullet??'DNP',Math.min(2,Math.max(0,Number(e.bountyPts)||0)),bestTwo(r.player)];const row=document.createElement('tr');values.forEach(v=>{const td=document.createElement('td');td.className='border-b border-white/10 p-2';td.textContent=String(v);row.appendChild(td);});table.appendChild(row);});scroll.appendChild(table);panel.appendChild(scroll);
+      const bestTwo=p=>{const e=night.entries[p]||{},pts=[rankPts(e.rapid,night.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+Math.min(2,Math.max(0,Number(e.bountyPts)||0));};
+      const rows=computeStandings([night]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
+      panel.replaceChildren();const h=document.createElement('h3');h.className='font-bold mb-2';h.textContent=state.calSelected+' · Nightly Championship (best 2 + bounty)';panel.appendChild(h);
+      const table=document.createElement('table');table.className='w-full min-w-[570px] text-left';const tr=document.createElement('tr');
+      ['Rank','Player','Rapid','Blitz','Bullet','Bounty','Nightly pts'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.className='border-b border-white/20 p-2 text-gray-400';tr.appendChild(th);});table.appendChild(tr);
+      rows.forEach((r,i)=>{const e=night.entries[r.player]||{},values=['#'+(i+1),r.player,night.rapidCanceled?'Canceled':(e.rapid??'DNP'),e.blitz??'DNP',e.bullet??'DNP',Math.min(2,Math.max(0,Number(e.bountyPts)||0)),bestTwo(r.player)],row=document.createElement('tr');values.forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.className='border-b border-white/10 p-2';row.appendChild(td);});table.appendChild(row);});panel.appendChild(table);
     }
-    function shiftMonth(delta){const [y,m]=state.calMonth.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+delta,1));const key=d.toISOString().slice(0,7);if(key<'2026-12')return;state.calMonth=key;renderCalendar();}
-    document.getElementById('calPrev').addEventListener('click',()=>shiftMonth(-1));
-    document.getElementById('calNext').addEventListener('click',()=>shiftMonth(1));
+    function shiftMonth(delta){const [y,m]=state.calMonth.split('-').map(Number),key=new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);if(key<'2026-12')return;state.calMonth=key;renderCalendar();}
+    document.getElementById('calPrev').addEventListener('click',()=>shiftMonth(-1));document.getElementById('calNext').addEventListener('click',()=>shiftMonth(1));
     document.getElementById('calToday').addEventListener('click',()=>{const t=todayEAT();state.calMonth=t<MIN_DATE?'2026-12':t.slice(0,7);state.calSelected=t<MIN_DATE?MIN_DATE:t;renderCalendar();});
     function renderAverages(){
-      const dated=state.nights.map(n=>({n,d:dateOf(n)})).filter(x=>x.d);
-      const latest=dated.map(x=>x.d).sort().at(-1)||MIN_DATE;
-      const d=new Date(latest+'T12:00:00Z'),start=new Date(d);
+      const dated=state.nights.map(n=>({n,d:dateOf(n)})).filter(x=>x.d),latest=dated.map(x=>x.d).sort().at(-1)||MIN_DATE,d=new Date(latest+'T12:00:00Z'),start=new Date(d);
       if(state.avgMode==='week')start.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));else start.setUTCDate(1);
       const end=new Date(start);if(state.avgMode==='week')end.setUTCDate(start.getUTCDate()+6);else {end.setUTCMonth(start.getUTCMonth()+1);end.setUTCDate(0);}
-      const iso=x=>x.toISOString().slice(0,10), nights=dated.filter(x=>x.d>=iso(start)&&x.d<=iso(end)).map(x=>x.n);
+      const iso=x=>x.toISOString().slice(0,10),nights=dated.filter(x=>x.d>=iso(start)&&x.d<=iso(end)).map(x=>x.n);
       document.getElementById('avgLabel').textContent=`${iso(start)} to ${iso(end)} · ${nights.length} recorded night(s) · Lower average placement wins`;
       for(const [id,mode] of [['avgWeek','week'],['avgMonth','month']])document.getElementById(id).classList.toggle('bg-ethYellow/20',state.avgMode===mode);
       const output=document.getElementById('avgResults');output.replaceChildren();
-      for(const leg of ['rapid','blitz','bullet']){
-        const card=document.createElement('div');card.className='rounded-xl border border-white/10 bg-obsidian/60 p-3';const h=document.createElement('h3');h.className='mb-2 font-bold text-ethYellow capitalize';h.textContent=leg;card.appendChild(h);
-        const rows=PLAYERS.map(player=>{const placements=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return [];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number.isInteger(Number(v))&&Number(v)>0?[Number(v)]:[];});return {player,count:placements.length,avg:placements.reduce((a,b)=>a+b,0)/(placements.length||1)};}).filter(r=>r.count).sort((a,b)=>a.avg-b.avg||b.count-a.count);
+      for(const leg of ['rapid','blitz','bullet']){const card=document.createElement('div');card.className='rounded-xl border border-white/10 bg-obsidian/60 p-3';const h=document.createElement('h3');h.className='mb-2 font-bold text-ethYellow capitalize';h.textContent=leg;card.appendChild(h);
+        const rows=PLAYERS.map(player=>{const placements=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return [];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number.isInteger(Number(v))&&Number(v)>0?[Number(v)]:[];});return {player,count:placements.length,avg:placements.reduce((a,b)=>a+b,0)/(placements.length||1)};}).filter(r=>r.count).sort((a,b)=>a.avg-b.avg||b.count-a.count||a.player.localeCompare(b.player));
         if(!rows.length){const p=document.createElement('p');p.className='text-xs text-gray-400';p.textContent='No results recorded.';card.appendChild(p);}
         rows.forEach((r,i)=>{const p=document.createElement('p');p.className='border-t border-white/10 py-2 text-xs';p.textContent=`#${i+1} ${r.player} · ${r.avg.toFixed(2)} (${r.count} played)`;card.appendChild(p);});output.appendChild(card);
       }
     }
-    document.getElementById('avgWeek').addEventListener('click',()=>{state.avgMode='week';renderAverages();});
-    document.getElementById('avgMonth').addEventListener('click',()=>{state.avgMode='month';renderAverages();});
+    document.getElementById('avgWeek').addEventListener('click',()=>{state.avgMode='week';renderAverages();});document.getElementById('avgMonth').addEventListener('click',()=>{state.avgMode='month';renderAverages();});
     // Merge live GitHub Actions leaderboard.json if today has games
     async function syncLiveJson() {
       try {
@@ -526,11 +515,9 @@
         if (!res.ok) return;
         const data = await res.json();
         if (Array.isArray(data.nights)) {
-          const valid=data.nights.filter(n=>dateOf(n)>=MIN_DATE && n.entries && typeof n.entries==='object');
           const byDate=new Map([[DEC_29_NIGHT.date,structuredClone(DEC_29_NIGHT)]]);
-          valid.forEach(n=>byDate.set(dateOf(n),n));
-          state.nights=Array.from(byDate.values()).sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
-          render();return;
+          data.nights.filter(n=>dateOf(n)>=MIN_DATE&&n.entries&&typeof n.entries==='object').forEach(n=>byDate.set(dateOf(n),n));
+          state.nights=Array.from(byDate.values()).sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));render();return;
         }
         if (!Array.isArray(data.standings)) return;
         const hasTodayGames = data.standings.some((r) => (r.pts || 0) > 0 || (r.tb || 0) > 0);
@@ -555,9 +542,7 @@
           entries,
         };
 
-        if (dateOf(liveNight)>=MIN_DATE && dateOf(liveNight)!==DEC_29_NIGHT.date) {
-          state.nights = [...state.nights.filter(n=>dateOf(n)!==dateOf(liveNight)),liveNight];
-        }
+        if (dateOf(liveNight)>=MIN_DATE && dateOf(liveNight)!==DEC_29_NIGHT.date) state.nights=[...state.nights.filter(n=>dateOf(n)!==dateOf(liveNight)),liveNight];
         state.usingLiveJson = true;
         state.liveUpdatedAt = data.updated_at || 'live';
         render();
