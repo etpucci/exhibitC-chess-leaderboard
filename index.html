@@ -128,60 +128,57 @@
       </div>
     </section>
   </div>
-  <script src="./h2h.js"></script>
+
   <script>
     const PLAYERS = ['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
     const GRAND_PRIX_POINTS = { 1: 10, 2: 7, 3: 5, 4: 3, 5: 2, 6: 1, 7: 0.5, DNP: 0 };
-    const DEC_29_NIGHT = { id: 'dec-29', date: '2026-12-29', label: 'Dec 29 Nightly', rapidCanceled: true, entries: {
-      puccithemachine: { rapid: 'DNP', blitz: 1, bullet: 2, tbGamePts: 5.0 },
-      kidusyz: { rapid: 'DNP', blitz: 3, bullet: 3, tbGamePts: 2.0 },
-      Robel2705: { rapid: 'DNP', blitz: 'DNP', bullet: 1, tbGamePts: 3.0 },
-      MATITOCOLD1: { rapid: 'DNP', blitz: 2, bullet: 4, tbGamePts: 2.5 },
-      nimo_5: { rapid: 'DNP', blitz: 4, bullet: 6, tbGamePts: 0.5 },
-      RPGamU: { rapid: 'DNP', blitz: 5, bullet: 7, tbGamePts: 0.0 },
-      abenu082: { rapid: 'DNP', blitz: 'DNP', bullet: 5, tbGamePts: 0.0 }
-    }};
-    let state = { calMonth: '2026-12', calSelected: '2026-12-29', avgMode: 'week', nights: [structuredClone(DEC_29_NIGHT)], usingLiveJson: false };
+    const DEC_29_NIGHT = {
+      id: 'dec-29', date: '2026-12-29', label: 'Dec 29 Nightly', rapidCanceled: true,
+      entries: {
+        puccithemachine: { rapid: 'DNP', blitz: 1, bullet: 2, tbGamePts: 5.0 },
+        kidusyz:         { rapid: 'DNP', blitz: 3, bullet: 3, tbGamePts: 2.0 },
+        Robel2705:       { rapid: 'DNP', blitz: 'DNP', bullet: 1, tbGamePts: 3.0 },
+        MATITOCOLD1:     { rapid: 'DNP', blitz: 2, bullet: 4, tbGamePts: 2.5 },
+        nimo_5:          { rapid: 'DNP', blitz: 4, bullet: 6, tbGamePts: 0.5 },
+        RPGamU:          { rapid: 'DNP', blitz: 5, bullet: 7, tbGamePts: 0.0 },
+        abenu082:        { rapid: 'DNP', blitz: 'DNP', bullet: 5, tbGamePts: 0.0 }
+      }
+    };
+    const MIN_DATE = '2026-12-29';
     const HUNT_DAY_OVERRIDES = { '2026-12-28': '2027-01-02' };
-    function addDays(date, days) { const d = new Date(date + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
-    function mondayOf(date) { return addDays(date, -((new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7)); }
-    function huntDate(monday) { const hash = [...monday].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7); return HUNT_DAY_OVERRIDES[monday] || addDays(monday, hash % 7); }
-    function dateOf(n) { const d = String(n.date || n.id || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; }
+    let state = { calMonth: '2026-12', calSelected: '2026-12-29', avgMode: 'week', nights: [structuredClone(DEC_29_NIGHT)], usingLiveJson: false };
+    let ALL_GAMES = [];
+    const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+    const mondayOf = d => addDays(d, -((new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7));
+    const huntDate = m => HUNT_DAY_OVERRIDES[m] || addDays(m, [...m].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 7);
+    const dateOf = n => { const d = String(n?.date || n?.id || '').slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; };
     function todayEAT() { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Addis_Ababa', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()); const v = k => p.find(x => x.type === k).value; return `${v('year')}-${v('month')}-${v('day')}`; }
     function rankPts(rank, canceled = false) { if (canceled || rank === 'DNP' || rank == null) return 0; return GRAND_PRIX_POINTS[Number(rank)] ?? 0.5; }
-    function parsePlacementLabel(label) { if (!label || typeof label !== 'string' || label.startsWith('DNP')) return 'DNP'; const m = label.match(/^(\d+)/); return m ? Number(m[1]) : 'DNP'; }
-    function esc(v) { return String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
     function playerName(name) { let known = PLAYERS.find(p => p.toLowerCase() === name.toLowerCase()); if (!known) { PLAYERS.push(name); known = name; } return known; }
     function normalizeEntries(entries) { return Object.fromEntries(Object.entries(entries).map(([name, e]) => [playerName(name), e])); }
-    function showLatestNight() { state.calSelected = dateOf(state.nights.at(-1)); state.calMonth = state.calSelected.slice(0, 7); }
-    function bountyFor(night, entry, player) { const date = dateOf(night), monday = mondayOf(date); return (Number(entry.bountyPts) > 0 && date === huntDate(monday) && player !== huntTarget(monday)) ? 5 : 0; }
+    function bountyFor(night, entry, player) { const d = dateOf(night), m = mondayOf(d); return Number(entry.bountyPts) > 0 && d === huntDate(m) && player !== huntTarget(m) ? 5 : 0; }
     function huntTarget(monday) {
       const last = state.nights.filter(n => dateOf(n) >= addDays(monday, -7) && dateOf(n) < monday);
-      const ranked = PLAYERS.map(player => { const places = last.flatMap(n => ['rapid','blitz','bullet'].filter(leg => !(leg === 'rapid' && n.rapidCanceled)).map(leg => Number(n.entries[player]?.[leg])).filter(v => v > 0)); return { player, count: places.length, avg: places.reduce((a,b)=>a+b,0)/(places.length||1) }; }).filter(r => r.count >= 3).sort((a,b)=>a.avg-b.avg||b.count-a.count||a.player.localeCompare(b.player));
+      const ranked = PLAYERS.map(player => { const places = last.flatMap(n => ['rapid','blitz','bullet'].filter(l => !(l === 'rapid' && n.rapidCanceled)).map(l => Number(n.entries[player]?.[l])).filter(v => v > 0)); return { player, count: places.length, avg: places.reduce((a,b)=>a+b,0)/(places.length||1) }; }).filter(r => r.count >= 3).sort((a,b)=>a.avg-b.avg||b.count-a.count||a.player.localeCompare(b.player));
       if (ranked.length) return ranked[0].player;
       let past = state.nights.filter(n => dateOf(n) < monday); if (!past.length) past = state.nights.slice(0, 1);
       const score = p => past.reduce((s, n) => { const e = n.entries[p] || {}; return s + rankPts(e.rapid, n.rapidCanceled) + rankPts(e.blitz) + rankPts(e.bullet); }, 0);
       return [...PLAYERS].sort((a,b) => score(b) - score(a))[0] || '—';
     }
-    function renderHunt() {
-      const today = todayEAT(), monday = mondayOf(today), day = huntDate(monday);
-      const label = new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
-      document.getElementById('huntTarget').textContent = huntTarget(monday);
-      document.getElementById('huntDay').textContent = day === today ? 'Tonight! Rapid starts 8:30 PM EAT' : day > today ? `Hunt night: ${label}` : 'Hunt finished. Next one appears Monday.';
-    }
     function computeStandings(nightsList) {
       const totals = new Map();
       for (const p of PLAYERS) totals.set(p, { player: p, rapidPts: 0, blitzPts: 0, bulletPts: 0, rapidRank: null, blitzRank: null, bulletRank: null, totalPts: 0, tbGamePts: 0, legsPlayed: 0, bountyPts: 0 });
-      const singleNight = nightsList.length === 1;
+      const single = nightsList.length === 1;
       for (const night of nightsList) for (const p of PLAYERS) {
         const e = night.entries[p] || { rapid: 'DNP', blitz: 'DNP', bullet: 'DNP', tbGamePts: 0 };
-        const rPts = rankPts(e.rapid, night.rapidCanceled), bzPts = rankPts(e.blitz), buPts = rankPts(e.bullet), row = totals.get(p);
-        row.rapidPts += rPts; row.blitzPts += bzPts; row.bulletPts += buPts; row.totalPts += rPts + bzPts + buPts;
-        const bounty = bountyFor(night, e, p); row.totalPts += bounty; row.bountyPts += bounty; row.tbGamePts += Number(e.tbGamePts) || 0;
+        const r = rankPts(e.rapid, night.rapidCanceled), bz = rankPts(e.blitz), bu = rankPts(e.bullet), row = totals.get(p);
+        row.rapidPts += r; row.blitzPts += bz; row.bulletPts += bu; row.totalPts += r + bz + bu;
+        const bn = bountyFor(night, e, p); row.totalPts += bn; row.bountyPts += bn; row.tbGamePts += Number(e.tbGamePts) || 0;
         if (!night.rapidCanceled && e.rapid !== 'DNP') row.legsPlayed++;
         if (e.blitz !== 'DNP') row.legsPlayed++;
         if (e.bullet !== 'DNP') row.legsPlayed++;
-        if (singleNight) { row.rapidRank = night.rapidCanceled ? 'Canceled' : e.rapid; row.blitzRank = e.blitz; row.bulletRank = e.bullet; }
+        if (single) { row.rapidRank = night.rapidCanceled ? 'Canceled' : e.rapid; row.blitzRank = e.blitz; row.bulletRank = e.bullet; }
       }
       return Array.from(totals.values()).sort((a,b) => b.totalPts - a.totalPts || b.tbGamePts - a.tbGamePts || a.player.localeCompare(b.player));
     }
@@ -190,42 +187,22 @@
       if (rank === 'DNP' || rank == null) return `<span class="text-xs text-gray-500">DNP · 0</span>`;
       return `<span class="font-semibold text-gray-200">#${rank}</span> <span class="text-xs text-gray-400">(${pts})</span>`;
     }
+    function renderHunt() {
+      const today = todayEAT(), monday = mondayOf(today), day = huntDate(monday);
+      const label = new Date(day + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
+      document.getElementById('huntTarget').textContent = huntTarget(monday);
+      document.getElementById('huntDay').textContent = day === today ? 'Tonight! Rapid starts 8:30 PM EAT' : day > today ? `Hunt night: ${label}` : 'Hunt finished. Next one appears Monday.';
+    }
     function renderAwards() {
       const night = state.nights.at(-1), rows = computeStandings([night]);
-      const set = (id, text) => document.getElementById(id).textContent = text;
-      const names = list => list.length > 3 ? `${list.length} players tied` : list.map(r => r.player).join(' & ');
+      const set = (id, t) => document.getElementById(id).textContent = t;
+      const names = l => l.length > 3 ? `${l.length} players tied` : l.map(r => r.player).join(' & ');
       const leaders = key => { const max = Math.max(0, ...rows.map(r => r[key])); return { max, list: max > 0 ? rows.filter(r => r[key] === max) : [] }; };
       const iron = leaders('legsPlayed'), top = leaders('tbGamePts'), giants = rows.filter(r => r.bountyPts > 0);
       set('awardIronmanPlayer', names(iron.list) || '—'); set('awardIronmanNote', `Most legs completed (${iron.max}) · ${dateOf(night)}`);
       set('awardGiantPlayer', names(giants) || 'Unclaimed'); set('awardGiantNote', `Beat the bounty target · ${dateOf(night)}`);
       set('awardStreakPlayer', names(top.list) || '—'); set('awardStreakNote', `Most game points (${top.max.toFixed(1)}) · ${dateOf(night)}`);
     }
-    function render() {
-      const standings = computeStandings(state.nights), canceled = state.nights.length === 1 && state.nights[0].rapidCanceled;
-      document.getElementById('nightsCountBadge').textContent = state.nights.length + ' night(s) logged';
-      document.getElementById('tableTitle').textContent = 'Season Standings';
-      document.getElementById('tableSubtitle').textContent = 'All tournament placement points + verified bounties · cumulative season';
-      const top3 = standings.slice(0, 3), order = [{ idx: 1, label: '2nd', medal: '🥈', glow: 'card-glow-silver', ring: 'border-slate-300/30', height: 'sm:pb-4' }, { idx: 0, label: '1st', medal: '🥇', glow: 'card-glow-gold', ring: 'border-ethYellow/40', height: 'sm:pb-7 sm:-mt-2' }, { idx: 2, label: '3rd', medal: '🥉', glow: 'card-glow-bronze', ring: 'border-amber-600/35', height: 'sm:pb-4' }];
-      document.getElementById('podiumGrid').innerHTML = order.map(({ idx, label, medal, glow, ring, height }) => {
-        const p = top3[idx]; if (!p) return '';
-        const badges = [];
-        if (canceled) badges.push('Rapid Canceled');
-        if (p.rapidPts > 0) badges.push(`Rapid ${p.rapidPts}p`);
-        if (p.blitzPts > 0) badges.push(`Blitz ${p.blitzPts}p`);
-        if (p.bulletPts > 0) badges.push(`Bullet ${p.bulletPts}p`);
-        if (p.bountyPts > 0) badges.push(`Bounty +${p.bountyPts}p`);
-        return `<article class="rounded-2xl border ${ring} bg-surface/90 p-4 backdrop-blur-md ${glow} ${height}"><div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase text-gray-300">${medal} ${label} Place</span><span class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-gray-300 tabular-nums">TB ${p.tbGamePts.toFixed(1)}</span></div><div class="mt-3 flex items-baseline justify-between gap-2"><h3 class="truncate text-base font-extrabold text-white">${esc(p.player)}</h3><span class="shrink-0 text-xl font-black text-ethYellow tabular-nums">${p.totalPts} <span class="text-xs font-semibold text-gray-400">pts</span></span></div><div class="mt-2.5 flex flex-wrap gap-1.5">${badges.map(b => `<span class="rounded-md bg-obsidian/80 px-2 py-0.5 text-[10px] font-medium text-gray-300">${b}</span>`).join('')}</div></article>`;
-      }).join('');
-      document.getElementById('standingsBody').innerHTML = standings.map((row, i) => {
-        const rank = i + 1, rankBadge = rank === 1 ? 'text-ethYellow font-black' : rank === 2 ? 'text-slate-200 font-bold' : rank === 3 ? 'text-amber-400 font-bold' : 'text-gray-400';
-        const rapidCell = canceled ? formatLegCell('Canceled', 0, true) : `<span class="text-xs text-gray-300">${row.rapidPts} pts</span>`;
-        const blitzCell = canceled ? formatLegCell(row.blitzRank, row.blitzPts, false) : `<span class="text-xs text-gray-300">${row.blitzPts} pts</span>`;
-        const bulletCell = canceled ? formatLegCell(row.bulletRank, row.bulletPts, false) : `<span class="text-xs text-gray-300">${row.bulletPts} pts</span>`;
-        return `<tr class="hover:bg-white/[0.03]"><td class="px-3.5 py-3 ${rankBadge}">#${rank}</td><td class="px-3.5 py-3 font-semibold text-white">${esc(row.player)}</td><td class="px-3.5 py-3 text-center">${rapidCell}</td><td class="px-3.5 py-3 text-center">${blitzCell}</td><td class="px-3.5 py-3 text-center">${bulletCell}</td><td class="px-3.5 py-3 text-right font-extrabold text-ethYellow">${row.totalPts}</td><td class="px-3.5 py-3 text-right text-gray-300">${row.tbGamePts.toFixed(1)}</td></tr>`;
-      }).join('');
-      renderCalendar(); renderAverages(); renderAwards(); renderHunt();
-    }
-    const MIN_DATE = '2026-12-29';
     function renderCalendar() {
       const [y, m] = state.calMonth.split('-').map(Number), first = new Date(Date.UTC(y, m - 1, 1));
       document.getElementById('calMonth').textContent = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -241,6 +218,37 @@
       }
       const panel = document.getElementById('calResults'), night = state.nights.find(n => dateOf(n) === state.calSelected);
       if (!night) { panel.textContent = 'No recorded tournament results for this date.'; return; }
-      const bestTwo = p => { const e = night.entries[p] || {}, pts = [rankPts(e.rapid, night.rapidCanceled), rankPts(e.blitz), rankPts(e.bullet)].sort((a,b) => b - a); return pts[0] + pts[1] + bountyFor(night, e, p); };
+      const bestTwo = p => { const e = night.entries[p] || {}, pts = [rankPts(e.rapid, night.rapidCanceled), rankPts(e.blitz), rankPts(e.bullet)].sort((a,b)=>b-a); return pts[0] + pts[1] + bountyFor(night, e, p); };
       const rows = computeStandings([night]).sort((a,b) => bestTwo(b.player) - bestTwo(a.player) || b.tbGamePts - a.tbGamePts);
-      panel.innerHTML = `<h3 class="font-bold mb-2">${state.calSelected} · Nightly Championship (best
+      panel.innerHTML = `<h3 class="font-bold mb-2">${state.calSelected} · Nightly Championship</h3>` + rows.map((r, i) => `<div class="border-t border-white/10 py-1">#${i+1} ${esc(r.player)} — ${bestTwo(r.player)} pts (TB ${r.tbGamePts.toFixed(1)})</div>`).join('');
+    }
+    function renderAverages() {
+      const dated = state.nights.map(n => ({ n, d: dateOf(n) })).filter(x => x.d);
+      const latest = dated.map(x => x.d).sort().at(-1) || MIN_DATE, d = new Date(latest + 'T12:00:00Z'), start = new Date(d);
+      if (state.avgMode === 'week') start.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); else start.setUTCDate(1);
+      const end = new Date(start); if (state.avgMode === 'week') end.setUTCDate(start.getUTCDate() + 6); else { end.setUTCMonth(start.getUTCMonth() + 1); end.setUTCDate(0); }
+      const iso = x => x.toISOString().slice(0, 10), nights = dated.filter(x => x.d >= iso(start) && x.d <= iso(end)).map(x => x.n);
+      document.getElementById('avgLabel').textContent = `${iso(start)} to ${iso(end)} · ${nights.length} recorded night(s)`;
+      for (const [id, mode] of [['avgWeek','week'],['avgMonth','month']]) document.getElementById(id).classList.toggle('bg-ethYellow/20', state.avgMode === mode);
+      const out = document.getElementById('avgResults'); out.replaceChildren();
+      for (const leg of ['rapid','blitz','bullet']) {
+        const card = document.createElement('div'); card.className = 'rounded-xl border border-white/10 bg-obsidian/60 p-3';
+        const rows = PLAYERS.map(player => { const pl = nights.flatMap(n => { if (leg === 'rapid' && n.rapidCanceled) return []; const v = n.entries[player]?.[leg]; return v !== 'DNP' && Number(v) > 0 ? [Number(v)] : []; }); return { player, count: pl.length, avg: pl.reduce((a,b)=>a+b,0)/(pl.length||1) }; }).filter(r => r.count >= 3).sort((a,b)=>a.avg-b.avg||b.count-a.count);
+        card.innerHTML = `<h3 class="mb-2 font-bold text-ethYellow capitalize">${leg}</h3>` + (rows.length ? rows.map((r,i)=>`<p class="border-t border-white/10 py-2 text-xs">#${i+1} ${esc(r.player)} · ${r.avg.toFixed(2)} (${r.count})</p>`).join('') : '<p class="text-xs text-gray-400">No player has 3 appearances yet.</p>');
+        out.appendChild(card);
+      }
+    }
+    function render() {
+      const standings = computeStandings(state.nights), canceled = state.nights.length === 1 && state.nights[0].rapidCanceled;
+      document.getElementById('nightsCountBadge').textContent = state.nights.length + ' night(s) logged';
+      const top3 = standings.slice(0, 3), order = [{ idx: 1, label: '2nd', medal: '🥈', glow: 'card-glow-silver', ring: 'border-slate-300/30', height: 'sm:pb-4' }, { idx: 0, label: '1st', medal: '🥇', glow: 'card-glow-gold', ring: 'border-ethYellow/40', height: 'sm:pb-7 sm:-mt-2' }, { idx: 2, label: '3rd', medal: '🥉', glow: 'card-glow-bronze', ring: 'border-amber-600/35', height: 'sm:pb-4' }];
+      document.getElementById('podiumGrid').innerHTML = order.map(({ idx, label, medal, glow, ring, height }) => {
+        const p = top3[idx]; if (!p) return '';
+        const badges = [];
+        if (canceled) badges.push('Rapid Canceled');
+        if (p.rapidPts > 0) badges.push(`Rapid ${p.rapidPts}p`);
+        if (p.blitzPts > 0) badges.push(`Blitz ${p.blitzPts}p`);
+        if (p.bulletPts > 0) badges.push(`Bullet ${p.bulletPts}p`);
+        return `<article class="rounded-2xl border ${ring} bg-surface/90 p-4 backdrop-blur-md ${glow} ${height}"><div class="flex items-center justify-between"><span class="text-xs font-extrabold uppercase text-gray-300">${medal} ${label} Place</span><span class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-gray-300">TB ${p.tbGamePts.toFixed(1)}</span></div><div class="mt-3 flex items-baseline justify-between gap-2"><h3 class="truncate text-base font-extrabold text-white">${esc(p.player)}</h3><span class="shrink-0 text-xl font-black text-ethYellow">${p.totalPts} <span class="text-xs font-semibold text-gray-400">pts</span></span></div><div class="mt-2.5 flex flex-wrap gap-1.5">${badges.map(b => `<span class="rounded-md bg-obsidian/80 px-2 py-0.5 text-[10px] font-medium text-gray-300">${b}</span>`).join('')}</div></article>`;
+      }).join('');
+      document.getElementById('standingsBody').innerHTML = standings.map
