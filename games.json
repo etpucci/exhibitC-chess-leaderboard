@@ -1,0 +1,213 @@
+{
+  "updated_at": "2026-12-30 19:38 EAT",
+  "games": [
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191210529098",
+      "end_time": 1798566789,
+      "time_class": "bullet",
+      "white": {
+        "username": "puccithemachine",
+        "result": "checkmated"
+      },
+      "black": {
+        "username": "Robel2705",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191210529104",
+      "end_time": 1798566714,
+      "time_class": "bullet",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "win"
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "timeout"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191210084110",
+      "end_time": 1798566633,
+      "time_class": "bullet",
+      "white": {
+        "username": "kidusyz",
+        "result": "timeout"
+      },
+      "black": {
+        "username": "Robel2705",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191210084122",
+      "end_time": 1798566451,
+      "time_class": "bullet",
+      "white": {
+        "username": "RPGamU",
+        "result": "timeout"
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191209946502",
+      "end_time": 1798566370,
+      "time_class": "bullet",
+      "white": {
+        "username": "Robel2705",
+        "result": "win"
+      },
+      "black": {
+        "username": "abenu082",
+        "result": "timeout"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191209946480",
+      "end_time": 1798566364,
+      "time_class": "bullet",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win"
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "timeout"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31370382",
+      "url": "https://www.chess.com/game/live/191209946478",
+      "end_time": 1798566363,
+      "time_class": "bullet",
+      "white": {
+        "username": "nimo_5",
+        "result": "timeout"
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191208028218",
+      "end_time": 1798565581,
+      "time_class": "blitz",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "timevsinsufficient"
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "timevsinsufficient"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191208028222",
+      "end_time": 1798565366,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win"
+      },
+      "black": {
+        "username": "RPGamU",
+        "result": "timeout"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191207357796",
+      "end_time": 1798565164,
+      "time_class": "blitz",
+      "white": {
+        "username": "kidusyz",
+        "result": "timeout"
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191207357798",
+      "end_time": 1798565163,
+      "time_class": "blitz",
+      "white": {
+        "username": "nimo_5",
+        "result": "timeout"
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "win"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191206872468",
+      "end_time": 1798564773,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win"
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "resigned"
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31370372",
+      "url": "https://www.chess.com/game/live/191206872470",
+      "end_time": 1798564758,
+      "time_class": "blitz",
+      "white": {
+        "username": "RPGamU",
+        "result": "checkmated"
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "win"
+      }
+    }
+  ]
+}
