@@ -27,16 +27,14 @@ HEADERS = {
 }
 ALLOWED_TIME_CLASSES = ("rapid", "blitz", "bullet")
 
-# Tournament URL substrings that count as official Exhibit C events.
-# Add one entry per tournament ID you run (or use the slug pattern).
-# Example: "exhibit-bullet-31370382" matches the URL you sent.
-EXHIBIT_TOURNAMENT_MARKERS = [
+EXHIBIT_MARKERS = (
+    "exhibit-rapid",
+    "exhibit-blitz",
+    "exhibit-bullet",
     "exhibit-bullet-",
-    "exhibit-blitz-",
     "exhibit-rapid-",
-    "exhibit-gauntlet-",
-    # add more exact IDs here if the slug pattern changes
-]
+    "exhibit-blitz-",
+)
 
 
 def fetch_json(url):
@@ -48,7 +46,6 @@ def fetch_json(url):
 def fetch_club_members():
     url = f"https://api.chess.com/pub/club/{CLUB_SLUG}/members"
     data = fetch_json(url)
-
     players_by_lower = {}
     for bucket in ("weekly", "monthly", "all_time"):
         members = data.get(bucket)
@@ -58,11 +55,8 @@ def fetch_club_members():
             username = member.get("username") if isinstance(member, dict) else None
             if isinstance(username, str) and username.strip():
                 players_by_lower.setdefault(username.strip().lower(), username.strip())
-
     if not players_by_lower:
-        raise RuntimeError(
-            "Chess.com returned no club members. Refusing to overwrite leaderboard.json."
-        )
+        raise RuntimeError("No club members returned. Refusing to overwrite leaderboard.json.")
     return list(players_by_lower.values())
 
 
@@ -72,7 +66,6 @@ def load_previous_players():
         return []
     with path.open("r", encoding="utf-8") as f:
         old_data = json.load(f)
-
     players = []
     for night in old_data.get("nights", []) or []:
         entries = night.get("entries", {}) if isinstance(night, dict) else {}
@@ -97,55 +90,48 @@ def build_player_list():
 
 
 def fetch_player_games(username, year, month):
-    url = (
-        f"https://api.chess.com/pub/player/{username.lower()}"
-        f"/games/{year}/{month:02d}"
-    )
+    url = f"https://api.chess.com/pub/player/{username.lower()}/games/{year}/{month:02d}"
     return fetch_json(url).get("games", [])
 
 
 def is_exhibit_tournament(game):
     url = (game.get("tournament") or "").lower()
-    if not url:
-        return False
-    return any(marker in url for marker in EXHIBIT_TOURNAMENT_MARKERS)
+    return bool(url) and any(m in url for m in EXHIBIT_MARKERS)
 
 
-def tournament_key(game):
-    """Stable key for grouping games into one tournament night."""
-    url = game.get("tournament") or ""
-    # e.g. https://www.chess.com/tournament/live/exhibit-bullet-31370382
-    return url.rstrip("/").split("/")[-1] or url
+def tournament_format(game):
+    url = (game.get("tournament") or "").lower()
+    tc = (game.get("time_class") or "").lower()
+    if "rapid" in url or tc == "rapid":
+        return "rapid"
+    if "blitz" in url or tc == "blitz":
+        return "blitz"
+    if "bullet" in url or tc == "bullet":
+        return "bullet"
+    return None
 
 
 def score_result(res):
     if res == "win":
         return 1.0
     if res in (
-        "agreed",
-        "repetition",
-        "stalemate",
-        "insufficient",
-        "50move",
-        "timevsinsufficient",
+        "agreed", "repetition", "stalemate", "insufficient",
+        "50move", "timevsinsufficient",
     ):
         return 0.5
     return 0.0
 
 
-def leg_placement(games, time_class, eligible):
-    """Placement points for one leg (one tournament, one time_class)."""
+def leg_placement(games, fmt, eligible):
     scores = {}
     for g in games:
-        if g.get("time_class") != time_class:
+        if tournament_format(g) != fmt:
             continue
         for side in ("white", "black"):
             u = (g.get(side, {}).get("username") or "").lower()
             if not u or u in EXCLUDED_PLAYERS or u not in eligible:
                 continue
-            scores[u] = scores.get(u, 0.0) + score_result(
-                g.get(side, {}).get("result")
-            )
+            scores[u] = scores.get(u, 0.0) + score_result(g.get(side, {}).get("result"))
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     return ranked, scores
 
@@ -158,8 +144,8 @@ def main():
     eligible = {p.lower() for p in players}
     display = {p.lower(): p for p in players}
 
-    # Collect all official tournament games across members.
-    tournaments = {}  # key -> {"url": ..., "games": {...}}
+    # Group all valid Exhibit C tournament games by date (EAT)
+    games_by_date = {}
     seen_games = set()
 
     for player in players:
@@ -176,11 +162,10 @@ def main():
                 continue
             if not is_exhibit_tournament(g):
                 continue
-            tc = g.get("time_class")
-            if tc not in ALLOWED_TIME_CLASSES:
+            fmt = tournament_format(g)
+            if fmt not in ALLOWED_TIME_CLASSES:
                 continue
 
-            # ensure every participant is known
             for side in ("white", "black"):
                 raw = g.get(side, {}).get("username")
                 key = (raw or "").strip().lower()
@@ -190,85 +175,42 @@ def main():
                     players.append(raw.strip())
 
             seen_games.add(gid)
-            tkey = tournament_key(g)
-            t = tournaments.setdefault(tkey, {"url": g.get("tournament"), "games": []})
-            t["games"].append(g)
+            end_time = g.get("end_time") or 0
+            date = datetime.fromtimestamp(end_time, tz=EAT).strftime("%Y-%m-%d") if end_time else now_eat.strftime("%Y-%m-%d")
+            games_by_date.setdefault(date, []).append(g)
 
-    # Build one night per tournament.
+    # Build one merged night per calendar date
     nights = []
-    for tkey, t in tournaments.items():
-        games = t["games"]
-        present_classes = {g.get("time_class") for g in games}
-
-        # Determine night date: use latest end_time among games (EAT).
-        end_times = [g.get("end_time", 0) for g in games if g.get("end_time")]
-        if end_times:
-            date = datetime.fromtimestamp(max(end_times), tz=EAT).strftime("%Y-%m-%d")
-        else:
-            date = now_eat.strftime("%Y-%m-%d")
+    for date in sorted(games_by_date):
+        games = games_by_date[date]
+        present_formats = {tournament_format(g) for g in games}
 
         night = {
             "date": date,
-            "label": f"{date} · {tkey}",
-            "rapidCanceled": "rapid" not in present_classes,
+            "label": f"{date} Nightly",
+            "rapidCanceled": "rapid" not in present_formats,
             "entries": {},
         }
 
-        for tc in ("rapid", "blitz", "bullet"):
-            if tc not in present_classes:
+        for fmt in ("rapid", "blitz", "bullet"):
+            if fmt not in present_formats:
                 continue
-
-            ranked, scores = leg_placement(games, tc, eligible)
+            ranked, scores = leg_placement(games, fmt, eligible)
             for idx, (u, _) in enumerate(ranked):
                 rank = idx + 1
-                place_pts = (
-                    PLACEMENT_POINTS[idx]
-                    if idx < len(PLACEMENT_POINTS)
-                    else 0.5
-                )
                 name = display.get(u, u)
                 entry = night["entries"].setdefault(name, {
                     "rapid": "DNP", "blitz": "DNP", "bullet": "DNP",
                     "tbGamePts": 0.0, "bountyPts": 0,
                 })
-                entry[tc] = rank
-                entry["tbGamePts"] = round(
-                    entry["tbGamePts"] + scores.get(u, 0.0), 2
-                )
+                entry[fmt] = rank
+                entry["tbGamePts"] = round(entry["tbGamePts"] + scores.get(u, 0.0), 2)
 
-        # anyone who played no leg gets DNP
         for entry in night["entries"].values():
-            for tc in ("rapid", "blitz", "bullet"):
-                entry.setdefault(tc, "DNP")
+            for fmt in ("rapid", "blitz", "bullet"):
+                entry.setdefault(fmt, "DNP")
 
         nights.append(night)
-
-    # If multiple tournaments share the same date (e.g. Rapid + Blitz + Bullet
-    # as separate URLs), merge them into one night.
-    merged = {}
-    for n in nights:
-        d = n["date"]
-        if d not in merged:
-            merged[d] = {
-                "date": d,
-                "label": f"{d} Nightly",
-                "rapidCanceled": True,
-                "entries": {},
-            }
-        m = merged[d]
-        if not n["rapidCanceled"]:
-            m["rapidCanceled"] = False
-        for name, e in n["entries"].items():
-            tgt = m["entries"].setdefault(name, {
-                "rapid": "DNP", "blitz": "DNP", "bullet": "DNP",
-                "tbGamePts": 0.0, "bountyPts": 0,
-            })
-            for tc in ("rapid", "blitz", "bullet"):
-                if e.get(tc) != "DNP":
-                    tgt[tc] = e[tc]
-            tgt["tbGamePts"] = round(tgt["tbGamePts"] + e.get("tbGamePts", 0.0), 2)
-
-    nights = sorted(merged.values(), key=lambda n: n["date"])
 
     payload = {
         "updated_at": now_eat.strftime("%Y-%m-%d %H:%M EAT"),
@@ -281,4 +223,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
