@@ -1,86 +1,19 @@
 {
   "updated_at": "2026-12-30 17:30 EAT",
-  "standings": [
+  "nights": [
     {
-      "player": "abenu082",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 1
-    },
-    {
-      "player": "kidusyz",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 2
-    },
-    {
-      "player": "lijendeabatuu",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 3
-    },
-    {
-      "player": "matitocold1",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 4
-    },
-    {
-      "player": "nimo_5",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 5
-    },
-    {
-      "player": "puccithemachine",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 6
-    },
-    {
-      "player": "robel2705",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 7
-    },
-    {
-      "player": "rpgamu",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 8
-    },
-    {
-      "player": "zylox2z",
-      "rapid": "DNP (0)",
-      "blitz": "DNP (0)",
-      "bullet": "DNP (0)",
-      "pts": 0.0,
-      "tb": 0.0,
-      "rank": 9
+      "date": "2026-12-29",
+      "label": "2026-12-29 Nightly",
+      "rapidCanceled": true,
+      "entries": {
+        "puccithemachine": { "rapid": "DNP", "blitz": 1, "bullet": 2, "tbGamePts": 5.0, "bountyPts": 0 },
+        "kidusyz":         { "rapid": "DNP", "blitz": 2, "bullet": 3, "tbGamePts": 3.0, "bountyPts": 0 },
+        "Robel2705":       { "rapid": "DNP", "blitz": "DNP", "bullet": 1, "tbGamePts": 3.0, "bountyPts": 0 },
+        "MATITOCOLD1":     { "rapid": "DNP", "blitz": 3, "bullet": 4, "tbGamePts": 2.5, "bountyPts": 0 },
+        "nimo_5":          { "rapid": "DNP", "blitz": 4, "bullet": 6, "tbGamePts": 2.5, "bountyPts": 0 },
+        "RPGamU":          { "rapid": "DNP", "blitz": 5, "bullet": 5, "tbGamePts": 2.0, "bountyPts": 0 },
+        "abenu082":        { "rapid": "DNP", "blitz": "DNP", "bullet": 7, "tbGamePts": 0.0, "bountyPts": 0 }
+      }
     }
   ]
 }
