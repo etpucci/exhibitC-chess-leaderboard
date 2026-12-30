@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 18:32 EAT",
+  "updated_at": "2026-12-30 18:43 EAT",
   "nights": [
     {
       "date": "2026-12-29",
@@ -13,35 +13,35 @@
           "tbGamePts": 5.0,
           "bountyPts": 0
         },
-        "matitocold1": {
+        "MATITOCOLD1": {
           "rapid": "DNP",
           "blitz": 2,
-          "bullet": 4,
+          "bullet": 3,
           "tbGamePts": 2.5,
           "bountyPts": 0
         },
         "kidusyz": {
           "rapid": "DNP",
           "blitz": 3,
-          "bullet": 3,
+          "bullet": 4,
           "tbGamePts": 2.0,
           "bountyPts": 0
         },
         "nimo_5": {
           "rapid": "DNP",
           "blitz": 4,
-          "bullet": 6,
+          "bullet": 5,
           "tbGamePts": 0.5,
           "bountyPts": 0
         },
-        "rpgamu": {
+        "RPGamU": {
           "rapid": "DNP",
           "blitz": 5,
-          "bullet": 7,
+          "bullet": 6,
           "tbGamePts": 0.0,
           "bountyPts": 0
         },
-        "robel2705": {
+        "Robel2705": {
           "rapid": "DNP",
           "blitz": "DNP",
           "bullet": 1,
@@ -51,7 +51,7 @@
         "abenu082": {
           "rapid": "DNP",
           "blitz": "DNP",
-          "bullet": 5,
+          "bullet": 7,
           "tbGamePts": 0.0,
           "bountyPts": 0
         }
