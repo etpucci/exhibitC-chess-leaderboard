@@ -36,10 +36,10 @@ def load_prev_players():
             res.extend(n["entries"].keys())
     return res
 
-def build_players():
+def build_players(extra=()):
     canon = {p.lower(): p for p in KNOWN_PLAYERS}
-    for u in fetch_club_members() + load_prev_players():
-        k = u.strip().lower()
+    for u in fetch_club_members() + load_prev_players() + list(extra):
+        k = (u or "").strip().lower()
         if k and k not in EXCLUDED_PLAYERS: canon.setdefault(k, u.strip())
     return list(canon.values())
 
@@ -77,9 +77,6 @@ def leg_rank(games, fmt, eligible):
 def main():
     now = datetime.now(EAT)
     yr, mo = now.year, now.month
-    players = build_players()
-    eligible = {p.lower() for p in players}
-    disp = {p.lower(): p for p in players}
 
     existing_games = []
     gp = Path("games.json")
@@ -87,38 +84,53 @@ def main():
         try: existing_games = json.loads(gp.read_text(encoding="utf-8")).get("games", [])
         except Exception: existing_games = []
 
+    extra_users = []
+    for g in existing_games:
+        for s in ("white", "black"):
+            u = (g.get(s, {}).get("username") or "").strip()
+            if u: extra_users.append(u)
+
+    players = build_players(extra_users)
+    eligible = {p.lower() for p in players}
+    disp = {p.lower(): p for p in players}
+
     seen = {g.get("url") for g in existing_games if g.get("url")}
     game_log = list(existing_games)
 
-    for pl in players:
-        try:
-            games = fetch_json(f"https://api.chess.com/pub/player/{pl.lower()}/games/{yr}/{mo:02d}").get("games", [])
-        except Exception as e:
-            print(f"WARN {pl}: {e}"); continue
-        time.sleep(0.35)
-        for g in games:
-            gid = g.get("url") or g.get("uuid") or ""
-            if not gid or gid in seen or not is_exhibit(g): continue
-            fmt = fmt_of(g)
-            if fmt not in ALLOWED_TC: continue
-            w = (g.get("white", {}).get("username") or "").strip()
-            b = (g.get("black", {}).get("username") or "").strip()
-            if not w or not b or w.lower() == b.lower(): continue
-            for raw in (w, b):
-                k = raw.lower()
-                if k not in EXCLUDED_PLAYERS and k not in eligible:
-                    eligible.add(k); disp[k] = raw; players.append(raw)
-            seen.add(gid)
-            ts = g.get("end_time") or 0
-            date = datetime.fromtimestamp(ts, tz=EAT).strftime("%Y-%m-%d") if ts else now.strftime("%Y-%m-%d")
-            game_log.append({
-                "date": date, "format": fmt, "tournament": g.get("tournament"),
-                "url": g.get("url"), "end_time": ts, "time_class": g.get("time_class"),
-                "white": {"username": disp.get(w.lower(), w), "result": g.get("white", {}).get("result")},
-                "black": {"username": disp.get(b.lower(), b), "result": g.get("black", {}).get("result")},
-            })
+    # Fetch current month and previous month (handles month rollover)
+    months = [(yr, mo)]
+    if mo == 1: months.append((yr - 1, 12))
+    else: months.append((yr, mo - 1))
 
-    # Build nights cumulatively from ALL game_log entries
+    for y, m in months:
+        for pl in list(players):
+            try:
+                games = fetch_json(f"https://api.chess.com/pub/player/{pl.lower()}/games/{y}/{m:02d}").get("games", [])
+            except Exception as e:
+                print(f"WARN {pl} {y}-{m:02d}: {e}"); continue
+            time.sleep(0.3)
+            for g in games:
+                gid = g.get("url") or g.get("uuid") or ""
+                if not gid or gid in seen or not is_exhibit(g): continue
+                fmt = fmt_of(g)
+                if fmt not in ALLOWED_TC: continue
+                w = (g.get("white", {}).get("username") or "").strip()
+                b = (g.get("black", {}).get("username") or "").strip()
+                if not w or not b or w.lower() == b.lower(): continue
+                for raw in (w, b):
+                    k = raw.lower()
+                    if k not in EXCLUDED_PLAYERS and k not in eligible:
+                        eligible.add(k); disp[k] = raw; players.append(raw)
+                seen.add(gid)
+                ts = g.get("end_time") or 0
+                date = datetime.fromtimestamp(ts, tz=EAT).strftime("%Y-%m-%d") if ts else now.strftime("%Y-%m-%d")
+                game_log.append({
+                    "date": date, "format": fmt, "tournament": g.get("tournament"),
+                    "url": g.get("url"), "end_time": ts, "time_class": g.get("time_class"),
+                    "white": {"username": disp.get(w.lower(), w), "result": g.get("white", {}).get("result")},
+                    "black": {"username": disp.get(b.lower(), b), "result": g.get("black", {}).get("result")},
+                })
+
     by_date = {}
     for g in game_log:
         d = g.get("date")
@@ -147,6 +159,7 @@ def main():
 
     Path("leaderboard.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     Path("games.json").write_text(json.dumps({"updated_at": payload["updated_at"], "games": game_log}, indent=2), encoding="utf-8")
+    print(f"Wrote leaderboard.json ({len(nights)} night(s)) and games.json ({len(game_log)} game(s)).")
 
 if __name__ == "__main__":
     main()
