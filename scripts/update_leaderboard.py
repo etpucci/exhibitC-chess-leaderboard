@@ -65,7 +65,7 @@ def score_res(r):
 def leg_rank(games, fmt, eligible):
     sc, played = {}, set()
     for g in games:
-        if fmt_of(g) != fmt: continue
+        if g.get("format") != fmt: continue
         for s in ("white", "black"):
             u = (g.get(s, {}).get("username") or "").strip().lower()
             if not u or u in EXCLUDED_PLAYERS or u not in eligible: continue
@@ -89,7 +89,6 @@ def main():
 
     seen = {g.get("url") for g in existing_games if g.get("url")}
     game_log = list(existing_games)
-    by_date = {}
 
     for pl in players:
         try:
@@ -112,7 +111,6 @@ def main():
             seen.add(gid)
             ts = g.get("end_time") or 0
             date = datetime.fromtimestamp(ts, tz=EAT).strftime("%Y-%m-%d") if ts else now.strftime("%Y-%m-%d")
-            by_date.setdefault(date, []).append(g)
             game_log.append({
                 "date": date, "format": fmt, "tournament": g.get("tournament"),
                 "url": g.get("url"), "end_time": ts, "time_class": g.get("time_class"),
@@ -120,10 +118,16 @@ def main():
                 "black": {"username": disp.get(b.lower(), b), "result": g.get("black", {}).get("result")},
             })
 
+    # Build nights cumulatively from ALL game_log entries
+    by_date = {}
+    for g in game_log:
+        d = g.get("date")
+        if d: by_date.setdefault(d, []).append(g)
+
     nights = []
     for date in sorted(by_date):
         gs = by_date[date]
-        present = {fmt_of(g) for g in gs}
+        present = {g.get("format") for g in gs}
         night = {"date": date, "label": f"{date} Nightly", "rapidCanceled": "rapid" not in present, "entries": {}}
         for fmt in ALLOWED_TC:
             if fmt not in present: continue
