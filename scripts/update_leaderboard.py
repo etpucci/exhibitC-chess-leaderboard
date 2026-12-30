@@ -86,7 +86,6 @@ def load_previous_players():
 
 
 def build_player_list():
-    # KNOWN_PLAYERS casing takes priority; then club members; then previous JSON.
     canonical = {p.lower(): p for p in KNOWN_PLAYERS}
 
     for username in fetch_club_members() + load_previous_players():
@@ -155,7 +154,6 @@ def leg_placement(games, fmt, eligible):
             if not u or u in EXCLUDED_PLAYERS or u not in eligible:
                 continue
             res = g.get(side, {}).get("result")
-            # Count a player as having participated if they have a real game/bye entry
             if res:
                 played.add(u)
             scores[u] = scores.get(u, 0.0) + score_result(res)
@@ -168,6 +166,15 @@ def leg_placement(games, fmt, eligible):
     return ranked, scores
 
 
+def load_existing_games():
+    path = Path("games.json")
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
+    return data.get("games", []) if isinstance(data, dict) else []
+
+
 def main():
     now_eat = datetime.now(EAT)
     year, month = now_eat.year, now_eat.month
@@ -178,6 +185,14 @@ def main():
 
     games_by_date = {}
     seen_games = set()
+    game_log = []
+
+    # Merge previously saved games so all-time history is preserved
+    for old_g in load_existing_games():
+        gid = old_g.get("url") or ""
+        if gid and gid not in seen_games:
+            seen_games.add(gid)
+            game_log.append(old_g)
 
     for player in players:
         try:
@@ -197,13 +212,17 @@ def main():
             if fmt not in ALLOWED_TIME_CLASSES:
                 continue
 
-            for side in ("white", "black"):
-                raw = g.get(side, {}).get("username")
-                key = (raw or "").strip().lower()
-                if key and key not in EXCLUDED_PLAYERS and key not in eligible:
+            white_raw = (g.get("white", {}).get("username") or "").strip()
+            black_raw = (g.get("black", {}).get("username") or "").strip()
+            if not white_raw or not black_raw or white_raw.lower() == black_raw.lower():
+                continue
+
+            for raw in (white_raw, black_raw):
+                key = raw.lower()
+                if key not in EXCLUDED_PLAYERS and key not in eligible:
                     eligible.add(key)
-                    display[key] = raw.strip()
-                    players.append(raw.strip())
+                    display[key] = raw
+                    players.append(raw)
 
             seen_games.add(gid)
             end_time = g.get("end_time") or 0
@@ -213,6 +232,23 @@ def main():
                 else now_eat.strftime("%Y-%m-%d")
             )
             games_by_date.setdefault(date, []).append(g)
+
+            game_log.append({
+                "date": date,
+                "format": fmt,
+                "tournament": g.get("tournament"),
+                "url": g.get("url"),
+                "end_time": end_time,
+                "time_class": g.get("time_class"),
+                "white": {
+                    "username": display.get(white_raw.lower(), white_raw),
+                    "result": g.get("white", {}).get("result"),
+                },
+                "black": {
+                    "username": display.get(black_raw.lower(), black_raw),
+                    "result": g.get("black", {}).get("result"),
+                },
+            })
 
     nights = []
     for date in sorted(games_by_date):
@@ -231,7 +267,10 @@ def main():
                 continue
 
             ranked, scores = leg_placement(games, fmt, eligible)
-            print(f"[{date}] {fmt}: {len(ranked)} ranked players -> {[(display.get(u, u), pts) for u, pts in ranked]}")
+            print(
+                f"[{date}] {fmt}: {len(ranked)} ranked players -> "
+                f"{[(display.get(u, u), pts) for u, pts in ranked]}"
+            )
 
             for idx, (u, _) in enumerate(ranked):
                 rank = idx + 1
@@ -262,8 +301,17 @@ def main():
         "nights": nights,
     }
 
+    game_log.sort(key=lambda x: x.get("end_time") or 0, reverse=True)
+
     with open("leaderboard.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2)
+
+    with open("games.json", "w", encoding="utf-8") as f:
+        json.dump(
+            {"updated_at": payload["updated_at"], "games": game_log},
+            f,
+            indent=2,
+        )
 
 
 if __name__ == "__main__":
