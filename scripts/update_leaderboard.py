@@ -26,14 +26,10 @@ HEADERS = {
     )
 }
 ALLOWED_TIME_CLASSES = ("rapid", "blitz", "bullet")
-
 EXHIBIT_MARKERS = (
     "exhibit-rapid",
     "exhibit-blitz",
     "exhibit-bullet",
-    "exhibit-bullet-",
-    "exhibit-rapid-",
-    "exhibit-blitz-",
 )
 
 
@@ -46,17 +42,23 @@ def fetch_json(url):
 def fetch_club_members():
     url = f"https://api.chess.com/pub/club/{CLUB_SLUG}/members"
     data = fetch_json(url)
+
     players_by_lower = {}
     for bucket in ("weekly", "monthly", "all_time"):
         members = data.get(bucket)
         if not isinstance(members, list):
             raise ValueError(f"Unexpected Chess.com club-members response: {bucket}")
+
         for member in members:
             username = member.get("username") if isinstance(member, dict) else None
             if isinstance(username, str) and username.strip():
                 players_by_lower.setdefault(username.strip().lower(), username.strip())
+
     if not players_by_lower:
-        raise RuntimeError("No club members returned. Refusing to overwrite leaderboard.json.")
+        raise RuntimeError(
+            "Chess.com returned no club members. Refusing to overwrite leaderboard.json."
+        )
+
     return list(players_by_lower.values())
 
 
@@ -64,18 +66,22 @@ def load_previous_players():
     path = Path("leaderboard.json")
     if not path.exists():
         return []
+
     with path.open("r", encoding="utf-8") as f:
         old_data = json.load(f)
+
     players = []
     for night in old_data.get("nights", []) or []:
         entries = night.get("entries", {}) if isinstance(night, dict) else {}
         if isinstance(entries, dict):
             players.extend(entries.keys())
+
     for row in old_data.get("standings", []) or []:
         if isinstance(row, dict):
             username = row.get("player")
             if isinstance(username, str) and username.strip():
                 players.append(username.strip())
+
     return players
 
 
@@ -90,13 +96,18 @@ def build_player_list():
 
 
 def fetch_player_games(username, year, month):
-    url = f"https://api.chess.com/pub/player/{username.lower()}/games/{year}/{month:02d}"
+    url = (
+        f"https://api.chess.com/pub/player/{username.lower()}"
+        f"/games/{year}/{month:02d}"
+    )
     return fetch_json(url).get("games", [])
 
 
 def is_exhibit_tournament(game):
     url = (game.get("tournament") or "").lower()
-    return bool(url) and any(m in url for m in EXHIBIT_MARKERS)
+    if not url:
+        return False
+    return any(marker in url for marker in EXHIBIT_MARKERS)
 
 
 def tournament_format(game):
@@ -115,8 +126,12 @@ def score_result(res):
     if res == "win":
         return 1.0
     if res in (
-        "agreed", "repetition", "stalemate", "insufficient",
-        "50move", "timevsinsufficient",
+        "agreed",
+        "repetition",
+        "stalemate",
+        "insufficient",
+        "50move",
+        "timevsinsufficient",
     ):
         return 0.5
     return 0.0
@@ -131,7 +146,9 @@ def leg_placement(games, fmt, eligible):
             u = (g.get(side, {}).get("username") or "").lower()
             if not u or u in EXCLUDED_PLAYERS or u not in eligible:
                 continue
-            scores[u] = scores.get(u, 0.0) + score_result(g.get(side, {}).get("result"))
+            scores[u] = scores.get(u, 0.0) + score_result(
+                g.get(side, {}).get("result")
+            )
     ranked = sorted(scores.items(), key=lambda kv: kv[1], reverse=True)
     return ranked, scores
 
@@ -144,7 +161,6 @@ def main():
     eligible = {p.lower() for p in players}
     display = {p.lower(): p for p in players}
 
-    # Group all valid Exhibit C tournament games by date (EAT)
     games_by_date = {}
     seen_games = set()
 
@@ -176,10 +192,13 @@ def main():
 
             seen_games.add(gid)
             end_time = g.get("end_time") or 0
-            date = datetime.fromtimestamp(end_time, tz=EAT).strftime("%Y-%m-%d") if end_time else now_eat.strftime("%Y-%m-%d")
+            date = (
+                datetime.fromtimestamp(end_time, tz=EAT).strftime("%Y-%m-%d")
+                if end_time
+                else now_eat.strftime("%Y-%m-%d")
+            )
             games_by_date.setdefault(date, []).append(g)
 
-    # Build one merged night per calendar date
     nights = []
     for date in sorted(games_by_date):
         games = games_by_date[date]
@@ -195,16 +214,25 @@ def main():
         for fmt in ("rapid", "blitz", "bullet"):
             if fmt not in present_formats:
                 continue
+
             ranked, scores = leg_placement(games, fmt, eligible)
             for idx, (u, _) in enumerate(ranked):
                 rank = idx + 1
                 name = display.get(u, u)
-                entry = night["entries"].setdefault(name, {
-                    "rapid": "DNP", "blitz": "DNP", "bullet": "DNP",
-                    "tbGamePts": 0.0, "bountyPts": 0,
-                })
+                entry = night["entries"].setdefault(
+                    name,
+                    {
+                        "rapid": "DNP",
+                        "blitz": "DNP",
+                        "bullet": "DNP",
+                        "tbGamePts": 0.0,
+                        "bountyPts": 0,
+                    },
+                )
                 entry[fmt] = rank
-                entry["tbGamePts"] = round(entry["tbGamePts"] + scores.get(u, 0.0), 2)
+                entry["tbGamePts"] = round(
+                    entry["tbGamePts"] + scores.get(u, 0.0), 2
+                )
 
         for entry in night["entries"].values():
             for fmt in ("rapid", "blitz", "bullet"):
