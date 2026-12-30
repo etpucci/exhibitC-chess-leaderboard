@@ -31,6 +31,12 @@
   <style>
     body {
       background-color: #090b0f;
+      background-image:
+        linear-gradient(to bottom, rgba(9, 11, 15, 0.78), rgba(9, 11, 15, 0.92)),
+        url('./bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
       color: #f3f4f6;
       -webkit-tap-highlight-color: transparent;
     }
@@ -52,52 +58,50 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-obsidian text-gray-100 antialiased selection:bg-ethYellow/20 selection:text-ethYellow">
+<body class="min-h-screen text-gray-100 antialiased selection:bg-ethYellow/20 selection:text-ethYellow">
   <div class="eth-stripe w-full"></div>
 
   <div class="mx-auto max-w-3xl px-4 pb-16 pt-5 sm:px-6">
     <!-- Header -->
-    <header class="rounded-2xl border border-white/10 bg-surface p-4 sm:p-6">
+    <header class="rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md sm:p-6">
       <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-300">
-            <span class="flex h-2.5 w-2.5 overflow-hidden rounded-full" aria-hidden="true">
-              <span class="w-1/3 bg-ethGreen"></span>
-              <span class="w-1/3 bg-ethYellow"></span>
-              <span class="w-1/3 bg-ethRed"></span>
-            </span>
-            CHESS.COM CLUB · NIGHTLY GAUNTLET
+        <div class="flex items-start gap-3.5">
+          <!-- Small Circular Profile Image -->
+          <img
+            src="./profile.jpg"
+            alt="exhibit Chess Club"
+            class="h-12 w-12 shrink-0 rounded-full border-2 border-ethYellow/60 object-cover shadow-lg sm:h-14 sm:w-14"
+            onerror="this.style.display='none'"
+          />
+          <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-300">
+              <span class="flex h-2.5 w-2.5 overflow-hidden rounded-full" aria-hidden="true">
+                <span class="w-1/3 bg-ethGreen"></span>
+                <span class="w-1/3 bg-ethYellow"></span>
+                <span class="w-1/3 bg-ethRed"></span>
+              </span>
+              CHESS.COM CLUB · NIGHTLY GAUNTLET
+            </div>
+            <h1 class="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
+              exhibit <span class="text-ethYellow">CHESS CLUB</span>
+            </h1>
+            <p class="mt-1 text-xs text-gray-400 sm:text-sm">
+              Grand Prix standings across Rapid, Blitz &amp; Bullet — built for the IG crew.
+            </p>
           </div>
-          <h1 class="mt-2.5 text-2xl font-black tracking-tight text-white sm:text-3xl">
-            exhibit <span class="text-ethYellow">CHESS CLUB</span>
-          </h1>
-          <p class="mt-1 text-xs text-gray-400 sm:text-sm">
-            Grand Prix standings across Rapid, Blitz &amp; Bullet — built for the IG crew.
-          </p>
         </div>
 
-        <!-- Admin & Copy Actions -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Copy Action -->
+        <div class="flex items-center gap-2">
           <button
             id="copyIgBtn"
             type="button"
-            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-surfaceElevated px-3.5 py-2.5 text-xs font-semibold text-white transition hover:border-ethYellow/50 hover:bg-white/10 active:scale-[0.98] sm:flex-initial"
+            class="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-surfaceElevated px-4 py-2.5 text-xs font-semibold text-white transition hover:border-ethYellow/50 hover:bg-white/10 active:scale-[0.98] sm:w-auto"
           >
             <svg class="h-4 w-4 text-ethYellow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
             </svg>
             <span id="copyIgLabel">Copy IG Hype Post</span>
-          </button>
-
-          <button
-            id="openLogModalBtn"
-            type="button"
-            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ethYellow px-3.5 py-2.5 text-xs font-bold text-obsidian transition hover:bg-yellow-300 active:scale-[0.98] sm:flex-initial"
-          >
-            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-            </svg>
-            Log New Night
           </button>
         </div>
       </div>
@@ -120,7 +124,7 @@
 
       <!-- View Toggle -->
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-obsidian p-1 sm:w-auto sm:inline-grid" role="tablist" aria-label="Leaderboard view">
+        <div class="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-obsidian/80 p-1 sm:w-auto sm:inline-grid" role="tablist" aria-label="Leaderboard view">
           <button
             id="tabSeason"
             type="button"
@@ -141,13 +145,13 @@
           </button>
         </div>
         <span id="nightsCountBadge" class="text-xs font-medium text-gray-400">
-          1 Night Logged · Synced
+          1 Night Logged · Dec 29 Baseline
         </span>
       </div>
     </header>
 
     <!-- Toast / Status Banner -->
-    <div id="toastBanner" class="mt-3 hidden items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+    <div id="toastBanner" class="mt-3 hidden items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200 backdrop-blur-md">
       <span id="toastText">Copied to clipboard!</span>
       <button id="toastClose" type="button" class="text-emerald-300 hover:text-white">✕</button>
     </div>
@@ -159,7 +163,7 @@
 
     <!-- Micro-Awards Strip -->
     <section aria-label="Nightly Micro-Awards" class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+      <div class="rounded-xl border border-white/10 bg-surface/90 p-3.5 backdrop-blur-md">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Ironman</span>
           <span class="text-base" aria-hidden="true">🛡️</span>
@@ -168,7 +172,7 @@
         <p id="awardIronmanNote" class="text-[11px] text-gray-400">Most legs completed (Blitz + Bullet)</p>
       </div>
 
-      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+      <div class="rounded-xl border border-white/10 bg-surface/90 p-3.5 backdrop-blur-md">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Giant Killer</span>
           <span class="text-base" aria-hidden="true">⚡</span>
@@ -177,7 +181,7 @@
         <p id="awardGiantNote" class="text-[11px] text-gray-400">Came in late &amp; swept Bullet 3/3</p>
       </div>
 
-      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+      <div class="rounded-xl border border-white/10 bg-surface/90 p-3.5 backdrop-blur-md">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Undefeated Streak</span>
           <span class="text-base" aria-hidden="true">🔥</span>
@@ -188,19 +192,10 @@
     </section>
 
     <!-- Standings Table -->
-    <section aria-label="Full Standings" class="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-surface">
-      <div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
-        <div>
-          <h2 id="tableTitle" class="text-sm font-bold text-white">Season Standings</h2>
-          <p id="tableSubtitle" class="text-[11px] text-gray-400">Sorted by Total Pts, then Tiebreaker Game Pts</p>
-        </div>
-        <button
-          id="resetBtn"
-          type="button"
-          class="rounded-lg border border-white/10 bg-obsidian px-2.5 py-1.5 text-[11px] font-semibold text-gray-300 transition hover:border-rose-500/40 hover:text-rose-300"
-        >
-          Reset to Dec 29
-        </button>
+    <section aria-label="Full Standings" class="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-surface/90 backdrop-blur-md">
+      <div class="border-b border-white/10 px-4 py-3.5">
+        <h2 id="tableTitle" class="text-sm font-bold text-white">Season Standings</h2>
+        <p id="tableSubtitle" class="text-[11px] text-gray-400">Sorted by Total Pts, then Tiebreaker Game Pts</p>
       </div>
 
       <div class="overflow-x-auto">
@@ -222,7 +217,7 @@
     </section>
 
     <!-- Scoring Rules Accordion -->
-    <section class="mt-5 rounded-2xl border border-white/10 bg-surface">
+    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 backdrop-blur-md">
       <button
         id="rulesToggle"
         type="button"
@@ -237,14 +232,14 @@
       </button>
       <div id="rulesPanel" class="hidden border-t border-white/10 px-4 py-3.5 text-xs leading-relaxed text-gray-300">
         <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <div class="rounded-lg bg-obsidian p-2.5">1st: <strong class="text-ethYellow">10 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">2nd: <strong class="text-gray-200">7 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">3rd: <strong class="text-amber-400">5 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">4th: <strong class="text-gray-200">3 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">5th: <strong class="text-gray-200">2 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">6th: <strong class="text-gray-200">1 pt</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">7th+: <strong class="text-gray-200">0.5 pts</strong></div>
-          <div class="rounded-lg bg-obsidian p-2.5">DNP: <strong class="text-gray-500">0 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">1st: <strong class="text-ethYellow">10 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">2nd: <strong class="text-gray-200">7 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">3rd: <strong class="text-amber-400">5 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">4th: <strong class="text-gray-200">3 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">5th: <strong class="text-gray-200">2 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">6th: <strong class="text-gray-200">1 pt</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">7th+: <strong class="text-gray-200">0.5 pts</strong></div>
+          <div class="rounded-lg bg-obsidian/80 p-2.5">DNP: <strong class="text-gray-500">0 pts</strong></div>
         </div>
         <p class="mt-3 text-gray-400">
           <strong class="text-gray-200">Tiebreaker:</strong> Sum of Swiss game points across legs (e.g. 5.0, 3.0, 2.5). Canceled legs award 0 pts and do not penalize attendance.
@@ -253,61 +248,7 @@
     </section>
   </div>
 
-  <!-- Log New Night Modal -->
-  <div id="logModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
-    <div class="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-surface p-5 sm:max-w-2xl sm:rounded-2xl">
-      <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
-        <div>
-          <h2 id="logModalTitle" class="text-base font-bold text-white">Log New Night</h2>
-          <p class="text-xs text-gray-400">Pick each player's rank (1–7 or DNP) — Grand Prix points auto-calculate.</p>
-        </div>
-        <button id="closeLogModalBtn" type="button" class="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white" aria-label="Close modal">✕</button>
-      </div>
-
-      <form id="logNightForm" class="mt-4 space-y-4">
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label for="nightLabelInput" class="block text-xs font-semibold text-gray-300">Night Label</label>
-            <input id="nightLabelInput" type="text" value="Dec 30 Nightly" required class="mt-1 w-full rounded-xl border border-white/15 bg-obsidian px-3 py-2 text-sm text-white focus:border-ethYellow focus:outline-none" />
-          </div>
-          <div class="flex items-end gap-4 pb-1 text-xs text-gray-300">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input id="rapidCanceledCheck" type="checkbox" class="h-4 w-4 rounded accent-ethYellow" />
-              Rapid Canceled
-            </label>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto rounded-xl border border-white/10">
-          <table class="w-full min-w-[520px] text-left text-xs">
-            <thead class="bg-obsidian text-[11px] uppercase text-gray-400">
-              <tr>
-                <th class="px-3 py-2">Player</th>
-                <th class="px-2 py-2">Rapid</th>
-                <th class="px-2 py-2">Blitz</th>
-                <th class="px-2 py-2">Bullet</th>
-                <th class="px-2 py-2">TB Game Pts</th>
-                <th class="px-3 py-2 text-right">Auto Pts</th>
-              </tr>
-            </thead>
-            <tbody id="modalPlayersBody" class="divide-y divide-white/[0.06]"></tbody>
-          </table>
-        </div>
-
-        <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-          <button type="button" id="cancelLogBtn" class="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:bg-white/5">
-            Cancel
-          </button>
-          <button type="submit" class="rounded-xl bg-ethYellow px-5 py-2.5 text-xs font-bold text-obsidian hover:bg-yellow-300">
-            Save Night to Season
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const STORAGE_KEY = 'exhibit_chess_club_nights_v1';
     const PLAYERS = [
       'puccithemachine',
       'kidusyz',
@@ -337,29 +278,10 @@
 
     let state = {
       view: 'season',
-      nights: loadNights(),
+      nights: [structuredClone(DEC_29_NIGHT)],
       liveUpdatedAt: null,
       usingLiveJson: false,
     };
-
-    function loadNights() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [structuredClone(DEC_29_NIGHT)];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [structuredClone(DEC_29_NIGHT)];
-      } catch (err) {
-        return [structuredClone(DEC_29_NIGHT)];
-      }
-    }
-
-    function saveNights() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.nights));
-      } catch (err) {
-        showToast('Could not save locally (storage restricted).');
-      }
-    }
 
     function rankPts(rank, canceled = false) {
       if (canceled || rank === 'DNP' || rank == null) return 0;
@@ -479,7 +401,7 @@
           if (p.bulletPts > 0) badges.push(`Bullet ${p.bulletPts}p`);
 
           return `
-            <article class="rounded-2xl border ${ring} bg-surface p-4 ${glow} ${height}">
+            <article class="rounded-2xl border ${ring} bg-surface/90 p-4 backdrop-blur-md ${glow} ${height}">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-extrabold uppercase tracking-wider text-gray-300">${medal} ${label} Place</span>
                 <span class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-gray-300 tabular-nums">TB ${p.tbGamePts.toFixed(1)}</span>
@@ -489,7 +411,7 @@
                 <span class="shrink-0 text-xl font-black text-ethYellow tabular-nums">${p.totalPts} <span class="text-xs font-semibold text-gray-400">pts</span></span>
               </div>
               <div class="mt-2.5 flex flex-wrap gap-1.5">
-                ${badges.map((b) => `<span class="rounded-md bg-obsidian px-2 py-0.5 text-[10px] font-medium text-gray-300">${b}</span>`).join('')}
+                ${badges.map((b) => `<span class="rounded-md bg-obsidian/80 px-2 py-0.5 text-[10px] font-medium text-gray-300">${b}</span>`).join('')}
               </div>
             </article>
           `;
@@ -530,98 +452,6 @@
         })
         .join('');
     }
-
-    // Modal logic
-    const logModal = document.getElementById('logModal');
-    const modalPlayersBody = document.getElementById('modalPlayersBody');
-    const rapidCanceledCheck = document.getElementById('rapidCanceledCheck');
-
-    function buildRankSelect(id, defaultVal = 'DNP') {
-      const opts = ['1', '2', '3', '4', '5', '6', '7', 'DNP'];
-      return `
-        <select data-field="${id}" class="rounded-lg border border-white/15 bg-obsidian px-2 py-1.5 text-xs text-white focus:border-ethYellow focus:outline-none">
-          ${opts.map((o) => `<option value="${o}" ${String(defaultVal) === o ? 'selected' : ''}>${o === 'DNP' ? 'DNP' : `#${o}`}</option>`).join('')}
-        </select>
-      `;
-    }
-
-    function openLogModal() {
-      modalPlayersBody.innerHTML = PLAYERS.map((p) => `
-        <tr data-player="${p}">
-          <td class="px-3 py-2 font-semibold text-white">${p}</td>
-          <td class="px-2 py-2">${buildRankSelect('rapid', 'DNP')}</td>
-          <td class="px-2 py-2">${buildRankSelect('blitz', 'DNP')}</td>
-          <td class="px-2 py-2">${buildRankSelect('bullet', 'DNP')}</td>
-          <td class="px-2 py-2">
-            <input type="number" step="0.5" min="0" value="0" data-field="tb" class="w-16 rounded-lg border border-white/15 bg-obsidian px-2 py-1 text-xs text-white tabular-nums focus:border-ethYellow focus:outline-none" />
-          </td>
-          <td class="px-3 py-2 text-right font-bold text-ethYellow tabular-nums" data-preview>0</td>
-        </tr>
-      `).join('');
-
-      recalcModalPreviews();
-      logModal.classList.remove('hidden');
-      logModal.classList.add('flex');
-    }
-
-    function closeLogModal() {
-      logModal.classList.add('hidden');
-      logModal.classList.remove('flex');
-    }
-
-    function recalcModalPreviews() {
-      const canceled = rapidCanceledCheck.checked;
-      modalPlayersBody.querySelectorAll('tr').forEach((tr) => {
-        const r = tr.querySelector('[data-field="rapid"]').value;
-        const bz = tr.querySelector('[data-field="blitz"]').value;
-        const bu = tr.querySelector('[data-field="bullet"]').value;
-        const sum = rankPts(r, canceled) + rankPts(bz, false) + rankPts(bu, false);
-        tr.querySelector('[data-preview]').textContent = sum;
-      });
-    }
-
-    modalPlayersBody.addEventListener('change', recalcModalPreviews);
-    rapidCanceledCheck.addEventListener('change', recalcModalPreviews);
-
-    document.getElementById('openLogModalBtn').addEventListener('click', openLogModal);
-    document.getElementById('closeLogModalBtn').addEventListener('click', closeLogModal);
-    document.getElementById('cancelLogBtn').addEventListener('click', closeLogModal);
-
-    document.getElementById('logNightForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const label = document.getElementById('nightLabelInput').value.trim() || 'New Night';
-      const rapidCanceled = rapidCanceledCheck.checked;
-      const entries = {};
-
-      modalPlayersBody.querySelectorAll('tr').forEach((tr) => {
-        const p = tr.dataset.player;
-        const rVal = tr.querySelector('[data-field="rapid"]').value;
-        const bzVal = tr.querySelector('[data-field="blitz"]').value;
-        const buVal = tr.querySelector('[data-field="bullet"]').value;
-        const tbVal = parseFloat(tr.querySelector('[data-field="tb"]').value) || 0;
-
-        entries[p] = {
-          rapid: rVal === 'DNP' ? 'DNP' : Number(rVal),
-          blitz: bzVal === 'DNP' ? 'DNP' : Number(bzVal),
-          bullet: buVal === 'DNP' ? 'DNP' : Number(buVal),
-          tbGamePts: tbVal,
-        };
-      });
-
-      state.nights.push({ id: `night-${Date.now()}`, label, rapidCanceled, entries });
-      saveNights();
-      state.view = 'season';
-      closeLogModal();
-      render();
-      showToast(`Saved "${label}" to Season Standings.`);
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      state.nights = [structuredClone(DEC_29_NIGHT)];
-      saveNights();
-      render();
-      showToast('Reset back to Dec 29 baseline.');
-    });
 
     document.getElementById('tabSeason').addEventListener('click', () => { state.view = 'season'; render(); });
     document.getElementById('tabDec29').addEventListener('click', () => { state.view = 'dec29'; render(); });
@@ -711,7 +541,7 @@
         state.liveUpdatedAt = data.updated_at || 'live';
         render();
       } catch (_) {
-        // Keep local/Dec 29 state
+        // Keep Dec 29 baseline
       }
     }
 
