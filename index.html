@@ -75,11 +75,6 @@
           />
           <div>
             <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-300">
-              <span class="flex h-2.5 w-2.5 overflow-hidden rounded-full" aria-hidden="true">
-                <span class="w-1/3 bg-ethGreen"></span>
-                <span class="w-1/3 bg-ethYellow"></span>
-                <span class="w-1/3 bg-ethRed"></span>
-              </span>
               CHESS.COM CLUB · NIGHTLY GAUNTLET
             </div>
             <h1 class="mt-2 text-2xl font-black tracking-tight text-white sm:text-3xl">
@@ -122,32 +117,7 @@
         </span>
       </div>
 
-      <!-- View Toggle -->
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-obsidian/80 p-1 sm:w-auto sm:inline-grid" role="tablist" aria-label="Leaderboard view">
-          <button
-            id="tabSeason"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            class="rounded-lg px-4 py-2 text-xs font-bold transition bg-surfaceElevated text-white shadow"
-          >
-            Season Standings
-          </button>
-          <button
-            id="tabDec29"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            class="rounded-lg px-4 py-2 text-xs font-semibold text-gray-400 transition hover:text-white"
-          >
-            Dec 29 Nightly
-          </button>
-        </div>
-        <span id="nightsCountBadge" class="text-xs font-medium text-gray-400">
-          1 Night Logged · Dec 29 Baseline
-        </span>
-      </div>
+      <div class="mt-4 border-t border-white/10 pt-3 text-xs text-gray-400"><strong class="text-white">Season Standings</strong> · <span id="nightsCountBadge">1 Night Logged</span></div>
     </header>
 
     <!-- Toast / Status Banner -->
@@ -216,27 +186,15 @@
       </div>
     </section>
 
-    <!-- Tournament History Calendar -->
-    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md" aria-label="Tournament results calendar">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="text-sm font-bold text-white">📅 Tournament Results Calendar</h2><p class="text-xs text-gray-400">Choose a highlighted day to see its results.</p></div>
-        <div class="flex items-center gap-2"><button id="calendarPrev" type="button" aria-label="Previous month" class="rounded-lg border border-white/15 px-3 py-2 hover:bg-white/10">‹</button><strong id="calendarMonth" class="min-w-32 text-center text-sm"></strong><button id="calendarNext" type="button" aria-label="Next month" class="rounded-lg border border-white/15 px-3 py-2 hover:bg-white/10">›</button></div>
-      </div>
-      <div class="mt-4 grid grid-cols-7 gap-1 text-center text-xs text-gray-400" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
-      <div id="calendarDays" class="mt-2 grid grid-cols-7 gap-1" aria-label="Calendar days"></div>
-      <div id="calendarDetail" class="mt-4 rounded-xl border border-white/10 bg-obsidian/60 p-3" aria-live="polite"><p class="text-xs text-gray-400">Select a tournament date.</p></div>
+    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md" aria-label="Tournament history calendar">
+      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📅 Tournament History</h2><div class="flex items-center gap-2"><button id="calPrev" type="button" class="rounded-lg border border-white/15 px-3 py-2">‹</button><span id="calMonth" class="min-w-32 text-center text-sm"></span><button id="calNext" type="button" class="rounded-lg border border-white/15 px-3 py-2">›</button><button id="calToday" type="button" class="rounded-lg border border-emerald-500/40 px-3 py-2 text-emerald-300">Today</button></div></div>
+      <div class="mt-3 grid grid-cols-7 gap-1 text-center text-xs text-gray-400"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div id="calDays" class="mt-2 grid grid-cols-7 gap-1"></div>
+      <div id="calResults" class="mt-4 overflow-x-auto rounded-xl bg-obsidian/60 p-3 text-xs" aria-live="polite"></div>
     </section>
-    <!-- Weekly and Monthly Tournament Averages -->
-    <section aria-label="Tournament average rankings" class="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div><h2 class="text-sm font-bold text-white">Tournament Average Rankings</h2><p class="mt-1 text-xs text-gray-400">Lower average finish is better · DNP and canceled events excluded</p></div>
-        <div class="flex rounded-xl border border-white/10 bg-obsidian/80 p-1" role="group" aria-label="Ranking period">
-          <button type="button" id="averageWeekly" aria-pressed="true" class="rounded-lg bg-surfaceElevated px-4 py-2 text-xs font-bold text-white">Weekly</button>
-          <button type="button" id="averageMonthly" aria-pressed="false" class="rounded-lg px-4 py-2 text-xs font-bold text-gray-400">Monthly</button>
-        </div>
-      </div>
-      <p id="averagePeriod" class="mt-3 text-xs text-gray-400" aria-live="polite"></p>
-      <div id="averageRankings" class="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-3"></div>
+    <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 p-4 backdrop-blur-md" aria-label="Average tournament rankings">
+      <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="font-bold">📊 Average Tournament Rankings</h2><div class="flex gap-2"><button id="avgWeek" type="button" class="rounded-lg border border-white/15 px-3 py-2">Weekly</button><button id="avgMonth" type="button" class="rounded-lg border border-white/15 px-3 py-2">Monthly</button></div></div>
+      <p id="avgLabel" class="mt-2 text-xs text-gray-400"></p><div id="avgResults" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3"></div>
     </section>
     <!-- Scoring Rules Accordion -->
     <section class="mt-5 rounded-2xl border border-white/10 bg-surface/90 backdrop-blur-md">
@@ -285,6 +243,7 @@
 
     const DEC_29_NIGHT = {
       id: 'dec-29',
+      date: '2026-12-29',
       label: 'Dec 29 Nightly',
       rapidCanceled: true,
       entries: {
@@ -300,9 +259,7 @@
 
     let state = {
       view: 'season',
-      averagePeriod: 'weekly',
-      calendarMonth: '2026-12',
-      calendarSelected: '2026-12-29',
+      calMonth: '2026-12', calSelected: '2026-12-29', avgMode: 'week',
       nights: [structuredClone(DEC_29_NIGHT)],
       liveUpdatedAt: null,
       usingLiveJson: false,
@@ -381,34 +338,15 @@
     }
 
     function render() {
-      const isDec29 = state.view === 'dec29';
-      const activeNights = isDec29
-        ? [state.nights.find((n) => n.id === 'dec-29') || DEC_29_NIGHT]
-        : state.nights;
-
-      const standings = computeStandings(activeNights);
-      const singleCanceledRapid = activeNights.length === 1 && activeNights[0].rapidCanceled;
-
-      const tabSeason = document.getElementById('tabSeason');
-      const tabDec29 = document.getElementById('tabDec29');
-      tabSeason.setAttribute('aria-selected', String(!isDec29));
-      tabDec29.setAttribute('aria-selected', String(isDec29));
-      tabSeason.className = `rounded-lg px-4 py-2 text-xs font-bold transition ${!isDec29 ? 'bg-surfaceElevated text-white shadow' : 'text-gray-400 hover:text-white'}`;
-      tabDec29.className = `rounded-lg px-4 py-2 text-xs font-bold transition ${isDec29 ? 'bg-surfaceElevated text-white shadow' : 'text-gray-400 hover:text-white'}`;
-
-      const syncLabel = state.usingLiveJson && state.liveUpdatedAt ? ` · Live (${state.liveUpdatedAt})` : ' · Dec 29 Baseline';
-      document.getElementById('nightsCountBadge').textContent = `${state.nights.length} ${state.nights.length === 1 ? 'Night' : 'Nights'} Logged${syncLabel}`;
-      document.getElementById('tableTitle').textContent = isDec29 ? 'Dec 29 Nightly Results' : 'Season Standings';
-      document.getElementById('tableSubtitle').textContent = isDec29
-        ? 'Rapid canceled · Blitz & Bullet Grand Prix scores'
-        : `Cumulative across ${state.nights.length} night${state.nights.length === 1 ? '' : 's'} · Tiebreaker Game Pts`;
-
+      const standings = computeStandings(state.nights);
+      const singleCanceledRapid = state.nights.length === 1 && state.nights[0].rapidCanceled;
+      document.getElementById('nightsCountBadge').textContent = `${state.nights.length} night(s) logged`;
+      document.getElementById('tableTitle').textContent = 'Season Standings';
+      document.getElementById('tableSubtitle').textContent = 'All tournament placement points + verified bounties · cumulative season';
       renderPodium(standings, singleCanceledRapid);
       renderTable(standings, singleCanceledRapid);
-      renderAverages();
-      renderCalendar();
+      renderCalendar(); renderAverages();
     }
-
     function renderPodium(standings, singleCanceledRapid) {
       const top3 = standings.slice(0, 3);
       const order = [
@@ -480,104 +418,8 @@
         .join('');
     }
 
-    function nightDate(night) {
-      const candidate = String(night.date || night.id || '').slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(candidate)) return null;
-      const date = new Date(candidate + 'T12:00:00Z');
-      return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== candidate ? null : date;
-    }
-    function renderAverages() {
-      const dated = state.nights.map(n => ({ night: n, date: nightDate(n) })).filter(x => x.date);
-      const output = document.getElementById('averageRankings');
-      const label = document.getElementById('averagePeriod');
-      const weekly = state.averagePeriod === 'weekly';
-      for (const [id, active] of [['averageWeekly', weekly], ['averageMonthly', !weekly]]) {
-        const btn = document.getElementById(id);
-        btn.setAttribute('aria-pressed', String(active));
-        btn.className = 'rounded-lg px-4 py-2 text-xs font-bold ' + (active ? 'bg-surfaceElevated text-white' : 'text-gray-400 hover:text-white');
-      }
-      if (!dated.length) { label.textContent = 'No dated tournament results available'; output.innerHTML = ''; return; }
-      const latest = new Date(Math.max(...dated.map(x => x.date.getTime())));
-      const start = new Date(latest);
-      if (weekly) start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
-      else start.setUTCDate(1);
-      const end = new Date(start);
-      if (weekly) end.setUTCDate(end.getUTCDate() + 6);
-      else { end.setUTCMonth(end.getUTCMonth() + 1); end.setUTCDate(0); }
-      const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-      label.textContent = `${weekly ? 'Week' : 'Month'}: ${fmt(start)} – ${fmt(end)} · ${dated.filter(x => x.date >= start && x.date <= end).length} night(s) logged`;
-      const selected = dated.filter(x => x.date >= start && x.date <= end).map(x => x.night);
-      output.innerHTML = ['rapid', 'blitz', 'bullet'].map(leg => {
-        const rows = PLAYERS.map(player => {
-          const finishes = selected.flatMap(n => {
-            if (leg === 'rapid' && n.rapidCanceled) return [];
-            const raw = n.entries[player]?.[leg];
-            const place = Number(raw);
-            return raw !== 'DNP' && raw != null && Number.isInteger(place) && place > 0 ? [place] : [];
-          });
-          return { player, count: finishes.length, avg: finishes.length ? finishes.reduce((a,b) => a+b,0) / finishes.length : null };
-        }).filter(r => r.count).sort((a,b) => a.avg-b.avg || b.count-a.count || a.player.localeCompare(b.player));
-        const items = rows.length ? rows.map((r,i) => `<li class="flex items-center justify-between gap-2 border-t border-white/10 py-2 text-xs"><span class="min-w-0 truncate text-gray-200"><b class="mr-2 text-ethYellow">#${i+1}</b>${r.player}</span><span class="shrink-0 text-right font-bold text-white">${r.avg.toFixed(2)} <small class="font-normal text-gray-400">(${r.count} played)</small></span></li>`).join('') : '<li class="py-3 text-xs text-gray-400">No completed tournaments in this period.</li>';
-        return `<div class="rounded-xl border border-white/10 bg-obsidian/50 p-3"><h3 class="text-sm font-bold capitalize text-ethYellow">${leg}</h3><p class="mb-2 text-xs text-gray-400">Average finishing position</p><ol>${items}</ol></div>`;
-      }).join('');
-    }
-    function renderCalendar() {
-      const [year, month] = state.calendarMonth.split('-').map(Number);
-      const first = new Date(Date.UTC(year, month - 1, 1));
-      document.getElementById('calendarMonth').textContent = first.toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
-      const offset = (first.getUTCDay() + 6) % 7;
-      const count = new Date(Date.UTC(year, month, 0)).getUTCDate();
-      const days = document.getElementById('calendarDays');
-      days.innerHTML = '';
-      for (let i=0; i<offset; i++) { const spacer=document.createElement('span'); days.appendChild(spacer); }
-      for (let day=1; day<=count; day++) {
-        const date = `${state.calendarMonth}-${String(day).padStart(2,'0')}`;
-        const hasResult = state.nights.some(n => nightDate(n)?.toISOString().slice(0,10) === date);
-        const btn = document.createElement('button');
-        btn.type='button'; btn.textContent=String(day); btn.disabled=!hasResult;
-        btn.setAttribute('aria-label', `${date}${hasResult ? ', results available' : ', no results'}`);
-        btn.setAttribute('aria-pressed', String(state.calendarSelected===date));
-        btn.className='rounded-lg py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ethYellow ' +
-          (hasResult ? (state.calendarSelected===date ? 'bg-ethYellow text-obsidian' : 'bg-ethYellow/15 text-ethYellow hover:bg-ethYellow/30') : 'text-gray-600 cursor-default');
-        if (hasResult) btn.addEventListener('click', () => {state.calendarSelected=date; renderCalendar();});
-        days.appendChild(btn);
-      }
-      const detail = document.getElementById('calendarDetail');
-      const night = state.nights.find(n => nightDate(n)?.toISOString().slice(0,10)===state.calendarSelected);
-      if (!night) {detail.textContent='No tournament results for the selected date.';return;}
-      const results = computeStandings([night]);
-      detail.innerHTML='';
-      const title=document.createElement('h3'); title.className='mb-2 text-sm font-bold text-white';
-      title.textContent=`${state.calendarSelected} · Nightly Results`;
-      detail.appendChild(title);
-      const note=document.createElement('p');note.className='mb-3 text-xs text-gray-400';
-      note.textContent=night.rapidCanceled ? 'Rapid canceled · Blitz and Bullet results' : 'Rapid · Blitz · Bullet results';
-      detail.appendChild(note);
-      const wrap=document.createElement('div');wrap.className='overflow-x-auto';
-      const table=document.createElement('table');table.className='w-full min-w-[460px] text-left text-xs';
-      const head=document.createElement('thead');
-      const hr=document.createElement('tr');
-      for(const col of ['Rank','Player','Rapid','Blitz','Bullet','Points']) {const th=document.createElement('th');th.textContent=col;th.className='border-b border-white/15 px-2 py-2 text-gray-400';hr.appendChild(th);}
-      head.appendChild(hr);table.appendChild(head);
-      const body=document.createElement('tbody');
-      results.forEach((r,i)=>{const tr=document.createElement('tr');
-        const e=night.entries[r.player]||{};
-        const cells=[`#${i+1}`,r.player,night.rapidCanceled?'Canceled':(e.rapid??'DNP'),e.blitz??'DNP',e.bullet??'DNP',String(r.totalPts)];
-        cells.forEach(v=>{const td=document.createElement('td');td.textContent=String(v);td.className='border-b border-white/10 px-2 py-2 text-gray-200';tr.appendChild(td);});body.appendChild(tr);
-      });table.appendChild(body);wrap.appendChild(table);detail.appendChild(wrap);
-    }
-    function moveCalendarMonth(delta) {
-      const [y,m]=state.calendarMonth.split('-').map(Number);
-      const next=new Date(Date.UTC(y,m-1+delta,1));
-      state.calendarMonth=next.toISOString().slice(0,7);
-      renderCalendar();
-    }
-    document.getElementById('calendarPrev').addEventListener('click',()=>moveCalendarMonth(-1));
-    document.getElementById('calendarNext').addEventListener('click',()=>moveCalendarMonth(1));
-    document.getElementById('averageWeekly').addEventListener('click', () => { state.averagePeriod = 'weekly'; renderAverages(); });
-    document.getElementById('averageMonthly').addEventListener('click', () => { state.averagePeriod = 'monthly'; renderAverages(); });
-    document.getElementById('tabSeason').addEventListener('click', () => { state.view = 'season'; render(); });
-    document.getElementById('tabDec29').addEventListener('click', () => { state.view = 'dec29'; render(); });
+
+
 
     const rulesToggle = document.getElementById('rulesToggle');
     const rulesPanel = document.getElementById('rulesPanel');
@@ -590,12 +432,10 @@
     });
 
     document.getElementById('copyIgBtn').addEventListener('click', () => {
-      const activeNights = state.view === 'dec29'
-        ? [state.nights.find((n) => n.id === 'dec-29') || DEC_29_NIGHT]
-        : state.nights;
+      const activeNights = state.nights;
       const standings = computeStandings(activeNights);
       const [p1, p2, p3] = standings;
-      const header = state.view === 'dec29' ? 'exhibit Nightly Gauntlet — Dec 29' : 'exhibit Chess Club — Season Standings';
+      const header = 'exhibit Chess Club — Season Standings';
 
       const text = [
         `🏆 ${header}`,
@@ -629,12 +469,69 @@
       document.getElementById('toastBanner').classList.remove('flex');
     });
 
+    const MIN_DATE = '2026-12-29';
+    function dateOf(n) { const d=String(n.date||n.id||'').slice(0,10); return /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d+'T12:00:00Z')) ? d : null; }
+    function todayEAT() {return new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Addis_Ababa',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+    function renderCalendar() {
+      const [y,m]=state.calMonth.split('-').map(Number), first=new Date(Date.UTC(y,m-1,1));
+      document.getElementById('calMonth').textContent=first.toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+      const grid=document.getElementById('calDays');grid.replaceChildren();
+      for(let i=0;i<(first.getUTCDay()+6)%7;i++)grid.appendChild(document.createElement('span'));
+      const count=new Date(Date.UTC(y,m,0)).getUTCDate();
+      for(let day=1;day<=count;day++){
+        const date=state.calMonth+'-'+String(day).padStart(2,'0'), exists=state.nights.some(n=>dateOf(n)===date);
+        const btn=document.createElement('button');btn.type='button';btn.textContent=day;
+        btn.disabled=date<MIN_DATE || !exists;
+        btn.setAttribute('aria-label',date+(exists?', results available':', no recorded results'));
+        btn.className='rounded-lg py-2 text-xs font-bold '+(date===state.calSelected?'bg-ethYellow text-obsidian':exists?'bg-ethYellow/15 text-ethYellow hover:bg-ethYellow/30':date===todayEAT()?'border border-emerald-500 text-emerald-300':'text-gray-600');
+        if(!btn.disabled)btn.addEventListener('click',()=>{state.calSelected=date;renderCalendar();});grid.appendChild(btn);
+      }
+      const panel=document.getElementById('calResults'), night=state.nights.find(n=>dateOf(n)===state.calSelected);
+      if(!night){panel.textContent='No recorded tournament results for this date.';return;}
+      const rows=computeStandings([night]);
+      const bestTwo=p=>{const e=night.entries[p]||{};const scores=[rankPts(e.rapid,night.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return scores[0]+scores[1]+Math.min(2,Math.max(0,Number(e.bountyPts)||0));};
+      rows.sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
+      panel.replaceChildren();const h=document.createElement('h3');h.className='font-bold text-white mb-2';h.textContent=state.calSelected+' · Nightly Championship (best 2 + bounty)';panel.appendChild(h);
+      const scroll=document.createElement('div');scroll.className='overflow-x-auto';const table=document.createElement('table');table.className='w-full min-w-[570px] text-left';
+      const tr=document.createElement('tr');['Rank','Player','Rapid','Blitz','Bullet','Bounty','Nightly pts'].forEach(v=>{const th=document.createElement('th');th.textContent=v;th.className='border-b border-white/20 p-2 text-gray-400';tr.appendChild(th);});table.appendChild(tr);
+      rows.forEach((r,i)=>{const e=night.entries[r.player]||{},values=['#'+(i+1),r.player,night.rapidCanceled?'Canceled':(e.rapid??'DNP'),e.blitz??'DNP',e.bullet??'DNP',Math.min(2,Math.max(0,Number(e.bountyPts)||0)),bestTwo(r.player)];const row=document.createElement('tr');values.forEach(v=>{const td=document.createElement('td');td.className='border-b border-white/10 p-2';td.textContent=String(v);row.appendChild(td);});table.appendChild(row);});scroll.appendChild(table);panel.appendChild(scroll);
+    }
+    function shiftMonth(delta){const [y,m]=state.calMonth.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+delta,1));const key=d.toISOString().slice(0,7);if(key<'2026-12')return;state.calMonth=key;renderCalendar();}
+    document.getElementById('calPrev').addEventListener('click',()=>shiftMonth(-1));
+    document.getElementById('calNext').addEventListener('click',()=>shiftMonth(1));
+    document.getElementById('calToday').addEventListener('click',()=>{const t=todayEAT();state.calMonth=t<MIN_DATE?'2026-12':t.slice(0,7);state.calSelected=t<MIN_DATE?MIN_DATE:t;renderCalendar();});
+    function renderAverages(){
+      const dated=state.nights.map(n=>({n,d:dateOf(n)})).filter(x=>x.d);
+      const latest=dated.map(x=>x.d).sort().at(-1)||MIN_DATE;
+      const d=new Date(latest+'T12:00:00Z'),start=new Date(d);
+      if(state.avgMode==='week')start.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));else start.setUTCDate(1);
+      const end=new Date(start);if(state.avgMode==='week')end.setUTCDate(start.getUTCDate()+6);else {end.setUTCMonth(start.getUTCMonth()+1);end.setUTCDate(0);}
+      const iso=x=>x.toISOString().slice(0,10), nights=dated.filter(x=>x.d>=iso(start)&&x.d<=iso(end)).map(x=>x.n);
+      document.getElementById('avgLabel').textContent=`${iso(start)} to ${iso(end)} · ${nights.length} recorded night(s) · Lower average placement wins`;
+      for(const [id,mode] of [['avgWeek','week'],['avgMonth','month']])document.getElementById(id).classList.toggle('bg-ethYellow/20',state.avgMode===mode);
+      const output=document.getElementById('avgResults');output.replaceChildren();
+      for(const leg of ['rapid','blitz','bullet']){
+        const card=document.createElement('div');card.className='rounded-xl border border-white/10 bg-obsidian/60 p-3';const h=document.createElement('h3');h.className='mb-2 font-bold text-ethYellow capitalize';h.textContent=leg;card.appendChild(h);
+        const rows=PLAYERS.map(player=>{const placements=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return [];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number.isInteger(Number(v))&&Number(v)>0?[Number(v)]:[];});return {player,count:placements.length,avg:placements.reduce((a,b)=>a+b,0)/(placements.length||1)};}).filter(r=>r.count).sort((a,b)=>a.avg-b.avg||b.count-a.count);
+        if(!rows.length){const p=document.createElement('p');p.className='text-xs text-gray-400';p.textContent='No results recorded.';card.appendChild(p);}
+        rows.forEach((r,i)=>{const p=document.createElement('p');p.className='border-t border-white/10 py-2 text-xs';p.textContent=`#${i+1} ${r.player} · ${r.avg.toFixed(2)} (${r.count} played)`;card.appendChild(p);});output.appendChild(card);
+      }
+    }
+    document.getElementById('avgWeek').addEventListener('click',()=>{state.avgMode='week';renderAverages();});
+    document.getElementById('avgMonth').addEventListener('click',()=>{state.avgMode='month';renderAverages();});
     // Merge live GitHub Actions leaderboard.json if today has games
     async function syncLiveJson() {
       try {
         const res = await fetch('./leaderboard.json?t=' + Date.now());
         if (!res.ok) return;
         const data = await res.json();
+        if (Array.isArray(data.nights)) {
+          const valid=data.nights.filter(n=>dateOf(n)>=MIN_DATE && n.entries && typeof n.entries==='object');
+          const byDate=new Map([[DEC_29_NIGHT.date,structuredClone(DEC_29_NIGHT)]]);
+          valid.forEach(n=>byDate.set(dateOf(n),n));
+          state.nights=Array.from(byDate.values()).sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
+          render();return;
+        }
         if (!Array.isArray(data.standings)) return;
         const hasTodayGames = data.standings.some((r) => (r.pts || 0) > 0 || (r.tb || 0) > 0);
         if (!hasTodayGames) return;
@@ -652,14 +549,14 @@
 
         const liveNight = {
           id: data.updated_at || 'live-night',
-            date: String(data.updated_at || '').slice(0, 10),
+          date: String(data.updated_at || '').slice(0,10),
           label: data.updated_at || 'Live Night',
           rapidCanceled: false,
           entries,
         };
 
-        if (!state.nights.some((n) => n.id === liveNight.id)) {
-          state.nights = [structuredClone(DEC_29_NIGHT), liveNight];
+        if (dateOf(liveNight)>=MIN_DATE && dateOf(liveNight)!==DEC_29_NIGHT.date) {
+          state.nights = [...state.nights.filter(n=>dateOf(n)!==dateOf(liveNight)),liveNight];
         }
         state.usingLiveJson = true;
         state.liveUpdatedAt = data.updated_at || 'live';
