@@ -2,7 +2,6 @@ name: Update Nightly Leaderboard
 
 on:
   schedule:
-    # Runs every night at 10:00 PM EAT (19:00 UTC)
     - cron: '0 19 * * *'
   workflow_dispatch:
 
@@ -13,21 +12,14 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Run leaderboard updater
-        run: python scripts/update_leaderboard.py
-
-      - name: Commit and push updated leaderboard
-        run: |
+      - run: python scripts/update_leaderboard.py
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add leaderboard.json games.json
-          git diff --staged --quiet || git commit -m "Auto-update nightly leaderboard"
+          git diff --staged --quiet || git commit -m "Auto-update nightly leaderboard & games"
           git push
