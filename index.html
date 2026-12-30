@@ -1,58 +1,722 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>exhibit CHESS CLUB — Nightly Gauntlet</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>exhibit CHESS CLUB — Gauntlet Leaderboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#090b0f',
+            surface: '#11151d',
+            surfaceElevated: '#171c26',
+            ethGreen: '#078930',
+            ethYellow: '#FCDD09',
+            ethRed: '#DA121A',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    :root { --bg:#0d0f12; --card:#161a20; --text:#f3f5f7; --muted:#9aa3b2; --accent:#22c55e; --border:#262c36; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--text); padding:20px; }
-    .wrap { max-width:720px; margin:0 auto; }
-    h1 { margin:0 0 4px; font-size:1.5rem; letter-spacing:0.04em; }
-    .sub { color:var(--muted); margin:0 0 20px; font-size:0.95rem; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:16px; }
-    table { width:100%; border-collapse:collapse; font-size:0.95rem; }
-    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-size:0.8rem; text-transform:uppercase; }
-    .pts { font-weight:700; color:var(--accent); }
-    .note { color:var(--muted); font-size:0.85rem; margin-top:10px; }
+    body {
+      background-color: #090b0f;
+      color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .eth-stripe {
+      height: 3px;
+      background: linear-gradient(90deg, #078930 0% 33%, #FCDD09 33% 66%, #DA121A 66% 100%);
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card-glow-gold {
+      box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.25), 0 12px 32px -12px rgba(250, 204, 21, 0.18);
+    }
+    .card-glow-silver {
+      box-shadow: 0 0 0 1px rgba(203, 213, 225, 0.2), 0 10px 24px -12px rgba(203, 213, 225, 0.1);
+    }
+    .card-glow-bronze {
+      box-shadow: 0 0 0 1px rgba(217, 119, 6, 0.25), 0 10px 24px -12px rgba(217, 119, 6, 0.12);
+    }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <h1>exhibit CHESS CLUB</h1>
-    <p class="sub">Nightly Gauntlet (Rapid → Blitz → Bullet) · Dec 29 Standings</p>
-    <div class="card">
-      <table>
-        <thead>
-          <tr><th>#</th><th>Player</th><th>Blitz</th><th>Bullet</th><th>Pts</th><th>TB</th></tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-      <p class="note" id="meta">Loaded from built-in Dec 29 snapshot.</p>
+<body class="min-h-screen bg-obsidian text-gray-100 antialiased selection:bg-ethYellow/20 selection:text-ethYellow">
+  <div class="eth-stripe w-full"></div>
+
+  <div class="mx-auto max-w-3xl px-4 pb-16 pt-5 sm:px-6">
+    <!-- Header -->
+    <header class="rounded-2xl border border-white/10 bg-surface p-4 sm:p-6">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gray-300">
+            <span class="flex h-2.5 w-2.5 overflow-hidden rounded-full" aria-hidden="true">
+              <span class="w-1/3 bg-ethGreen"></span>
+              <span class="w-1/3 bg-ethYellow"></span>
+              <span class="w-1/3 bg-ethRed"></span>
+            </span>
+            CHESS.COM CLUB · NIGHTLY GAUNTLET
+          </div>
+          <h1 class="mt-2.5 text-2xl font-black tracking-tight text-white sm:text-3xl">
+            exhibit <span class="text-ethYellow">CHESS CLUB</span>
+          </h1>
+          <p class="mt-1 text-xs text-gray-400 sm:text-sm">
+            Grand Prix standings across Rapid, Blitz &amp; Bullet — built for the IG crew.
+          </p>
+        </div>
+
+        <!-- Admin & Copy Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="copyIgBtn"
+            type="button"
+            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-surfaceElevated px-3.5 py-2.5 text-xs font-semibold text-white transition hover:border-ethYellow/50 hover:bg-white/10 active:scale-[0.98] sm:flex-initial"
+          >
+            <svg class="h-4 w-4 text-ethYellow" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyIgLabel">Copy IG Hype Post</span>
+          </button>
+
+          <button
+            id="openLogModalBtn"
+            type="button"
+            class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-ethYellow px-3.5 py-2.5 text-xs font-bold text-obsidian transition hover:bg-yellow-300 active:scale-[0.98] sm:flex-initial"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            Log New Night
+          </button>
+        </div>
+      </div>
+
+      <!-- Nightly Schedule Pills -->
+      <div class="mt-4 flex flex-wrap gap-2 border-t border-white/10 pt-4 text-xs">
+        <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 font-medium text-emerald-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+          Rapid 7:30 PM EAT
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 font-medium text-amber-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+          Blitz 8:15 PM EAT
+        </span>
+        <span class="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 font-medium text-rose-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span>
+          Bullet 8:45 PM EAT
+        </span>
+      </div>
+
+      <!-- View Toggle -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="grid w-full grid-cols-2 rounded-xl border border-white/10 bg-obsidian p-1 sm:w-auto sm:inline-grid" role="tablist" aria-label="Leaderboard view">
+          <button
+            id="tabSeason"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="rounded-lg px-4 py-2 text-xs font-bold transition bg-surfaceElevated text-white shadow"
+          >
+            Season Standings
+          </button>
+          <button
+            id="tabDec29"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="rounded-lg px-4 py-2 text-xs font-semibold text-gray-400 transition hover:text-white"
+          >
+            Dec 29 Nightly
+          </button>
+        </div>
+        <span id="nightsCountBadge" class="text-xs font-medium text-gray-400">
+          1 Night Logged · Synced
+        </span>
+      </div>
+    </header>
+
+    <!-- Toast / Status Banner -->
+    <div id="toastBanner" class="mt-3 hidden items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-200">
+      <span id="toastText">Copied to clipboard!</span>
+      <button id="toastClose" type="button" class="text-emerald-300 hover:text-white">✕</button>
+    </div>
+
+    <!-- Top 3 Podium -->
+    <section aria-label="Top 3 Podium" class="mt-5">
+      <div id="podiumGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:items-end"></div>
+    </section>
+
+    <!-- Micro-Awards Strip -->
+    <section aria-label="Nightly Micro-Awards" class="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Ironman</span>
+          <span class="text-base" aria-hidden="true">🛡️</span>
+        </div>
+        <p id="awardIronmanPlayer" class="mt-1 text-sm font-bold text-white">puccithemachine</p>
+        <p id="awardIronmanNote" class="text-[11px] text-gray-400">Most legs completed (Blitz + Bullet)</p>
+      </div>
+
+      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-rose-300">Giant Killer</span>
+          <span class="text-base" aria-hidden="true">⚡</span>
+        </div>
+        <p id="awardGiantPlayer" class="mt-1 text-sm font-bold text-white">Robel2705</p>
+        <p id="awardGiantNote" class="text-[11px] text-gray-400">Came in late &amp; swept Bullet 3/3</p>
+      </div>
+
+      <div class="rounded-xl border border-white/10 bg-surface p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Undefeated Streak</span>
+          <span class="text-base" aria-hidden="true">🔥</span>
+        </div>
+        <p id="awardStreakPlayer" class="mt-1 text-sm font-bold text-white">puccithemachine &amp; Robel2705</p>
+        <p id="awardStreakNote" class="text-[11px] text-gray-400">3/3 Swiss runs (Blitz &amp; Bullet)</p>
+      </div>
+    </section>
+
+    <!-- Standings Table -->
+    <section aria-label="Full Standings" class="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-surface">
+      <div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+        <div>
+          <h2 id="tableTitle" class="text-sm font-bold text-white">Season Standings</h2>
+          <p id="tableSubtitle" class="text-[11px] text-gray-400">Sorted by Total Pts, then Tiebreaker Game Pts</p>
+        </div>
+        <button
+          id="resetBtn"
+          type="button"
+          class="rounded-lg border border-white/10 bg-obsidian px-2.5 py-1.5 text-[11px] font-semibold text-gray-300 transition hover:border-rose-500/40 hover:text-rose-300"
+        >
+          Reset to Dec 29
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[600px] border-collapse text-left text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-white/10 bg-obsidian/60 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+              <th class="px-3.5 py-2.5">Rank</th>
+              <th class="px-3.5 py-2.5">Player</th>
+              <th class="px-3.5 py-2.5 text-center">Rapid</th>
+              <th class="px-3.5 py-2.5 text-center">Blitz</th>
+              <th class="px-3.5 py-2.5 text-center">Bullet</th>
+              <th class="px-3.5 py-2.5 text-right">Total Pts</th>
+              <th class="px-3.5 py-2.5 text-right" title="Tiebreaker Game Points">TB Game Pts</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody" class="divide-y divide-white/[0.06] tabular-nums"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Scoring Rules Accordion -->
+    <section class="mt-5 rounded-2xl border border-white/10 bg-surface">
+      <button
+        id="rulesToggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="rulesPanel"
+        class="flex w-full items-center justify-between px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider text-gray-200 hover:bg-white/[0.02]"
+      >
+        <span>Scoring Rules &amp; Tiebreakers</span>
+        <svg id="rulesChevron" class="h-4 w-4 text-gray-400 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+      <div id="rulesPanel" class="hidden border-t border-white/10 px-4 py-3.5 text-xs leading-relaxed text-gray-300">
+        <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="rounded-lg bg-obsidian p-2.5">1st: <strong class="text-ethYellow">10 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">2nd: <strong class="text-gray-200">7 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">3rd: <strong class="text-amber-400">5 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">4th: <strong class="text-gray-200">3 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">5th: <strong class="text-gray-200">2 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">6th: <strong class="text-gray-200">1 pt</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">7th+: <strong class="text-gray-200">0.5 pts</strong></div>
+          <div class="rounded-lg bg-obsidian p-2.5">DNP: <strong class="text-gray-500">0 pts</strong></div>
+        </div>
+        <p class="mt-3 text-gray-400">
+          <strong class="text-gray-200">Tiebreaker:</strong> Sum of Swiss game points across legs (e.g. 5.0, 3.0, 2.5). Canceled legs award 0 pts and do not penalize attendance.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Log New Night Modal -->
+  <div id="logModal" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/75 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="max-h-[92vh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-surface p-5 sm:max-w-2xl sm:rounded-2xl">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3.5">
+        <div>
+          <h2 id="logModalTitle" class="text-base font-bold text-white">Log New Night</h2>
+          <p class="text-xs text-gray-400">Pick each player's rank (1–7 or DNP) — Grand Prix points auto-calculate.</p>
+        </div>
+        <button id="closeLogModalBtn" type="button" class="rounded-lg p-1.5 text-gray-400 hover:bg-white/10 hover:text-white" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="logNightForm" class="mt-4 space-y-4">
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label for="nightLabelInput" class="block text-xs font-semibold text-gray-300">Night Label</label>
+            <input id="nightLabelInput" type="text" value="Dec 30 Nightly" required class="mt-1 w-full rounded-xl border border-white/15 bg-obsidian px-3 py-2 text-sm text-white focus:border-ethYellow focus:outline-none" />
+          </div>
+          <div class="flex items-end gap-4 pb-1 text-xs text-gray-300">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input id="rapidCanceledCheck" type="checkbox" class="h-4 w-4 rounded accent-ethYellow" />
+              Rapid Canceled
+            </label>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-white/10">
+          <table class="w-full min-w-[520px] text-left text-xs">
+            <thead class="bg-obsidian text-[11px] uppercase text-gray-400">
+              <tr>
+                <th class="px-3 py-2">Player</th>
+                <th class="px-2 py-2">Rapid</th>
+                <th class="px-2 py-2">Blitz</th>
+                <th class="px-2 py-2">Bullet</th>
+                <th class="px-2 py-2">TB Game Pts</th>
+                <th class="px-3 py-2 text-right">Auto Pts</th>
+              </tr>
+            </thead>
+            <tbody id="modalPlayersBody" class="divide-y divide-white/[0.06]"></tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+          <button type="button" id="cancelLogBtn" class="rounded-xl border border-white/15 px-4 py-2.5 text-xs font-semibold text-gray-300 hover:bg-white/5">
+            Cancel
+          </button>
+          <button type="submit" class="rounded-xl bg-ethYellow px-5 py-2.5 text-xs font-bold text-obsidian hover:bg-yellow-300">
+            Save Night to Season
+          </button>
+        </div>
+      </form>
     </div>
   </div>
+
   <script>
-    const fallback = [
-      { rank:1, player:"puccithemachine", blitz:"1st (10)", bullet:"2nd (7)", pts:17, tb:5.0 },
-      { rank:2, player:"kidusyz", blitz:"2nd (7)", bullet:"3rd (5)", pts:12, tb:3.0 },
-      { rank:3, player:"Robel2705", blitz:"DNP (0)", bullet:"1st (10)", pts:10, tb:3.0 },
-      { rank:4, player:"MATITOCOLD1", blitz:"3rd (5)", bullet:"4th (3)", pts:8, tb:2.5 },
-      { rank:5, player:"nimo_5", blitz:"4th (3)", bullet:"6th (1)", pts:4, tb:2.5 },
-      { rank:6, player:"RPGamU", blitz:"5th (2)", bullet:"5th (2)", pts:4, tb:2.0 },
-      { rank:7, player:"abenu082", blitz:"DNP (0)", bullet:"7th (0.5)", pts:0.5, tb:0.0 }
+    const STORAGE_KEY = 'exhibit_chess_club_nights_v1';
+    const PLAYERS = [
+      'puccithemachine',
+      'kidusyz',
+      'Robel2705',
+      'MATITOCOLD1',
+      'nimo_5',
+      'RPGamU',
+      'abenu082',
     ];
-    function render(rows, sourceText) {
-      document.getElementById("rows").innerHTML = rows.map(r =>
-        `<tr><td>${r.rank}</td><td>${r.player}</td><td>${r.blitz}</td><td>${r.bullet}</td><td class="pts">${r.pts}</td><td>${r.tb}</td></tr>`
-      ).join("");
-      document.getElementById("meta").textContent = sourceText;
+
+    const GRAND_PRIX_POINTS = { 1: 10, 2: 7, 3: 5, 4: 3, 5: 2, 6: 1, 7: 0.5, DNP: 0 };
+
+    const DEC_29_NIGHT = {
+      id: 'dec-29',
+      label: 'Dec 29 Nightly',
+      rapidCanceled: true,
+      entries: {
+        puccithemachine: { rapid: 'DNP', blitz: 1, bullet: 2, tbGamePts: 5.0 },
+        kidusyz:         { rapid: 'DNP', blitz: 2, bullet: 3, tbGamePts: 3.0 },
+        Robel2705:       { rapid: 'DNP', blitz: 'DNP', bullet: 1, tbGamePts: 3.0 },
+        MATITOCOLD1:     { rapid: 'DNP', blitz: 3, bullet: 4, tbGamePts: 2.5 },
+        nimo_5:          { rapid: 'DNP', blitz: 4, bullet: 6, tbGamePts: 2.5 },
+        RPGamU:          { rapid: 'DNP', blitz: 5, bullet: 5, tbGamePts: 2.0 },
+        abenu082:        { rapid: 'DNP', blitz: 'DNP', bullet: 7, tbGamePts: 0.0 },
+      },
+    };
+
+    let state = {
+      view: 'season',
+      nights: loadNights(),
+      liveUpdatedAt: null,
+      usingLiveJson: false,
+    };
+
+    function loadNights() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [structuredClone(DEC_29_NIGHT)];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : [structuredClone(DEC_29_NIGHT)];
+      } catch (err) {
+        return [structuredClone(DEC_29_NIGHT)];
+      }
     }
-    fetch("./leaderboard.json")
-      .then(res => res.ok ? res.json() : Promise.reject())
-      .then(data => render(data.standings || fallback, "Live from leaderboard.json"))
-      .catch(() => render(fallback, "Showing Dec 29 snapshot (leaderboard.json not added yet)."));
+
+    function saveNights() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.nights));
+      } catch (err) {
+        showToast('Could not save locally (storage restricted).');
+      }
+    }
+
+    function rankPts(rank, canceled = false) {
+      if (canceled || rank === 'DNP' || rank == null) return 0;
+      return GRAND_PRIX_POINTS[Number(rank)] ?? 0.5;
+    }
+
+    function parsePlacementLabel(label) {
+      if (!label || typeof label !== 'string' || label.startsWith('DNP')) return 'DNP';
+      const match = label.match(/^(\d+)/);
+      return match ? Number(match[1]) : 'DNP';
+    }
+
+    function computeStandings(nightsList) {
+      const totals = new Map();
+      for (const p of PLAYERS) {
+        totals.set(p, {
+          player: p,
+          rapidPts: 0,
+          blitzPts: 0,
+          bulletPts: 0,
+          rapidRank: null,
+          blitzRank: null,
+          bulletRank: null,
+          totalPts: 0,
+          tbGamePts: 0,
+          legsPlayed: 0,
+        });
+      }
+
+      const singleNight = nightsList.length === 1;
+      for (const night of nightsList) {
+        for (const p of PLAYERS) {
+          const e = night.entries[p] || { rapid: 'DNP', blitz: 'DNP', bullet: 'DNP', tbGamePts: 0 };
+          const rPts = rankPts(e.rapid, night.rapidCanceled);
+          const bzPts = rankPts(e.blitz, false);
+          const buPts = rankPts(e.bullet, false);
+          const row = totals.get(p);
+
+          row.rapidPts += rPts;
+          row.blitzPts += bzPts;
+          row.bulletPts += buPts;
+          row.totalPts += rPts + bzPts + buPts;
+          row.tbGamePts += Number(e.tbGamePts) || 0;
+
+          if (!night.rapidCanceled && e.rapid !== 'DNP') row.legsPlayed += 1;
+          if (e.blitz !== 'DNP') row.legsPlayed += 1;
+          if (e.bullet !== 'DNP') row.legsPlayed += 1;
+
+          if (singleNight) {
+            row.rapidRank = night.rapidCanceled ? 'Canceled' : e.rapid;
+            row.blitzRank = e.blitz;
+            row.bulletRank = e.bullet;
+          }
+        }
+      }
+
+      return Array.from(totals.values()).sort((a, b) => {
+        if (b.totalPts !== a.totalPts) return b.totalPts - a.totalPts;
+        if (b.tbGamePts !== a.tbGamePts) return b.tbGamePts - a.tbGamePts;
+        return a.player.localeCompare(b.player);
+      });
+    }
+
+    function formatLegCell(rank, pts, isRapidCanceled) {
+      if (isRapidCanceled) {
+        return `<span class="inline-flex items-center rounded-md bg-white/[0.04] px-2 py-0.5 text-[11px] font-medium text-gray-500">Canceled · 0</span>`;
+      }
+      if (rank === 'DNP' || rank == null) {
+        return `<span class="text-xs text-gray-500">DNP · 0</span>`;
+      }
+      return `<span class="font-semibold text-gray-200">#${rank}</span> <span class="text-xs text-gray-400">(${pts})</span>`;
+    }
+
+    function render() {
+      const isDec29 = state.view === 'dec29';
+      const activeNights = isDec29
+        ? [state.nights.find((n) => n.id === 'dec-29') || DEC_29_NIGHT]
+        : state.nights;
+
+      const standings = computeStandings(activeNights);
+      const singleCanceledRapid = activeNights.length === 1 && activeNights[0].rapidCanceled;
+
+      const tabSeason = document.getElementById('tabSeason');
+      const tabDec29 = document.getElementById('tabDec29');
+      tabSeason.setAttribute('aria-selected', String(!isDec29));
+      tabDec29.setAttribute('aria-selected', String(isDec29));
+      tabSeason.className = `rounded-lg px-4 py-2 text-xs font-bold transition ${!isDec29 ? 'bg-surfaceElevated text-white shadow' : 'text-gray-400 hover:text-white'}`;
+      tabDec29.className = `rounded-lg px-4 py-2 text-xs font-bold transition ${isDec29 ? 'bg-surfaceElevated text-white shadow' : 'text-gray-400 hover:text-white'}`;
+
+      const syncLabel = state.usingLiveJson && state.liveUpdatedAt ? ` · Live (${state.liveUpdatedAt})` : ' · Dec 29 Baseline';
+      document.getElementById('nightsCountBadge').textContent = `${state.nights.length} ${state.nights.length === 1 ? 'Night' : 'Nights'} Logged${syncLabel}`;
+      document.getElementById('tableTitle').textContent = isDec29 ? 'Dec 29 Nightly Results' : 'Season Standings';
+      document.getElementById('tableSubtitle').textContent = isDec29
+        ? 'Rapid canceled · Blitz & Bullet Grand Prix scores'
+        : `Cumulative across ${state.nights.length} night${state.nights.length === 1 ? '' : 's'} · Tiebreaker Game Pts`;
+
+      renderPodium(standings, singleCanceledRapid);
+      renderTable(standings, singleCanceledRapid);
+    }
+
+    function renderPodium(standings, singleCanceledRapid) {
+      const top3 = standings.slice(0, 3);
+      const order = [
+        { idx: 1, label: '2nd', medal: '🥈', glow: 'card-glow-silver', ring: 'border-slate-300/30', height: 'sm:pb-4' },
+        { idx: 0, label: '1st', medal: '🥇', glow: 'card-glow-gold', ring: 'border-ethYellow/40', height: 'sm:pb-7 sm:-mt-2' },
+        { idx: 2, label: '3rd', medal: '🥉', glow: 'card-glow-bronze', ring: 'border-amber-600/35', height: 'sm:pb-4' },
+      ];
+
+      document.getElementById('podiumGrid').innerHTML = order
+        .map(({ idx, label, medal, glow, ring, height }) => {
+          const p = top3[idx];
+          if (!p) return '';
+          const badges = [];
+          if (singleCanceledRapid) badges.push('Rapid Canceled');
+          if (p.rapidPts > 0) badges.push(`Rapid ${p.rapidPts}p`);
+          if (p.blitzPts > 0) badges.push(`Blitz ${p.blitzPts}p`);
+          if (p.bulletPts > 0) badges.push(`Bullet ${p.bulletPts}p`);
+
+          return `
+            <article class="rounded-2xl border ${ring} bg-surface p-4 ${glow} ${height}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-gray-300">${medal} ${label} Place</span>
+                <span class="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] font-semibold text-gray-300 tabular-nums">TB ${p.tbGamePts.toFixed(1)}</span>
+              </div>
+              <div class="mt-3 flex items-baseline justify-between gap-2">
+                <h3 class="truncate text-base font-extrabold text-white">${p.player}</h3>
+                <span class="shrink-0 text-xl font-black text-ethYellow tabular-nums">${p.totalPts} <span class="text-xs font-semibold text-gray-400">pts</span></span>
+              </div>
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                ${badges.map((b) => `<span class="rounded-md bg-obsidian px-2 py-0.5 text-[10px] font-medium text-gray-300">${b}</span>`).join('')}
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function renderTable(standings, singleCanceledRapid) {
+      document.getElementById('standingsBody').innerHTML = standings
+        .map((row, i) => {
+          const rank = i + 1;
+          const rankBadge =
+            rank === 1 ? 'text-ethYellow font-black' :
+            rank === 2 ? 'text-slate-200 font-bold' :
+            rank === 3 ? 'text-amber-400 font-bold' : 'text-gray-400';
+
+          const rapidCell = singleCanceledRapid
+            ? formatLegCell('Canceled', 0, true)
+            : `<span class="text-xs text-gray-300">${row.rapidPts} pts</span>`;
+          const blitzCell = singleCanceledRapid
+            ? formatLegCell(row.blitzRank, row.blitzPts, false)
+            : `<span class="text-xs text-gray-300">${row.blitzPts} pts</span>`;
+          const bulletCell = singleCanceledRapid
+            ? formatLegCell(row.bulletRank, row.bulletPts, false)
+            : `<span class="text-xs text-gray-300">${row.bulletPts} pts</span>`;
+
+          return `
+            <tr class="hover:bg-white/[0.03]">
+              <td class="px-3.5 py-3 ${rankBadge}">#${rank}</td>
+              <td class="px-3.5 py-3 font-semibold text-white">${row.player}</td>
+              <td class="px-3.5 py-3 text-center">${rapidCell}</td>
+              <td class="px-3.5 py-3 text-center">${blitzCell}</td>
+              <td class="px-3.5 py-3 text-center">${bulletCell}</td>
+              <td class="px-3.5 py-3 text-right font-extrabold text-ethYellow">${row.totalPts}</td>
+              <td class="px-3.5 py-3 text-right text-gray-300">${row.tbGamePts.toFixed(1)}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    // Modal logic
+    const logModal = document.getElementById('logModal');
+    const modalPlayersBody = document.getElementById('modalPlayersBody');
+    const rapidCanceledCheck = document.getElementById('rapidCanceledCheck');
+
+    function buildRankSelect(id, defaultVal = 'DNP') {
+      const opts = ['1', '2', '3', '4', '5', '6', '7', 'DNP'];
+      return `
+        <select data-field="${id}" class="rounded-lg border border-white/15 bg-obsidian px-2 py-1.5 text-xs text-white focus:border-ethYellow focus:outline-none">
+          ${opts.map((o) => `<option value="${o}" ${String(defaultVal) === o ? 'selected' : ''}>${o === 'DNP' ? 'DNP' : `#${o}`}</option>`).join('')}
+        </select>
+      `;
+    }
+
+    function openLogModal() {
+      modalPlayersBody.innerHTML = PLAYERS.map((p) => `
+        <tr data-player="${p}">
+          <td class="px-3 py-2 font-semibold text-white">${p}</td>
+          <td class="px-2 py-2">${buildRankSelect('rapid', 'DNP')}</td>
+          <td class="px-2 py-2">${buildRankSelect('blitz', 'DNP')}</td>
+          <td class="px-2 py-2">${buildRankSelect('bullet', 'DNP')}</td>
+          <td class="px-2 py-2">
+            <input type="number" step="0.5" min="0" value="0" data-field="tb" class="w-16 rounded-lg border border-white/15 bg-obsidian px-2 py-1 text-xs text-white tabular-nums focus:border-ethYellow focus:outline-none" />
+          </td>
+          <td class="px-3 py-2 text-right font-bold text-ethYellow tabular-nums" data-preview>0</td>
+        </tr>
+      `).join('');
+
+      recalcModalPreviews();
+      logModal.classList.remove('hidden');
+      logModal.classList.add('flex');
+    }
+
+    function closeLogModal() {
+      logModal.classList.add('hidden');
+      logModal.classList.remove('flex');
+    }
+
+    function recalcModalPreviews() {
+      const canceled = rapidCanceledCheck.checked;
+      modalPlayersBody.querySelectorAll('tr').forEach((tr) => {
+        const r = tr.querySelector('[data-field="rapid"]').value;
+        const bz = tr.querySelector('[data-field="blitz"]').value;
+        const bu = tr.querySelector('[data-field="bullet"]').value;
+        const sum = rankPts(r, canceled) + rankPts(bz, false) + rankPts(bu, false);
+        tr.querySelector('[data-preview]').textContent = sum;
+      });
+    }
+
+    modalPlayersBody.addEventListener('change', recalcModalPreviews);
+    rapidCanceledCheck.addEventListener('change', recalcModalPreviews);
+
+    document.getElementById('openLogModalBtn').addEventListener('click', openLogModal);
+    document.getElementById('closeLogModalBtn').addEventListener('click', closeLogModal);
+    document.getElementById('cancelLogBtn').addEventListener('click', closeLogModal);
+
+    document.getElementById('logNightForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const label = document.getElementById('nightLabelInput').value.trim() || 'New Night';
+      const rapidCanceled = rapidCanceledCheck.checked;
+      const entries = {};
+
+      modalPlayersBody.querySelectorAll('tr').forEach((tr) => {
+        const p = tr.dataset.player;
+        const rVal = tr.querySelector('[data-field="rapid"]').value;
+        const bzVal = tr.querySelector('[data-field="blitz"]').value;
+        const buVal = tr.querySelector('[data-field="bullet"]').value;
+        const tbVal = parseFloat(tr.querySelector('[data-field="tb"]').value) || 0;
+
+        entries[p] = {
+          rapid: rVal === 'DNP' ? 'DNP' : Number(rVal),
+          blitz: bzVal === 'DNP' ? 'DNP' : Number(bzVal),
+          bullet: buVal === 'DNP' ? 'DNP' : Number(buVal),
+          tbGamePts: tbVal,
+        };
+      });
+
+      state.nights.push({ id: `night-${Date.now()}`, label, rapidCanceled, entries });
+      saveNights();
+      state.view = 'season';
+      closeLogModal();
+      render();
+      showToast(`Saved "${label}" to Season Standings.`);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.nights = [structuredClone(DEC_29_NIGHT)];
+      saveNights();
+      render();
+      showToast('Reset back to Dec 29 baseline.');
+    });
+
+    document.getElementById('tabSeason').addEventListener('click', () => { state.view = 'season'; render(); });
+    document.getElementById('tabDec29').addEventListener('click', () => { state.view = 'dec29'; render(); });
+
+    const rulesToggle = document.getElementById('rulesToggle');
+    const rulesPanel = document.getElementById('rulesPanel');
+    const rulesChevron = document.getElementById('rulesChevron');
+    rulesToggle.addEventListener('click', () => {
+      const expanded = rulesToggle.getAttribute('aria-expanded') === 'true';
+      rulesToggle.setAttribute('aria-expanded', String(!expanded));
+      rulesPanel.classList.toggle('hidden', expanded);
+      rulesChevron.classList.toggle('rotate-180', !expanded);
+    });
+
+    document.getElementById('copyIgBtn').addEventListener('click', () => {
+      const activeNights = state.view === 'dec29'
+        ? [state.nights.find((n) => n.id === 'dec-29') || DEC_29_NIGHT]
+        : state.nights;
+      const standings = computeStandings(activeNights);
+      const [p1, p2, p3] = standings;
+      const header = state.view === 'dec29' ? 'exhibit Nightly Gauntlet — Dec 29' : 'exhibit Chess Club — Season Standings';
+
+      const text = [
+        `🏆 ${header}`,
+        p1 ? `🥇 ${p1.player} — ${p1.totalPts} pts (TB ${p1.tbGamePts.toFixed(1)})` : '',
+        p2 ? `🥈 ${p2.player} — ${p2.totalPts} pts (TB ${p2.tbGamePts.toFixed(1)})` : '',
+        p3 ? `🥉 ${p3.player} — ${p3.totalPts} pts (TB ${p3.tbGamePts.toFixed(1)})` : '',
+        '',
+        'Nightly Schedule (EAT): Rapid 7:30 · Blitz 8:15 · Bullet 8:45',
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard?.writeText(text).then(
+        () => showToast('IG Hype Post copied! Paste it straight into the group chat.'),
+        () => showToast('Could not auto-copy—copy manually.')
+      );
+    });
+
+    let toastTimer;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }, 3500);
+    }
+    document.getElementById('toastClose').addEventListener('click', () => {
+      document.getElementById('toastBanner').classList.add('hidden');
+      document.getElementById('toastBanner').classList.remove('flex');
+    });
+
+    // Merge live GitHub Actions leaderboard.json if today has games
+    async function syncLiveJson() {
+      try {
+        const res = await fetch('./leaderboard.json?t=' + Date.now());
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!Array.isArray(data.standings)) return;
+        const hasTodayGames = data.standings.some((r) => (r.pts || 0) > 0 || (r.tb || 0) > 0);
+        if (!hasTodayGames) return;
+
+        const entries = {};
+        for (const p of PLAYERS) {
+          const match = data.standings.find((r) => r.player.toLowerCase() === p.toLowerCase());
+          entries[p] = {
+            rapid: match ? parsePlacementLabel(match.rapid) : 'DNP',
+            blitz: match ? parsePlacementLabel(match.blitz) : 'DNP',
+            bullet: match ? parsePlacementLabel(match.bullet) : 'DNP',
+            tbGamePts: match ? Number(match.tb) || 0 : 0,
+          };
+        }
+
+        const liveNight = {
+          id: data.updated_at || 'live-night',
+          label: data.updated_at || 'Live Night',
+          rapidCanceled: false,
+          entries,
+        };
+
+        if (!state.nights.some((n) => n.id === liveNight.id)) {
+          state.nights = [structuredClone(DEC_29_NIGHT), liveNight];
+        }
+        state.usingLiveJson = true;
+        state.liveUpdatedAt = data.updated_at || 'live';
+        render();
+      } catch (_) {
+        // Keep local/Dec 29 state
+      }
+    }
+
+    render();
+    syncLiveJson();
   </script>
 </body>
 </html>
