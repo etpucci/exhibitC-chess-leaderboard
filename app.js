@@ -65,6 +65,33 @@ function getSchedule(){
 function huntDate(monday){const d=getBountyCfg().weeklyDate;return d&&d>=monday?d:''}
 function dailyTargetFor(date){return getBountyCfg().dailyTargets[date]||''}
 
+/* OWNER ROSTER & POINT ADJUSTMENTS (published in links.json) */
+function getMods(){const m=allLinks()._admin||{};return{adjust:[...(m.adjust||[])],added:[...(m.added||[])],removed:[...(m.removed||[])]}}
+function saveMods(m){const o=getStoredLinks();o._admin=m;localStorage.setItem('exhibit_links_json',JSON.stringify(o));render();openAdmin();showToast('Saved. Publish links.json so players see it')}
+const isRemoved=p=>getMods().removed.includes(p.toLowerCase());
+const adjFor=(p,date)=>getMods().adjust.filter(a=>a.date===date&&a.player.toLowerCase()===p.toLowerCase()).reduce((t,a)=>t+a.pts,0);
+function adminAdjust(sign){
+  const p=document.getElementById('admAdjPlayer').value,n=Math.abs(Number(document.getElementById('admAdjPts').value)),note=document.getElementById('admAdjNote').value.trim();
+  if(!n){showToast('Enter a number of points');return}
+  const m=getMods();m.adjust.push({date:dateOf(state.nights.at(-1)),player:p,pts:sign*n,note});saveMods(m);
+}
+function adminUndoAdjust(i){const m=getMods();m.adjust.splice(i,1);saveMods(m)}
+function adminAddPlayer(){
+  const name=document.getElementById('admNewPlayer').value.trim();if(!name)return;
+  const m=getMods();m.removed=m.removed.filter(x=>x!==name.toLowerCase());m.added.push(name);saveMods(m);
+}
+function adminSetRemoved(name,off){const m=getMods(),k=name.toLowerCase();m.removed=m.removed.filter(x=>x!==k);if(off)m.removed.push(k);saveMods(m)}
+function adminRosterHtml(){
+  const m=getMods();m.added.forEach(playerName);
+  const names=[...PLAYERS].sort((a,b)=>a.localeCompare(b)),row='display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;padding:4px 0';
+  return`<div class="sub-title"><span>➕➖ Adjust Points</span></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="admAdjPlayer" class="sel">${names.filter(p=>!isRemoved(p)).map(p=>`<option>${esc(p)}</option>`).join('')}</select><input id="admAdjPts" type="number" min="0" class="sel" placeholder="Points"><input id="admAdjNote" class="sel" placeholder="Reason"><button class="btn gold" onclick="adminAdjust(1)">Add</button><button class="btn" onclick="adminAdjust(-1)">Subtract</button></div>
+  ${m.adjust.map((a,i)=>`<div style="${row}"><span>${esc(a.date)} · ${esc(a.player)} · ${a.pts>0?'+':''}${a.pts} ${esc(a.note)}</span><button class="btn" onclick="adminUndoAdjust(${i})">Undo</button></div>`).join('')}
+  <div class="sub-title"><span>👥 Players</span></div>
+  <div style="display:flex;gap:6px"><input id="admNewPlayer" class="sel" placeholder="Chess.com username"><button class="btn gold" onclick="adminAddPlayer()">Add Player</button></div>
+  <div class="games-scroll" style="max-height:200px;margin-top:6px;padding:0 8px">${names.map(p=>`<div style="${row}"><span style="${isRemoved(p)?'opacity:.5;text-decoration:line-through':''}">${esc(p)}</span><button class="btn" onclick="adminSetRemoved('${esc(p)}',${!isRemoved(p)})">${isRemoved(p)?'Restore':'Remove'}</button></div>`).join('')}</div>`;
+}
+
 /* AUTH */
 function isOwnerName(n){return OWNERS.includes((n||'').trim().toLowerCase())}
 function getSelectablePlayers(){return[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].filter(n=>n&&!isOwnerName(n)).sort((a,b)=>a.localeCompare(b))}
@@ -206,8 +233,9 @@ function openAdmin(){
       <label style="font-size:11px;color:#fda4af;font-weight:700">🔴 BULLET URL/ID<input id="ctrlBullet" class="sel" style="width:100%" value="${esc(cur.bullet||'')}"></label>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px"><button class="btn gold" onclick="saveFromController()">✓ Save Links</button><button class="btn" onclick="downloadLinksJson()">⬇ links.json</button></div>
-    <div class="sub-title"><span>🎯 Manual Bounty / Night Edit (${esc(curDate)})</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap"><select id="admBountyPlayer" class="sel">${allPlayers.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select><button class="btn gold" onclick="adminAwardBounty('${esc(curDate)}')">+5 Bounty</button><button class="btn" onclick="adminToggleRapid('${esc(curDate)}',${curNight.rapidCanceled?false:true})">${curNight.rapidCanceled?'Uncancel Rapid':'Cancel Rapid'}</button></div>
+    <div class="sub-title"><span>🌙 Night Edit, this device only (${esc(curDate)})</span></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" onclick="adminToggleRapid('${esc(curDate)}',${curNight.rapidCanceled?false:true})">${curNight.rapidCanceled?'Uncancel Rapid':'Cancel Rapid'}</button></div>
+    ${adminRosterHtml()}
     <div class="sub-title"><span>🚀 Publish to GitHub</span></div>
     <input id="ctrlToken" class="sel" type="password" placeholder="github_pat_..." style="width:100%" value="${esc(localStorage.getItem('exhibit_gh_token')||'')}">
     <div style="display:flex;gap:6px;margin-top:6px"><input id="ctrlRepo" class="sel" style="flex:2" value="${esc(localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard')}"><input id="ctrlBranch" class="sel" style="flex:1" value="${esc(localStorage.getItem('exhibit_gh_branch')||'main')}"></div>
@@ -260,6 +288,7 @@ function filteredNights(){
   const mon=mondayOf(t),sun=addDays(mon,6);return all.filter(n=>dateOf(n)>=mon&&dateOf(n)<=sun);
 }
 function computeStandings(list){
+  const mods=getMods();mods.added.forEach(playerName);
   const totals=new Map();for(const p of PLAYERS)totals.set(p,{player:p,rapidPts:0,blitzPts:0,bulletPts:0,rapidRank:null,blitzRank:null,bulletRank:null,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]});
   const single=list.length===1;
   for(const n of list)for(const p of PLAYERS){
@@ -270,7 +299,8 @@ function computeStandings(list){
     if(r+bz+bu+bn>0)row.form.push('win');else if(e.rapid!=='DNP'||e.blitz!=='DNP'||e.bullet!=='DNP')row.form.push('draw');else row.form.push('none');
     if(single){row.rapidRank=n.rapidCanceled?'Canceled':e.rapid;row.blitzRank=e.blitz;row.bulletRank=e.bullet}
   }
-  return[...totals.values()].sort((a,b)=>b.totalPts-a.totalPts||b.tbGamePts-a.tbGamePts||a.player.localeCompare(b.player));
+  for(const row of totals.values()){row.adjust=list.reduce((t,n)=>t+adjFor(row.player,dateOf(n)),0);row.totalPts+=row.adjust}
+  return[...totals.values()].filter(r=>!mods.removed.includes(r.player.toLowerCase())).sort((a,b)=>b.totalPts-a.totalPts||b.tbGamePts-a.tbGamePts||a.player.localeCompare(b.player));
 }
 function formatLegCell(rank,pts,canceled){
   if(canceled)return'<span style="background:rgba(255,255,255,.04);padding:2px 7px;border-radius:6px;color:#6b7280;font-size:11px">Canceled · 0</span>';
@@ -281,7 +311,13 @@ function fmtPill(f){const k=(f||'all').toLowerCase();return`<span class="pill p-
 function resultText(g){return g.white?.result==='win'?'1-0':g.black?.result==='win'?'0-1':'½-½'}
 function gameRow(g){const w=g.white?.username,k=g.black?.username,wr=g.white?.result==='win',br=g.black?.result==='win';return`<div class="game-row"><div class="col-fmt">${fmtPill(g.format)}</div><div class="game-match"><span class="${wr?'win-name':''}">${esc(w)}</span> vs <span class="${br?'win-name':''}">${esc(k)}</span>${g.bountyWin?' 🎯':''}</div><span class="res ${(wr||br)?'res-w':''}">${resultText(g)}</span><a class="btn" style="padding:5px 9px;font-size:11px" target="_blank" rel="noopener" href="${esc(g.url)}">View ↗</a></div>`}
 function biggestUpset(){let best=null;ALL_GAMES.forEach(g=>{const wr=g.white?.result==='win',br=g.black?.result==='win';if(!wr&&!br)return;const win=wr?g.white:g.black,los=wr?g.black:g.white;if(!win.rating||!los.rating)return;const diff=los.rating-win.rating;if(diff>0&&(!best||diff>best.diff))best={winner:win.username,loser:los.username,diff,date:g.date}});return best}
+function renderStreaks(){
+  const box=document.getElementById('streakBoard');if(!box)return;
+  const rows=computeStandings(state.nights).filter(r=>r.streak>0).sort((a,b)=>b.streak-a.streak||a.player.localeCompare(b.player));
+  box.innerHTML=rows.map(r=>{const left=3-r.streak%3;return`<div class="bounty-card" style="padding:10px 14px;min-width:150px;flex:1"><div style="font-size:24px;font-weight:900;color:#fb923c">🔥 ${r.streak}</div><div style="font-weight:800;font-size:13px">${esc(r.player)}</div><div style="font-size:11px;color:#9ca3af">${left===3?'+3 earned':`${left} more night${left>1?'s':''} for +3`}</div></div>`}).join('')||'<div style="font-size:12px;color:#9ca3af">No active streaks yet.</div>';
+}
 function renderHunt(){
+  renderStreaks();
   const today=todayEAT(),m=mondayOf(today),d=huntDate(m),cfg=getBountyCfg(),lbl=d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}):'';
   const target=huntTarget(m),pot=cfg.weeklyPot||5,boss=cfg.bossUser||BOSS_USER,dailyT=dailyTargetFor(today),dailyPot=cfg.dailyPot||2;
   const wCard=document.getElementById('weeklyBountyCard');if(wCard)wCard.style.display=cfg.weeklyEnabled?'block':'none';
@@ -293,7 +329,7 @@ function renderHunt(){
   document.getElementById('dailyDateLabel').textContent=`Today (${today}) · any leg tonight`;
   document.getElementById('dailyPot').textContent=`Pot: +${dailyPot} pts`;
   document.getElementById('bossBountyLine').textContent=`Beat ${boss}: +5 · Draw: +2`;
-  const last=state.nights.at(-1),winners=last?Object.entries(last.entries||{}).filter(([,e])=>Number(e.bountyPts)-(Number(e.completerPts)||0)-(Number(e.streakPts)||0)>0).map(([p,e])=>{const t=[];if(e.weeklyPts)t.push(`Weekly +${e.weeklyPts}`);if(e.dailyPts)t.push(`Daily +${e.dailyPts}`);if(e.bossPts)t.push(`Boss +${e.bossPts}`);return`${p} (${t.join(', ')||'+'+(e.bountyPts-(e.completerPts||0)-(e.streakPts||0))})`}):[];
+  const last=state.nights.at(-1),winners=last?Object.entries(last.entries||{}).filter(([p,e])=>!isRemoved(p)&&Number(e.bountyPts)-(Number(e.completerPts)||0)-(Number(e.streakPts)||0)>0).map(([p,e])=>{const t=[];if(e.weeklyPts)t.push(`Weekly +${e.weeklyPts}`);if(e.dailyPts)t.push(`Daily +${e.dailyPts}`);if(e.bossPts)t.push(`Boss +${e.bossPts}`);return`${p} (${t.join(', ')||'+'+(e.bountyPts-(e.completerPts||0)-(e.streakPts||0))})`}):[];
   document.getElementById('huntWinner').textContent=winners.length?winners.join(' · '):'No bounties claimed last night.';
 }
 function renderAwards(){
@@ -321,11 +357,11 @@ function renderCalendar(){
   const rapidCancelled=n?n.rapidCanceled:!dayGames.some(g=>(g.format||'').toLowerCase()==='rapid'),tabs=['summary','rapid','blitz','bullet'];
   let html=`<div class="cal-head"><div><strong>${state.calSelected}</strong> ${rapidCancelled?'<span class="pill p-cancel">Rapid Canceled</span>':''}</div></div><div class="seg-tabs">${tabs.map(t=>`<button type="button" class="${state.calFormat===t?'on':''}" onclick="setCalFormat('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
   if(state.calFormat==='summary'){
-    if(n){const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)},rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
+    if(n){const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)+adjFor(p,dateOf(n))},rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
       html+=`<div class="sub-title"><span>Standings</span><span>Best 2 + Bounty</span></div><div style="overflow-x:auto"><table class="num"><thead><tr><th>#</th><th>Player</th><th class="c">R</th><th class="c">B</th><th class="c">Bu</th><th class="r">Pts</th><th class="r">TB</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">#${i+1}</td><td class="clickable" onclick="openProfile('${esc(r.player)}')">${esc(r.player)}</td><td class="c">${rapidCancelled?'—':(r.rapidPts||'—')}</td><td class="c">${r.blitzPts||'—'}</td><td class="c">${r.bulletPts||'—'}</td><td class="r gold">${bestTwo(r.player)}</td><td class="r">${r.tbGamePts.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`}
     html+=`<div class="sub-title"><span>🎮 Games (${dayGames.length})</span></div>`+(dayGames.length?`<div class="games-scroll">${dayGames.map(gameRow).join('')}</div>`:'<div class="empty-box">No game links yet.</div>');
   }else{
-    const fmt=state.calFormat,gs=dayGames.filter(g=>(g.format||'').toLowerCase()===fmt),legEntries=n?Object.entries(n.entries||{}).map(([p,e])=>({player:p,val:e[fmt]})).filter(x=>x.val!=='DNP'&&x.val!=null&&!Number.isNaN(Number(x.val))).map(x=>({player:x.player,rank:Number(x.val)})).sort((a,b)=>a.rank-b.rank):[];
+    const fmt=state.calFormat,gs=dayGames.filter(g=>(g.format||'').toLowerCase()===fmt),legEntries=n?Object.entries(n.entries||{}).map(([p,e])=>({player:p,val:e[fmt]})).filter(x=>!isRemoved(x.player)&&x.val!=='DNP'&&x.val!=null&&!Number.isNaN(Number(x.val))).map(x=>({player:x.player,rank:Number(x.val)})).sort((a,b)=>a.rank-b.rank):[];
     if(fmt==='rapid'&&rapidCancelled&&!gs.length)html+='<div class="empty-box">⏸ Rapid Canceled this night.</div>';
     else{html+=`<div class="sub-title"><span>${fmt.toUpperCase()} Standings</span></div>`+(legEntries.length?`<div style="overflow-x:auto"><table class="num"><thead><tr><th>#</th><th>Player</th><th class="r">Pts</th></tr></thead><tbody>${legEntries.map(x=>`<tr><td class="${x.rank===1?'rank-1':x.rank===2?'rank-2':x.rank===3?'rank-3':''}">#${x.rank}</td><td class="clickable" onclick="openProfile('${esc(x.player)}')">${esc(x.player)}</td><td class="r gold">${rankPts(x.rank)} pts</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty-box">No standings.</div>');html+=`<div class="sub-title"><span>🎮 ${fmt.toUpperCase()} Games (${gs.length})</span></div>`+(gs.length?`<div class="games-scroll">${gs.map(gameRow).join('')}</div>`:'<div class="empty-box">No games yet.</div>')}
   }
@@ -335,7 +371,7 @@ function setCalFormat(f){state.calFormat=f;renderCalendar()}
 function renderRaceChart(){
   const nights=filteredNights(),box=document.getElementById('raceChart');if(nights.length<2){box.innerHTML='<div class="empty-box">Race chart appears once 2+ nights are logged.</div>';return}
   const st=computeStandings(nights),top=st.slice(0,5),cols=['#FCDD09','#10b981','#f43f5e','#60a5fa','#c084fc'],W=760,H=180,pad=28,cum={};top.forEach(p=>cum[p.player]=[]);
-  top.forEach(p=>{let s=0;nights.forEach(n=>{const e=n.entries[p.player]||{},pts=rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)+(Number(e.bountyPts)||0);s+=pts;cum[p.player].push(s)})});
+  top.forEach(p=>{let s=0;nights.forEach(n=>{const e=n.entries[p.player]||{},pts=rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)+(Number(e.bountyPts)||0);s+=pts+adjFor(p.player,dateOf(n));cum[p.player].push(s)})});
   const maxY=Math.max(10,...Object.values(cum).flat()),x=i=>pad+i*((W-pad*2)/Math.max(1,nights.length-1)),y=v=>H-pad-(v/maxY)*(H-pad*2);
   let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px;height:auto">`;for(let g=0;g<=3;g++){const yy=pad+g*((H-pad*2)/3);svg+=`<line x1="${pad}" y1="${yy}" x2="${W-pad}" y2="${yy}" stroke="rgba(255,255,255,.08)"/>`}
   top.forEach((p,idx)=>{svg+=`<polyline fill="none" stroke="${cols[idx]}" stroke-width="2.5" points="${cum[p.player].map((v,i)=>`${x(i)},${y(v)}`).join(' ')}"/>`;cum[p.player].forEach((v,i)=>{svg+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${cols[idx]}"/>`})});
@@ -343,7 +379,7 @@ function renderRaceChart(){
 }
 function renderHallOfFame(){
   const nights=state.nights;let nw={},lw={rapid:{},blitz:{},bullet:{}},bn={pts:0,who:'—'};
-  nights.forEach(n=>{const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)},rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);if(rows[0]){const w=rows[0].player,pts=bestTwo(w);nw[w]=(nw[w]||0)+1;if(pts>bn.pts)bn={pts,who:w}}['rapid','blitz','bullet'].forEach(f=>{if(f==='rapid'&&n.rapidCanceled)return;Object.entries(n.entries||{}).forEach(([p,e])=>{if(Number(e[f])===1)lw[f][p]=(lw[f][p]||0)+1})})});
+  nights.forEach(n=>{const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)+adjFor(p,dateOf(n))},rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);if(rows[0]){const w=rows[0].player,pts=bestTwo(w);nw[w]=(nw[w]||0)+1;if(pts>bn.pts)bn={pts,who:w}}['rapid','blitz','bullet'].forEach(f=>{if(f==='rapid'&&n.rapidCanceled)return;Object.entries(n.entries||{}).forEach(([p,e])=>{if(Number(e[f])===1)lw[f][p]=(lw[f][p]||0)+1})})});
   const topOf=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],up=biggestUpset(),w=topOf(nw),br=topOf(lw.blitz),bu=topOf(lw.bullet),ra=topOf(lw.rapid);
   document.getElementById('hofPanel').innerHTML=`
     <div class="card" style="margin:0"><div style="font-size:11px;color:#9ca3af">MOST NIGHTLY WINS</div><strong>${w?`${esc(w[0])} (${w[1]})`:'—'}</strong></div>
@@ -363,7 +399,7 @@ function renderAverages(){
   const out=document.getElementById('avgResults');out.replaceChildren();
   for(const leg of['rapid','blitz','bullet']){
     const c=document.createElement('div');c.className='card';c.style.margin='0';
-    const rows=PLAYERS.map(player=>{const pl=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return[];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number(v)>0?[Number(v)]:[]});return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)}}).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count);
+    const rows=PLAYERS.filter(p=>!isRemoved(p)).map(player=>{const pl=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return[];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number(v)>0?[Number(v)]:[]});return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)}}).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count);
     c.innerHTML=`<div class="gold" style="font-weight:700;font-size:13px;text-transform:capitalize;margin-bottom:6px">${leg}</div>`+(rows.length?rows.map((r,i)=>`<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 0;font-size:12px">#${i+1} ${esc(r.player)} · ${r.avg.toFixed(2)} (${r.count})</div>`).join(''):'<div style="font-size:11px;color:#9ca3af">No player has 3 appearances yet.</div>');
     out.appendChild(c);
   }
@@ -376,7 +412,7 @@ function render(){
   document.getElementById('podiumGrid').innerHTML=order.map(({i,l,m,c})=>{
     const p=top3[i];if(!p)return'';
     const isMe=state.user&&p.player.toLowerCase()===state.user.toLowerCase(),b=[];
-    if(canceled)b.push('Rapid Canceled');if(p.rapidPts>0)b.push(`Rapid ${p.rapidPts}p`);if(p.blitzPts>0)b.push(`Blitz ${p.blitzPts}p`);if(p.bulletPts>0)b.push(`Bullet ${p.bulletPts}p`);if(p.bountyPts>0)b.push(`Bounty +${p.bountyPts}p`);if(p.completerPts>0)b.push(`All legs +${p.completerPts}p`);if(p.streakPts>0)b.push(`Streak +${p.streakPts}p`);if(p.streak>1)b.push(`🔥 ${p.streak} nights`);if(isMe)b.push('⭐ YOU');
+    if(canceled)b.push('Rapid Canceled');if(p.rapidPts>0)b.push(`Rapid ${p.rapidPts}p`);if(p.blitzPts>0)b.push(`Blitz ${p.blitzPts}p`);if(p.bulletPts>0)b.push(`Bullet ${p.bulletPts}p`);if(p.bountyPts>0)b.push(`Bounty +${p.bountyPts}p`);if(p.completerPts>0)b.push(`All legs +${p.completerPts}p`);if(p.streakPts>0)b.push(`Streak +${p.streakPts}p`);if(p.streak>1)b.push(`🔥 ${p.streak} nights`);if(p.adjust)b.push(`Admin ${p.adjust>0?'+':''}${p.adjust}`);if(isMe)b.push('⭐ YOU');
     return`<article class="pod ${c}" onclick="openProfile('${esc(p.player)}')"><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:#d1d5db"><span>${m} ${l} Place</span><span>TB ${p.tbGamePts.toFixed(1)}</span></div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:10px"><strong style="font-size:16px">${esc(p.player)}</strong><span class="gold" style="font-size:20px;font-weight:900">${p.totalPts} <small style="color:#9ca3af;font-size:11px">pts</small></span></div><div style="margin-top:8px">${b.map(x=>`<span class="tag">${x}</span>`).join('')}</div></article>`;
   }).join('');
   document.getElementById('standingsBody').innerHTML=st.map((row,i)=>{
@@ -489,7 +525,7 @@ async function loadLinksJson(){
     const r=await fetch('./links.json?t='+Date.now());
     if(r.ok){const d=await r.json();if(d&&typeof d==='object')UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,d,getStoredLinks())}
   }catch(_){}
-  renderLiveSchedule();renderHunt();
+  render();
 }
 
 (async()=>{
