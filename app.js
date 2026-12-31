@@ -14,20 +14,19 @@ const MIN_DATE='2026-12-29';
 const HUNT_OVR={'2026-12-28':'2027-01-02'};
 const CLUB_URL='https://www.chess.com/club/exhibitc';
 
-// Add today's/upcoming tournament room links here (optional):
-// Format: 'YYYY-MM-DD': { rapid: 'https://www.chess.com/play/tournament/ID', blitz: '...', bullet: '...' }
+// Optional exact tournament room links per date:
 const UPCOMING_LINKS={
   '2026-12-31':{
     rapid:'https://www.chess.com/play/tournament/31376016'
   }
 };
 
-// Schedule in EAT (24h clock) — matches club Events page: 9:30 AM, 10:05 AM, 10:30 AM
+// Schedule in EAT (24h clock): 8:30 PM, 9:05 PM, 9:30 PM
 // Registration opens 60 min before start automatically.
 const SCHEDULE=[
-  {f:'rapid',  name:'Rapid',  startH:9,  startM:30, endH:10, endM:0},
-  {f:'blitz',  name:'Blitz',  startH:10, startM:5,  endH:10, endM:30},
-  {f:'bullet', name:'Bullet', startH:10, startM:30, endH:11, endM:0}
+  {f:'rapid',  name:'Rapid',  startH:20, startM:30, endH:21, endM:0},
+  {f:'blitz',  name:'Blitz',  startH:21, startM:5,  endH:21, endM:25},
+  {f:'bullet', name:'Bullet', startH:21, startM:30, endH:22, endM:0}
 ];
 
 let state={calMonth:'2026-12',calSelected:'2026-12-29',calFormat:'summary',avgMode:'week',window:'season',nights:[structuredClone(DEC29)]};
@@ -57,23 +56,21 @@ function renderLiveSchedule(){
   if(!box)return;
   box.innerHTML=SCHEDULE.map(l=>{
     const start=l.startH*60+l.startM, end=l.endH*60+l.endM, regOpen=start-60;
+    const regH=Math.floor(regOpen/60), regM=regOpen%60;
     let cls='done',label='',sub='',url=over[l.f]||CLUB_URL;
     const diff=m=>{const mm=Math.max(0,Math.round(m-nowMin));return mm>=60?`${Math.floor(mm/60)}h ${mm%60}m`:`${mm}m`};
     if(nowMin<regOpen){
       cls='closed';
       label=`${l.name} · ${hhmm(l.startH,l.startM)}`;
-      sub=`Registration opens in ${diff(regOpen)} (${hhmm(l.startH,(l.startM-60+60)%60)})`;
-      url=over[l.f]||CLUB_URL;
+      sub=`Registration opens in ${diff(regOpen)} (${hhmm(regH,regM)})`;
     }else if(nowMin<start){
       cls='open';
       label=`Join ${l.name} Now ↗`;
       sub=`Starts in ${diff(start)} · closes at ${hhmm(l.startH,l.startM)}`;
-      url=over[l.f]||CLUB_URL;
     }else if(nowMin<end){
       cls='live';
       label=`🔴 ${l.name.toUpperCase()} LIVE NOW ↗`;
       sub=`Started ${hhmm(l.startH,l.startM)}`;
-      url=over[l.f]||CLUB_URL;
     }else{
       cls='done';
       label=`${l.name} finished`;
@@ -386,7 +383,7 @@ function closeProfile(){document.getElementById('profileModal').classList.add('h
 
 function copyRecap(){
   const st=computeStandings(state.nights),[p1,p2,p3]=st,m=mondayOf(todayEAT()),last=state.nights.at(-1);
-  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()} Recap`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Next hunt (${huntDate(m)}): ${huntTarget(m)} (+5 pts)`,'Rapid 9:30 AM · Blitz 10:05 AM · Bullet 10:30 AM EAT'].join('\n');
+  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()} Recap`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Next hunt (${huntDate(m)}): ${huntTarget(m)} (+5 pts)`,'Rapid 8:30 PM · Blitz 9:05 PM · Bullet 9:30 PM EAT'].join('\n');
   navigator.clipboard?.writeText(text);showToast('IG Recap copied!');
 }
 function downloadStory(){
@@ -405,7 +402,7 @@ function downloadStory(){
     ctx.fillStyle='#FCDD09';ctx.font='bold 54px Inter, sans-serif';ctx.fillText(`${p.totalPts} pts`,120,y+155);
     ctx.fillStyle='#9ca3af';ctx.font='28px Inter, sans-serif';ctx.fillText(`TB ${p.tbGamePts.toFixed(1)}`,740,y+155);
   });
-  ctx.fillStyle='#fff';ctx.font='bold 36px Inter, sans-serif';ctx.fillText('Rapid 9:30 AM · Blitz 10:05 AM · Bullet 10:30 AM EAT',80,1760);
+  ctx.fillStyle='#fff';ctx.font='bold 36px Inter, sans-serif';ctx.fillText('Rapid 8:30 PM · Blitz 9:05 PM · Bullet 9:30 PM EAT',80,1760);
   const a=document.createElement('a');a.download=`exhibit-recap-${todayEAT()}.png`;a.href=c.toDataURL('image/png');a.click();
 }
 function showToast(msg){
