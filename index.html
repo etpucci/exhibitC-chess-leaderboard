@@ -119,8 +119,6 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#9ca3af"><strong style="color:#fff">Season Standings</strong> · <span id="nightsCountBadge">Loading…</span></div>
   </div>
 
-  <div id="myHqCard" class="card hq-card hide"></div>
-
   <div id="toastBanner" class="hide card" style="background:rgba(16,185,129,.15);border-color:rgba(16,185,129,.4);font-size:12px">
     <span id="toastText">Copied!</span>
     <button id="toastClose" style="background:none;border:0;color:#6ee7b7;cursor:pointer">✕</button>
@@ -172,6 +170,13 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
     <div class="card" style="margin:0"><div style="font-size:11px;font-weight:700;color:#6ee7b7">TOP SCORER / UPSET</div><div id="awardStreakPlayer" style="font-weight:700;margin-top:4px">—</div><div id="awardStreakNote" style="font-size:11px;color:#9ca3af"></div></div>
   </div>
 
+  <div class="card" style="font-size:12px;line-height:1.7;color:#d1d5db">
+    <h2 style="margin:0 0 6px;font-size:14px;color:#fff">📖 How to score</h2>
+    <div><strong>Each leg:</strong> 1st 10 · 2nd 7 · 3rd 5 · 4th 3 · 5th 2 · 6th 1 · 7th or lower 0.5</div>
+    <div><strong>Bonuses:</strong> play every leg +1 · beat puccithemachine +5 (draw +2), first win or draw of the night only · bounties as announced</div>
+    <div><strong>Season</strong> counts every leg. <strong>Nightly</strong> (calendar) counts your best two. Both add bonuses. Ties go to game points.</div>
+  </div>
+
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
       <div>
@@ -191,6 +196,8 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
       </table>
     </div>
   </div>
+
+  <div id="myHqCard" class="card hq-card hide"></div>
 
   <div class="card">
     <h2 style="margin:0 0 8px;font-size:14px;font-weight:700">📈 Season Race — Cumulative Points</h2>
@@ -246,6 +253,7 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
     <button id="rulesToggle" class="acc"><span>📖 How Rankings &amp; Points Work</span><span>▾</span></button>
     <div id="rulesPanel" class="hide" style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#d1d5db;line-height:1.5">
       <div><strong>1st:</strong> 10 · <strong>2nd:</strong> 7 · <strong>3rd:</strong> 5 · <strong>4th:</strong> 3 · <strong>5th:</strong> 2 · <strong>6th:</strong> 1 · <strong>7th+:</strong> 0.5 · <strong>DNP/Canceled:</strong> 0</div>
+      <p style="margin:8px 0 0"><strong>Season</strong> counts every leg plus bonuses. <strong>Nightly</strong> ranking counts your best two legs plus bonuses. Ties go to game points.</p>
       <p style="margin:8px 0 0">Weekly Bounty and Daily Mini-Bounty (target and points chosen by the owner), Boss Bounty (beat puccithemachine +5 / draw +2), and Gauntlet Completer (+1 for finishing all non-canceled legs).</p>
     </div>
   </div>
