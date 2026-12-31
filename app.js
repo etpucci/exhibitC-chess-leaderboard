@@ -9,10 +9,26 @@ const DEC29={date:'2026-12-29',label:'2026-12-29 Nightly',rapidCanceled:true,ent
   Robel2705:{rapid:'DNP',blitz:'DNP',bullet:1,tbGamePts:3,bountyPts:0},
   abenu082:{rapid:'DNP',blitz:'DNP',bullet:5,tbGamePts:0,bountyPts:0}
 }};
+
 const MIN_DATE='2026-12-29';
 const HUNT_OVR={'2026-12-28':'2027-01-02'};
-const CLUB_URL='https://www.chess.com/club/exhibitc/tournaments';
-const UPCOMING_LINKS={}; // optional: {'2026-12-31':{rapid:'...',blitz:'...',bullet:'...'}}
+const CLUB_URL='https://www.chess.com/club/exhibitc';
+
+// Add today's/upcoming tournament room links here (optional):
+// Format: 'YYYY-MM-DD': { rapid: 'https://www.chess.com/play/tournament/ID', blitz: '...', bullet: '...' }
+const UPCOMING_LINKS={
+  '2026-12-31':{
+    rapid:'https://www.chess.com/play/tournament/31376016'
+  }
+};
+
+// Schedule in EAT (24h clock) — matches club Events page: 9:30 AM, 10:05 AM, 10:30 AM
+// Registration opens 60 min before start automatically.
+const SCHEDULE=[
+  {f:'rapid',  name:'Rapid',  startH:9,  startM:30, endH:10, endM:0},
+  {f:'blitz',  name:'Blitz',  startH:10, startM:5,  endH:10, endM:30},
+  {f:'bullet', name:'Bullet', startH:10, startM:30, endH:11, endM:0}
+];
 
 let state={calMonth:'2026-12',calSelected:'2026-12-29',calFormat:'summary',avgMode:'week',window:'season',nights:[structuredClone(DEC29)]};
 let ALL_GAMES=[];
@@ -29,27 +45,40 @@ function eatNowParts(){
   return {y:v('year'),m:v('month'),d:v('day'),H:Number(v('hour')),M:Number(v('minute')),S:Number(v('second')),date:`${v('year')}-${v('month')}-${v('day')}`};
 }
 function todayEAT(){return eatNowParts().date}
+const hhmm=(h,m)=>`${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
 
 function renderLiveSchedule(){
   const e=eatNowParts();
   const clk=document.getElementById('eatClock');
   if(clk)clk.textContent=`${String(e.H).padStart(2,'0')}:${String(e.M).padStart(2,'0')}:${String(e.S).padStart(2,'0')} EAT`;
   const nowMin=e.H*60+e.M+e.S/60;
-  const legs=[
-    {f:'rapid',name:'Rapid',close:19*60+30,start:20*60+30,end:21*60},
-    {f:'blitz',name:'Blitz',close:20*60+5,start:21*60+5,end:21*60+30},
-    {f:'bullet',name:'Bullet',close:20*60+30,start:21*60+30,end:21*60+55}
-  ];
   const over=UPCOMING_LINKS[e.date]||{};
   const box=document.getElementById('liveSchedule');
   if(!box)return;
-  box.innerHTML=legs.map(l=>{
-    let cls='open',label='',sub='',url=over[l.f]||CLUB_URL;
+  box.innerHTML=SCHEDULE.map(l=>{
+    const start=l.startH*60+l.startM, end=l.endH*60+l.endM, regOpen=start-60;
+    let cls='done',label='',sub='',url=over[l.f]||CLUB_URL;
     const diff=m=>{const mm=Math.max(0,Math.round(m-nowMin));return mm>=60?`${Math.floor(mm/60)}h ${mm%60}m`:`${mm}m`};
-    if(nowMin<l.close){label=`Join ${l.name} ↗`;sub=`Join closes in ${diff(l.close)}`;}
-    else if(nowMin<l.start){cls='closed';label=`${l.name} starts in ${diff(l.start)}`;sub='Join closed';}
-    else if(nowMin<l.end){cls='live';label=`🔴 ${l.name.toUpperCase()} LIVE NOW`;sub='Click to join/watch';}
-    else{cls='done';label=`${l.name} finished`;sub='See you next night';}
+    if(nowMin<regOpen){
+      cls='closed';
+      label=`${l.name} · ${hhmm(l.startH,l.startM)}`;
+      sub=`Registration opens in ${diff(regOpen)} (${hhmm(l.startH,(l.startM-60+60)%60)})`;
+      url=over[l.f]||CLUB_URL;
+    }else if(nowMin<start){
+      cls='open';
+      label=`Join ${l.name} Now ↗`;
+      sub=`Starts in ${diff(start)} · closes at ${hhmm(l.startH,l.startM)}`;
+      url=over[l.f]||CLUB_URL;
+    }else if(nowMin<end){
+      cls='live';
+      label=`🔴 ${l.name.toUpperCase()} LIVE NOW ↗`;
+      sub=`Started ${hhmm(l.startH,l.startM)}`;
+      url=over[l.f]||CLUB_URL;
+    }else{
+      cls='done';
+      label=`${l.name} finished`;
+      sub=`Started ${hhmm(l.startH,l.startM)}`;
+    }
     return `<a class="live-pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener"><strong>${label}</strong><span style="color:#9ca3af">${sub}</span></a>`;
   }).join('');
 }
@@ -228,7 +257,7 @@ function renderRaceChart(){
 }
 
 function renderHallOfFame(){
-  const nights=state.nights,st=computeStandings(nights);
+  const nights=state.nights;
   let nightWins={},legWins={rapid:{},blitz:{},bullet:{}},bestNight={pts:0,who:'—',date:''};
   nights.forEach(n=>{
     const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)};
@@ -300,7 +329,6 @@ function populateH2H(){
   const opts=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
   const l=document.getElementById('h2hLeft'),r=document.getElementById('h2hRight');
   l.innerHTML=opts;r.innerHTML=opts;
-  // Pick pair with most head-to-head games
   const pairs={};
   ALL_GAMES.forEach(g=>{
     const w=(g.white?.username||'').toLowerCase(),k=(g.black?.username||'').toLowerCase();
@@ -310,9 +338,9 @@ function populateH2H(){
   const bestPair=Object.entries(pairs).sort((a,b)=>b[1]-a[1])[0];
   if(bestPair){
     const [a,b]=bestPair[0].split('|');
-    const realA=names.find(n=>n.toLowerCase()===a)||a,realB=names.find(n=>n.toLowerCase()===b)||b;
-    l.value=realA;r.value=realB;
-  } else if(names.length>1){l.value=names[0];r.value=names[1];}
+    l.value=names.find(n=>n.toLowerCase()===a)||a;
+    r.value=names.find(n=>n.toLowerCase()===b)||b;
+  }else if(names.length>1){l.value=names[0];r.value=names[1];}
   compareH2H();
 }
 function compareH2H(){
@@ -358,7 +386,7 @@ function closeProfile(){document.getElementById('profileModal').classList.add('h
 
 function copyRecap(){
   const st=computeStandings(state.nights),[p1,p2,p3]=st,m=mondayOf(todayEAT()),last=state.nights.at(-1);
-  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()} Recap`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Next hunt (${huntDate(m)}): ${huntTarget(m)} (+5 pts)`,'Rapid 8:30 · Blitz 9:05 · Bullet 9:30 EAT'].join('\n');
+  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()} Recap`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Next hunt (${huntDate(m)}): ${huntTarget(m)} (+5 pts)`,'Rapid 9:30 AM · Blitz 10:05 AM · Bullet 10:30 AM EAT'].join('\n');
   navigator.clipboard?.writeText(text);showToast('IG Recap copied!');
 }
 function downloadStory(){
@@ -377,7 +405,7 @@ function downloadStory(){
     ctx.fillStyle='#FCDD09';ctx.font='bold 54px Inter, sans-serif';ctx.fillText(`${p.totalPts} pts`,120,y+155);
     ctx.fillStyle='#9ca3af';ctx.font='28px Inter, sans-serif';ctx.fillText(`TB ${p.tbGamePts.toFixed(1)}`,740,y+155);
   });
-  ctx.fillStyle='#fff';ctx.font='bold 36px Inter, sans-serif';ctx.fillText('Rapid 8:30 · Blitz 9:05 · Bullet 9:30 EAT',80,1760);
+  ctx.fillStyle='#fff';ctx.font='bold 36px Inter, sans-serif';ctx.fillText('Rapid 9:30 AM · Blitz 10:05 AM · Bullet 10:30 AM EAT',80,1760);
   const a=document.createElement('a');a.download=`exhibit-recap-${todayEAT()}.png`;a.href=c.toDataURL('image/png');a.click();
 }
 function showToast(msg){
@@ -428,4 +456,10 @@ async function loadGames(){
 
 render();populateH2H();
 syncLiveJson();loadGames();
-setInterval(renderLiveSchedule,1000);
+setInterval(()=>{
+  const e=eatNowParts();
+  const clk=document.getElementById('eatClock');
+  if(clk)clk.textContent=`${String(e.H).padStart(2,'0')}:${String(e.M).padStart(2,'0')}:${String(e.S).padStart(2,'0')} EAT`;
+},1000);
+renderLiveSchedule();
+setInterval(renderLiveSchedule,30000);
