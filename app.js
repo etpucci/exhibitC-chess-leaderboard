@@ -1,4 +1,4 @@
-const ADMIN_PIN='nova2229##';
+const ADMIN_PIN='pucci';
 const OWNERS=['puccithemachine','pucci2quest'];
 const BOSS_USER='puccithemachine';
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
@@ -313,8 +313,10 @@ function gameRow(g){const w=g.white?.username,k=g.black?.username,wr=g.white?.re
 function biggestUpset(){let best=null;ALL_GAMES.forEach(g=>{const wr=g.white?.result==='win',br=g.black?.result==='win';if(!wr&&!br)return;const win=wr?g.white:g.black,los=wr?g.black:g.white;if(!win.rating||!los.rating)return;const diff=los.rating-win.rating;if(diff>0&&(!best||diff>best.diff))best={winner:win.username,loser:los.username,diff,date:g.date}});return best}
 function renderStreaks(){
   const box=document.getElementById('streakBoard');if(!box)return;
-  const rows=computeStandings(state.nights).filter(r=>r.streak>0).sort((a,b)=>b.streak-a.streak||a.player.localeCompare(b.player));
-  box.innerHTML=rows.map(r=>{const left=3-r.streak%3;return`<div class="bounty-card" style="padding:10px 14px;min-width:150px;flex:1"><div style="font-size:24px;font-weight:900;color:#fb923c">🔥 ${r.streak}</div><div style="font-weight:800;font-size:13px">${esc(r.player)}</div><div style="font-size:11px;color:#9ca3af">${left===3?'+3 earned':`${left} more night${left>1?'s':''} for +3`}</div></div>`}).join('')||'<div style="font-size:12px;color:#9ca3af">No active streaks yet.</div>';
+  if(!state.user){box.innerHTML='<button class="btn gold" onclick="openAuth(true)">Pick your name to see your streak</button>';return}
+  const n=computeStandings(state.nights).find(r=>r.player.toLowerCase()===state.user.toLowerCase())?.streak||0,left=3-n%3;
+  const msg=!n?'Play 3 nights in a row for +3':left===3?'+3 earned! Keep it going':`${left} more night${left>1?'s':''} for +3`;
+  box.innerHTML=`<div style="display:flex;align-items:center;gap:14px"><div style="font-size:30px;font-weight:900;color:#fb923c">🔥 ${n}</div><div><div style="font-weight:800;font-size:14px">${n?`${n} night${n>1?'s':''} in a row`:'No streak yet'}</div><div style="font-size:12px;color:#9ca3af">${msg}</div></div></div>`;
 }
 function renderHunt(){
   renderStreaks();
