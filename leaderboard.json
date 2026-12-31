@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 12:49 EAT",
+  "updated_at": "2027-01-01 02:58 EAT",
   "nights": [
     {
       "date": "2026-12-29",
@@ -15,7 +15,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "MATITOCOLD1": {
           "rapid": "DNP",
@@ -26,7 +28,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "kidusyz": {
           "rapid": "DNP",
@@ -37,7 +41,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "nimo_5": {
           "rapid": "DNP",
@@ -48,7 +54,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "RPGamU": {
           "rapid": "DNP",
@@ -59,7 +67,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "Robel2705": {
           "rapid": "DNP",
@@ -70,7 +80,9 @@
           "completerPts": 0,
           "bossPts": 5,
           "dailyPts": 2,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "abenu082": {
           "rapid": "DNP",
@@ -81,12 +93,15 @@
           "completerPts": 0,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         }
       },
-      "dailyTarget": "abenu082",
       "weeklyTarget": null,
       "weeklyPot": null,
+      "dailyTarget": "abenu082",
+      "dailyPot": 2,
       "bossUser": "puccithemachine"
     },
     {
@@ -103,18 +118,22 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 2,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
         },
         "puccithemachine": {
           "rapid": 2,
           "blitz": 1,
-          "bullet": 3,
+          "bullet": 1,
           "tbGamePts": 6.5,
           "bountyPts": 3,
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 2,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
         },
         "xokdz": {
           "rapid": 3,
@@ -125,7 +144,9 @@
           "completerPts": 0,
           "bossPts": 2,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
         },
         "RPGamU": {
           "rapid": 4,
@@ -136,7 +157,9 @@
           "completerPts": 1,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
         },
         "abenu082": {
           "rapid": 5,
@@ -147,21 +170,12 @@
           "completerPts": 0,
           "bossPts": 0,
           "dailyPts": 2,
-          "weeklyPts": 0
-        },
-        "Robel2705": {
-          "rapid": 6,
-          "blitz": 2,
-          "bullet": 1,
-          "tbGamePts": 4.0,
-          "bountyPts": 8,
-          "completerPts": 1,
-          "bossPts": 5,
-          "dailyPts": 2,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
         },
         "zylox2z": {
-          "rapid": 7,
+          "rapid": 6,
           "blitz": "DNP",
           "bullet": 4,
           "tbGamePts": 0.0,
@@ -169,12 +183,131 @@
           "completerPts": 0,
           "bossPts": 0,
           "dailyPts": 0,
-          "weeklyPts": 0
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
+        },
+        "Robel2705": {
+          "rapid": 7,
+          "blitz": 2,
+          "bullet": 3,
+          "tbGamePts": 4.0,
+          "bountyPts": 8,
+          "completerPts": 1,
+          "bossPts": 5,
+          "dailyPts": 2,
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
         }
       },
-      "dailyTarget": "RPGamU",
       "weeklyTarget": null,
       "weeklyPot": null,
+      "dailyTarget": "RPGamU",
+      "dailyPot": 2,
+      "bossUser": "puccithemachine"
+    },
+    {
+      "date": "2026-12-31",
+      "label": "2026-12-31 Nightly",
+      "rapidCanceled": false,
+      "entries": {
+        "puccithemachine": {
+          "rapid": 1,
+          "blitz": 3,
+          "bullet": 1,
+          "tbGamePts": 5.0,
+          "bountyPts": 6,
+          "completerPts": 1,
+          "bossPts": 0,
+          "dailyPts": 2,
+          "weeklyPts": 0,
+          "streak": 3,
+          "streakPts": 3
+        },
+        "MATITOCOLD1": {
+          "rapid": 2,
+          "blitz": 1,
+          "bullet": 5,
+          "tbGamePts": 4.0,
+          "bountyPts": 9,
+          "completerPts": 1,
+          "bossPts": 5,
+          "dailyPts": 0,
+          "weeklyPts": 0,
+          "streak": 3,
+          "streakPts": 3
+        },
+        "abenu082": {
+          "rapid": 3,
+          "blitz": "DNP",
+          "bullet": "DNP",
+          "tbGamePts": 1.0,
+          "bountyPts": 3,
+          "completerPts": 0,
+          "bossPts": 0,
+          "dailyPts": 0,
+          "weeklyPts": 0,
+          "streak": 3,
+          "streakPts": 3
+        },
+        "zylox2z": {
+          "rapid": 4,
+          "blitz": 4,
+          "bullet": "DNP",
+          "tbGamePts": 0.0,
+          "bountyPts": 0,
+          "completerPts": 0,
+          "bossPts": 0,
+          "dailyPts": 0,
+          "weeklyPts": 0,
+          "streak": 2,
+          "streakPts": 0
+        },
+        "nimo_5": {
+          "rapid": "DNP",
+          "blitz": 2,
+          "bullet": 3,
+          "tbGamePts": 3.0,
+          "bountyPts": 7,
+          "completerPts": 0,
+          "bossPts": 5,
+          "dailyPts": 2,
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
+        },
+        "RPGamU": {
+          "rapid": "DNP",
+          "blitz": 5,
+          "bullet": 2,
+          "tbGamePts": 1.0,
+          "bountyPts": 3,
+          "completerPts": 0,
+          "bossPts": 0,
+          "dailyPts": 0,
+          "weeklyPts": 0,
+          "streak": 3,
+          "streakPts": 3
+        },
+        "glizy_09": {
+          "rapid": "DNP",
+          "blitz": "DNP",
+          "bullet": 4,
+          "tbGamePts": 0.0,
+          "bountyPts": 0,
+          "completerPts": 0,
+          "bossPts": 0,
+          "dailyPts": 0,
+          "weeklyPts": 0,
+          "streak": 1,
+          "streakPts": 0
+        }
+      },
+      "weeklyTarget": null,
+      "weeklyPot": null,
+      "dailyTarget": "MATITOCOLD1",
+      "dailyPot": 2,
       "bossUser": "puccithemachine"
     }
   ]

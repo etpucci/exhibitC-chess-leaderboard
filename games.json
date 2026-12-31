@@ -1,6 +1,258 @@
 {
-  "updated_at": "2026-12-31 12:49 EAT",
+  "updated_at": "2027-01-01 02:58 EAT",
   "games": [
+    {
+      "date": "2026-12-31",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31376252",
+      "url": "https://www.chess.com/game/live/191437932254",
+      "end_time": 1798742140,
+      "time_class": "bullet",
+      "white": {
+        "username": "RPGamU",
+        "result": "timeout",
+        "rating": 223
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1445
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31376252",
+      "url": "https://www.chess.com/game/live/191437932256",
+      "end_time": 1798742027,
+      "time_class": "bullet",
+      "white": {
+        "username": "nimo_5",
+        "result": "win",
+        "rating": 575
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "checkmated",
+        "rating": 621
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31376252",
+      "url": "https://www.chess.com/game/live/191437651200",
+      "end_time": 1798741962,
+      "time_class": "bullet",
+      "white": {
+        "username": "RPGamU",
+        "result": "win",
+        "rating": 223
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "checkmated",
+        "rating": 575
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31376252",
+      "url": "https://www.chess.com/game/live/191437650880",
+      "end_time": 1798741943,
+      "time_class": "bullet",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1445
+      },
+      "black": {
+        "username": "glizy_09",
+        "result": "timeout",
+        "rating": 398
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191436380618",
+      "end_time": 1798741330,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "checkmated",
+        "rating": 996
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191436380616",
+      "end_time": 1798741235,
+      "time_class": "blitz",
+      "white": {
+        "username": "zylox2z",
+        "result": "timeout",
+        "rating": 189
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "win",
+        "rating": 439
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191435664686",
+      "end_time": 1798741034,
+      "time_class": "blitz",
+      "white": {
+        "username": "nimo_5",
+        "result": "win",
+        "rating": 439
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "timeout",
+        "rating": 996
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191435664680",
+      "end_time": 1798740969,
+      "time_class": "blitz",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      },
+      "black": {
+        "username": "zylox2z",
+        "result": "resigned",
+        "rating": 189
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191435110360",
+      "end_time": 1798740613,
+      "time_class": "blitz",
+      "white": {
+        "username": "nimo_5",
+        "result": "timeout",
+        "rating": 439
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31376182",
+      "url": "https://www.chess.com/game/live/191435110424",
+      "end_time": 1798740491,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 996
+      },
+      "black": {
+        "username": "RPGamU",
+        "result": "timeout",
+        "rating": 476
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31376016",
+      "url": "https://www.chess.com/game/live/191432199936",
+      "end_time": 1798739226,
+      "time_class": "rapid",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "checkmated",
+        "rating": 1168
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1445
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31376016",
+      "url": "https://www.chess.com/game/live/191432199944",
+      "end_time": 1798739071,
+      "time_class": "rapid",
+      "white": {
+        "username": "abenu082",
+        "result": "win",
+        "rating": 551
+      },
+      "black": {
+        "username": "zylox2z",
+        "result": "resigned",
+        "rating": 422
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31376016",
+      "url": "https://www.chess.com/game/live/191431460622",
+      "end_time": 1798738611,
+      "time_class": "rapid",
+      "white": {
+        "username": "zylox2z",
+        "result": "checkmated",
+        "rating": 422
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 1168
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31376016",
+      "url": "https://www.chess.com/game/live/191431460618",
+      "end_time": 1798738607,
+      "time_class": "rapid",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1445
+      },
+      "black": {
+        "username": "abenu082",
+        "result": "checkmated",
+        "rating": 551
+      }
+    },
     {
       "date": "2026-12-30",
       "format": "bullet",
