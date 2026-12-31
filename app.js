@@ -1,5 +1,6 @@
-const ADMIN_PIN = 'nova2229##'; // 🔐 Change this to your secret admin PIN
+const ADMIN_PIN = 'pucci';
 const OWNERS = ['puccithemachine', 'pucci2quest'];
+const BOSS_USER = 'puccithemachine';
 
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
 const PTS={1:10,2:7,3:5,4:3,5:2,6:1,7:.5,DNP:0};
@@ -46,7 +47,6 @@ function eatNowParts(){
 }
 function todayEAT(){return eatNowParts().date}
 const hhmm=(h,m)=>`${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
-
 function normalizeLink(val){
   const s=(val||'').trim();if(!s)return '';
   if(/^\d+$/.test(s))return `https://www.chess.com/play/tournament/${s}`;
@@ -55,7 +55,7 @@ function normalizeLink(val){
   return s;
 }
 
-/* ===== ONBOARDING: WHO ARE YOU? + OWNER LOCK ===== */
+/* ===== ONBOARDING ===== */
 function isOwnerName(name){return OWNERS.includes((name||'').trim().toLowerCase())}
 function getSelectablePlayers(){
   const all=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])];
@@ -63,15 +63,14 @@ function getSelectablePlayers(){
 }
 function openAuth(force=false){
   const bg=document.getElementById('authModal');
-  const names=getSelectablePlayers();
-  const cur=state.user;
+  const names=getSelectablePlayers(),cur=state.user;
   if(cur && !force){
     bg.innerHTML=`<div class="modal" style="max-width:440px">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <h3 style="margin:0;font-size:17px">👤 You are <span class="gold">${esc(cur)}</span> ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</h3>
         <button class="btn" onclick="closeAuth()">✕</button>
       </div>
-      <p style="font-size:12px;color:#9ca3af;margin:10px 0">${state.isAdmin?'Owner mode active — Admin Panel unlocked.':'Your Rivalry Radar & Trophy Cabinet are active on the page.'}</p>
+      <p style="font-size:12px;color:#9ca3af;margin:10px 0">${state.isAdmin?'Owner mode active — Admin Panel unlocked.':'Your Rivalry Radar & Trophy Cabinet are active.'}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="closeAuth();openAdmin()">🛠️ Admin Panel</button>':''}
         <button class="btn gold" onclick="closeAuth();scrollToHq()">My Player HQ</button>
@@ -84,7 +83,7 @@ function openAuth(force=false){
         <h3 style="margin:0;font-size:18px">♟️ Who are you?</h3>
         <button class="btn" onclick="closeAuth()">✕</button>
       </div>
-      <p style="font-size:12px;color:#9ca3af;margin:8px 0 12px">Pick your Chess.com club username to unlock your <strong>Rivalry Radar, Revenge Quest &amp; Trophy Cabinet</strong>.</p>
+      <p style="font-size:12px;color:#9ca3af;margin:8px 0 12px">Pick your Chess.com club username to unlock your <strong>Rivalry Radar, Boss Jackpot &amp; Trophy Cabinet</strong>.</p>
       <label style="font-size:11px;color:#9ca3af;font-weight:700">SELECT YOUR USERNAME
         <select id="whoUser" class="sel" style="width:100%;margin-top:6px;padding:11px">
           ${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}
@@ -113,8 +112,7 @@ function confirmWho(){
   state.user=u;state.isAdmin=false;
   localStorage.setItem('exhibit_identity',u);
   localStorage.removeItem('exhibit_is_admin');
-  closeAuth();render();
-  showToast('Welcome, '+u+'!');
+  closeAuth();render();showToast('Welcome, '+u+'!');
 }
 function confirmOwner(){
   const pin=(document.getElementById('ownerPin').value||'').trim();
@@ -123,8 +121,7 @@ function confirmOwner(){
   state.user='puccithemachine';state.isAdmin=true;
   localStorage.setItem('exhibit_identity','puccithemachine');
   localStorage.setItem('exhibit_is_admin','1');
-  closeAuth();render();
-  showToast('👑 Owner/Admin mode unlocked!');
+  closeAuth();render();showToast('👑 Owner/Admin mode unlocked!');
 }
 function signOutSwitch(){
   localStorage.removeItem('exhibit_identity');
@@ -172,7 +169,7 @@ function getTrophiesFor(u,row,ps,rank){
     {icon:'⚔️', name:'First Blood', unlocked:ps.w>=1, hint:ps.w>=1?'Won your first game!':`Win 1 game (${ps.w}/1)`},
     {icon:'🛡️', name:'Ironman', unlocked:(row?.legsPlayed||0)>=2, hint:(row?.legsPlayed||0)>=2?'Completed 2+ legs in a night':'Play 2+ legs in a night'},
     {icon:'👑', name:'Podium Finisher', unlocked:rank!=null&&rank<=3, hint:rank&&rank<=3?`Reached Rank #${rank}`:`Reach Top 3 (now #${rank||'—'})`},
-    {icon:'🎯', name:'Giant Slayer', unlocked:(row?.bountyPts||0)>0, hint:(row?.bountyPts||0)>0?'Claimed a +5 Bounty':'Beat the weekly bounty target'},
+    {icon:'🎯', name:'Giant Slayer', unlocked:(row?.bountyPts||0)>0, hint:(row?.bountyPts||0)>0?'Claimed a Bounty':'Beat a weekly/daily/boss bounty target'},
     {icon:'⚡', name:'Upset Artist', unlocked:!!ps.upset, hint:ps.upset?`+${ps.upset.diff} upset vs ${ps.upset.opp}`:'Beat a higher-rated player'},
     {icon:'🗡️', name:'Double Hunter', unlocked:ps.beatenCount>=2, hint:ps.beatenCount>=2?`Owns ${ps.beatenCount} rivals`:`Beat 2+ different players (${ps.beatenCount}/2)`},
     {icon:'🔥', name:'Club Regular', unlocked:ps.my.length>=5, hint:ps.my.length>=5?`${ps.my.length} games played`:`Play 5 games (${ps.my.length}/5)`},
@@ -192,39 +189,26 @@ function renderMyHQ(){
   const card=document.getElementById('myHqCard');if(!card)return;
   if(!state.user){
     card.classList.remove('hide');
-    card.innerHTML=`
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div>
-          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#93c5fd">🔒 PLAYER HQ LOCKED</div>
-          <div style="font-size:18px;font-weight:900;margin-top:4px">Claim your name to see Revenge Targets &amp; Trophies</div>
-        </div>
-        <button class="btn gold" style="border-color:rgba(252,221,9,.5);padding:10px 16px" onclick="openAuth(true)">Claim My Username →</button>
-      </div>`;
+    card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#93c5fd">🔒 PLAYER HQ LOCKED</div>
+          <div style="font-size:18px;font-weight:900;margin-top:4px">Claim your name to see Revenge Targets, Boss Jackpot &amp; Trophies</div></div>
+        <button class="btn gold" style="border-color:rgba(252,221,9,.5);padding:10px 16px" onclick="openAuth(true)">Claim My Username →</button></div>`;
     return;
   }
-  const u=state.user;
-  const st=computeStandings(filteredNights());
+  const u=state.user,st=computeStandings(filteredNights());
   const rowIdx=st.findIndex(r=>r.player.toLowerCase()===u.toLowerCase());
   const row=st[rowIdx]||{player:u,totalPts:0,tbGamePts:0,legsPlayed:0,rapidPts:0,blitzPts:0,bulletPts:0,bountyPts:0,form:[]};
-  const rank=rowIdx>=0?rowIdx+1:null;
-  const ps=playerStatsFor(u);
-  const trophies=getTrophiesFor(u,row,ps,rank);
-  const unlockedCount=trophies.filter(t=>t.unlocked).length;
+  const rank=rowIdx>=0?rowIdx+1:null,ps=playerStatsFor(u),trophies=getTrophiesFor(u,row,ps,rank),unlockedCount=trophies.filter(t=>t.unlocked).length;
   const form=(row.form||[]).slice(-5).map(f=>`<span class="dot d-${f}"></span>`).join('');
+  const isBoss=u.toLowerCase()===BOSS_USER.toLowerCase();
 
   card.classList.remove('hide');
   card.innerHTML=`
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div>
-        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#FCDD09">👤 MY PLAYER HQ · ${esc(u)} ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</div>
-        <div style="font-size:22px;font-weight:900;margin-top:4px">
-          ${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row.totalPts} pts</span>
-          <span style="font-size:12px;color:#9ca3af;font-weight:600">(TB ${row.tbGamePts.toFixed(1)})</span>
-        </div>
-        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          ${form?`<span style="font-size:11px;color:#9ca3af">Form: ${form}</span>`:''}
-          <span class="pill p-all">${ps.my.length} games · ${ps.w}W-${ps.l}L-${ps.d}D</span>
-        </div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#FCDD09">👤 MY PLAYER HQ · ${esc(u)} ${isBoss?'<span class="pill p-all">👑 CLUB BOSS</span>':''} ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</div>
+        <div style="font-size:22px;font-weight:900;margin-top:4px">${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row.totalPts} pts</span> <span style="font-size:12px;color:#9ca3af;font-weight:600">(TB ${row.tbGamePts.toFixed(1)})</span></div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${form?`<span style="font-size:11px;color:#9ca3af">Form: ${form}</span>`:''}<span class="pill p-all">${ps.my.length} games · ${ps.w}W-${ps.l}L-${ps.d}D</span></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="openAdmin()">🛠️ Admin</button>':''}
@@ -232,68 +216,28 @@ function renderMyHQ(){
         <button class="btn" onclick="signOutSwitch()">Switch User</button>
       </div>
     </div>
-
-    <!-- #4 REVENGE QUEST & PREY (RIVALRY RADAR) -->
+    ${isBoss?`<div class="card" style="margin:10px 0 0;padding:10px;border-color:rgba(252,221,9,.4)"><div style="font-size:12px;color:#fde68a">👑 You are the Club Boss: everyone else gets <strong>+5</strong> for beating you and <strong>+2</strong> for drawing you, so normal bounty targets rotate among the rest of the club.</div></div>`:`<div class="card" style="margin:10px 0 0;padding:10px;border-color:rgba(16,185,129,.35)"><div style="font-size:12px;color:#6ee7b7">🛡️ <strong>Fair Play Bonus:</strong> Complete all non-canceled legs tonight (Rapid+Blitz+Bullet) for <strong>+1 pt</strong> automatically — even if you get paired with the Boss! Plus beat ${BOSS_USER} for +5 / draw for +2.</div></div>`}
     <div class="sub-title"><span>⚔️ Rivalry Radar — Revenge Quest &amp; Prey</span><span>${ps.rivals.length} opponent(s) faced</span></div>
     <div class="grid3">
-      <div class="card" style="margin:0;padding:12px;border-color:rgba(244,63,94,.35)">
-        <div style="font-size:10px;color:#fda4af;font-weight:800">👹 REVENGE TARGET (NEMESIS)</div>
-        <div style="font-size:16px;font-weight:900;margin-top:4px">${ps.nemesis?esc(ps.nemesis[0]):'None yet'}</div>
-        <div style="font-size:12px;color:#d1d5db;margin-top:4px">
-          ${ps.nemesis?`Lost <strong>${ps.nemesis[1].l}x</strong> to them (${ps.nemesis[1].w}W-${ps.nemesis[1].l}L across ${ps.nemesis[1].g} games). Beat them next time to settle the score!`:'Play a few games — everyone has a rival.'}
-        </div>
-        ${ps.nemesis?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.nemesis[0])}')">⚔️ Scout ${esc(ps.nemesis[0])}</button>`:''}
-      </div>
-
-      <div class="card" style="margin:0;padding:12px;border-color:rgba(16,185,129,.35)">
-        <div style="font-size:10px;color:#6ee7b7;font-weight:800">🍖 CURRENT PREY (FAVORITE VICTIM)</div>
-        <div style="font-size:16px;font-weight:900;margin-top:4px">${ps.victim?esc(ps.victim[0]):'None yet'}</div>
-        <div style="font-size:12px;color:#d1d5db;margin-top:4px">
-          ${ps.victim?`<strong>${ps.victim[1].w} win(s)</strong> vs them (${ps.victim[1].w}W-${ps.victim[1].l}L across ${ps.victim[1].g} games). They are on the menu!`:'Win a game to mark your prey.'}
-        </div>
-        ${ps.victim?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.victim[0])}')">⚔️ Scout ${esc(ps.victim[0])}</button>`:''}
-      </div>
-
-      <div class="card" style="margin:0;padding:12px">
-        <div style="font-size:10px;color:#fcd34d;font-weight:800">📊 CAREER RECORD</div>
-        <div style="font-size:15px;font-weight:900;margin-top:4px">${ps.w}W - ${ps.l}L - ${ps.d}D</div>
-        <div style="font-size:12px;color:#9ca3af;margin-top:3px">Win rate: ${ps.my.length?Math.round(ps.w/ps.my.length*100):0}% (${ps.my.length} games)</div>
-        <div style="font-size:12px;color:#fcd34d;margin-top:4px">${ps.upset?`⚡ Best upset: +${ps.upset.diff} vs ${esc(ps.upset.opp)}`:'⚡ Beat a higher-rated player to log an upset'}</div>
-      </div>
+      <div class="card" style="margin:0;padding:12px;border-color:rgba(244,63,94,.35)"><div style="font-size:10px;color:#fda4af;font-weight:800">👹 REVENGE TARGET (NEMESIS)</div><div style="font-size:16px;font-weight:900;margin-top:4px">${ps.nemesis?esc(ps.nemesis[0]):'None yet'}</div><div style="font-size:12px;color:#d1d5db;margin-top:4px">${ps.nemesis?`Lost <strong>${ps.nemesis[1].l}x</strong> to them (${ps.nemesis[1].w}W-${ps.nemesis[1].l}L across ${ps.nemesis[1].g} games). Beat them next time to settle the score!`:'Play a few games — everyone has a rival.'}</div>${ps.nemesis?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.nemesis[0])}')">⚔️ Scout ${esc(ps.nemesis[0])}</button>`:''}</div>
+      <div class="card" style="margin:0;padding:12px;border-color:rgba(16,185,129,.35)"><div style="font-size:10px;color:#6ee7b7;font-weight:800">🍖 CURRENT PREY (FAVORITE VICTIM)</div><div style="font-size:16px;font-weight:900;margin-top:4px">${ps.victim?esc(ps.victim[0]):'None yet'}</div><div style="font-size:12px;color:#d1d5db;margin-top:4px">${ps.victim?`<strong>${ps.victim[1].w} win(s)</strong> vs them (${ps.victim[1].w}W-${ps.victim[1].l}L across ${ps.victim[1].g} games).`:'Win a game to mark your prey.'}</div>${ps.victim?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.victim[0])}')">⚔️ Scout ${esc(ps.victim[0])}</button>`:''}</div>
+      <div class="card" style="margin:0;padding:12px"><div style="font-size:10px;color:#fcd34d;font-weight:800">📊 CAREER RECORD</div><div style="font-size:15px;font-weight:900;margin-top:4px">${ps.w}W - ${ps.l}L - ${ps.d}D</div><div style="font-size:12px;color:#9ca3af;margin-top:3px">Win rate: ${ps.my.length?Math.round(ps.w/ps.my.length*100):0}% (${ps.my.length} games)</div><div style="font-size:12px;color:#fcd34d;margin-top:4px">${ps.upset?`⚡ Best upset: +${ps.upset.diff} vs ${esc(ps.upset.opp)}`:'⚡ Beat a higher-rated player to log an upset'}</div></div>
     </div>
-
-    <!-- #7 TROPHY CABINET -->
     <div class="sub-title"><span>🏅 Trophy Cabinet</span><span>${unlockedCount} / ${trophies.length} Unlocked</span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px">
       ${trophies.map(t=>t.unlocked
-        ? `<div class="card" style="margin:0;padding:9px 11px;border-color:rgba(252,221,9,.5);background:rgba(252,221,9,.08)">
-             <div style="font-size:13px;font-weight:800;color:#FCDD09">${t.icon} ${t.name}</div>
-             <div style="font-size:11px;color:#d1d5db;margin-top:2px">${t.hint}</div>
-           </div>`
-        : `<div class="card" style="margin:0;padding:9px 11px;opacity:.58;border-style:dashed">
-             <div style="font-size:13px;font-weight:800;color:#9ca3af">🔒 ${t.name}</div>
-             <div style="font-size:11px;color:#6b7280;margin-top:2px">${t.hint}</div>
-           </div>`
+        ? `<div class="card" style="margin:0;padding:9px 11px;border-color:rgba(252,221,9,.5);background:rgba(252,221,9,.08)"><div style="font-size:13px;font-weight:800;color:#FCDD09">${t.icon} ${t.name}</div><div style="font-size:11px;color:#d1d5db;margin-top:2px">${t.hint}</div></div>`
+        : `<div class="card" style="margin:0;padding:9px 11px;opacity:.58;border-style:dashed"><div style="font-size:13px;font-weight:800;color:#9ca3af">🔒 ${t.name}</div><div style="font-size:11px;color:#6b7280;margin-top:2px">${t.hint}</div></div>`
       ).join('')}
-    </div>
-  `;
+    </div>`;
 }
 function copyMyCard(){
   if(!state.user)return;
   const u=state.user,st=computeStandings(filteredNights()),rowIdx=st.findIndex(r=>r.player.toLowerCase()===u.toLowerCase()),row=st[rowIdx]||{totalPts:0,tbGamePts:0};
   const ps=playerStatsFor(u),trophies=getTrophiesFor(u,row,ps,rowIdx>=0?rowIdx+1:null);
   const unlocked=trophies.filter(t=>t.unlocked).map(t=>`${t.icon} ${t.name}`);
-  const lines=[
-    `♟️ exhibit CHESS CLUB — ${u} Card`,
-    `🏆 Rank: ${rowIdx>=0?'#'+(rowIdx+1):'Unranked'} · ${row.totalPts} pts (TB ${row.tbGamePts.toFixed(1)})`,
-    `📊 Record: ${ps.w}W-${ps.l}L-${ps.d}D (${ps.my.length} games)`,
-    ps.victim?`🍖 Prey: ${ps.victim[0]} (${ps.victim[1].w}W)`:'',
-    ps.nemesis?`👹 Revenge Target: ${ps.nemesis[0]} (${ps.nemesis[1].l}L)`:'',
-    `🏅 Trophies (${unlocked.length}/${trophies.length}): ${unlocked.join(', ')||'None yet'}`,
-    `👀 https://etpucci.github.io/exhibitC-chess-leaderboard/`
-  ].filter(Boolean).join('\n');
-  navigator.clipboard?.writeText(lines);
-  showToast('Flex card copied!');
+  const lines=[`♟️ exhibit CHESS CLUB — ${u} Card`,`🏆 Rank: ${rowIdx>=0?'#'+(rowIdx+1):'Unranked'} · ${row.totalPts} pts (TB ${row.tbGamePts.toFixed(1)})`,`📊 Record: ${ps.w}W-${ps.l}L-${ps.d}D (${ps.my.length} games)`,ps.victim?`🍖 Prey: ${ps.victim[0]} (${ps.victim[1].w}W)`:'',ps.nemesis?`👹 Revenge Target: ${ps.nemesis[0]} (${ps.nemesis[1].l}L)`:'',`🏅 Trophies (${unlocked.length}/${trophies.length}): ${unlocked.join(', ')||'None yet'}`,`👀 https://etpucci.github.io/exhibitC-chess-leaderboard/`].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(lines);showToast('Flex card copied!');
 }
 
 /* ===== ADMIN OVERRIDES ===== */
@@ -319,26 +263,15 @@ function openAdmin(){
   const curNight=state.nights.find(n=>dateOf(n)===state.calSelected)||state.nights.at(-1)||{date:todayEAT(),rapidCanceled:false,entries:{}};
   const curDate=dateOf(curNight)||todayEAT();
   bg.innerHTML=`<div class="modal" style="max-width:660px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h3 style="margin:0;font-size:18px">🛠️ Owner Admin Panel <span class="pill admin-chip">${esc(state.user)}</span></h3>
-      <button class="btn" onclick="closeAdmin()">✕</button>
-    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">🛠️ Owner Admin Panel <span class="pill admin-chip">${esc(state.user)}</span></h3><button class="btn" onclick="closeAdmin()">✕</button></div>
     <div class="sub-title"><span>🔗 Slide In Tournament Links</span></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
-      <input id="ctrlDate" type="date" class="sel" style="min-width:145px" value="${defDate}" onchange="loadDateIntoController(this.value)">
-      <button class="btn" onclick="setCtrlDate('${todayEAT()}')">Today</button>
-      <button class="btn" onclick="setCtrlDate('${addDays(todayEAT(),1)}')">Tomorrow</button>
-    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px"><input id="ctrlDate" type="date" class="sel" style="min-width:145px" value="${defDate}" onchange="loadDateIntoController(this.value)"><button class="btn" onclick="setCtrlDate('${todayEAT()}')">Today</button><button class="btn" onclick="setCtrlDate('${addDays(todayEAT(),1)}')">Tomorrow</button></div>
     <div style="display:grid;gap:6px">
       <label style="font-size:11px;color:#6ee7b7;font-weight:700">🟢 RAPID URL / ID<input id="ctrlRapid" class="sel" style="width:100%;margin-top:3px" placeholder="31376016 or full URL" value="${esc(cur.rapid||'')}"></label>
       <label style="font-size:11px;color:#fcd34d;font-weight:700">🟡 BLITZ URL / ID<input id="ctrlBlitz" class="sel" style="width:100%;margin-top:3px" placeholder="ID or full URL" value="${esc(cur.blitz||'')}"></label>
       <label style="font-size:11px;color:#fda4af;font-weight:700">🔴 BULLET URL / ID<input id="ctrlBullet" class="sel" style="width:100%;margin-top:3px" placeholder="ID or full URL" value="${esc(cur.bullet||'')}"></label>
     </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="saveFromController()">✓ Save &amp; Preview Live</button>
-      <button class="btn" onclick="downloadLinksJson()">⬇ links.json</button>
-      <button class="btn" onclick="copyLinksJson()">📋 Copy JSON</button>
-    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="saveFromController()">✓ Save &amp; Preview Live</button><button class="btn" onclick="downloadLinksJson()">⬇ links.json</button><button class="btn" onclick="copyLinksJson()">📋 Copy JSON</button></div>
     <div class="sub-title"><span>🎯 Award Bounty / Edit Night (${esc(curDate)})</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <select id="admBountyPlayer" class="sel" style="min-width:150px">${allPlayers.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select>
@@ -352,20 +285,10 @@ function openAdmin(){
     </div>
     <div class="sub-title"><span>🚀 Publish to GitHub</span></div>
     <input id="ctrlToken" class="sel" type="password" placeholder="github_pat_..." style="width:100%" value="${esc(localStorage.getItem('exhibit_gh_token')||'')}">
-    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-      <input id="ctrlRepo" class="sel" style="flex:2;min-width:150px" value="${esc(localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard')}">
-      <input id="ctrlBranch" class="sel" style="flex:1;min-width:80px" value="${esc(localStorage.getItem('exhibit_gh_branch')||'main')}">
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="publishLinksToGitHub()">🚀 Publish links.json</button>
-      <button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="publishLeaderboardToGitHub()">🚀 Publish leaderboard.json</button>
-      <button class="btn" onclick="downloadLeaderboardJson()">⬇ leaderboard.json</button>
-    </div>
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="ctrlRepo" class="sel" style="flex:2;min-width:150px" value="${esc(localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard')}"><input id="ctrlBranch" class="sel" style="flex:1;min-width:80px" value="${esc(localStorage.getItem('exhibit_gh_branch')||'main')}"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="publishLinksToGitHub()">🚀 Publish links.json</button><button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="publishLeaderboardToGitHub()">🚀 Publish leaderboard.json</button><button class="btn" onclick="downloadLeaderboardJson()">⬇ leaderboard.json</button></div>
     <div id="ctrlStatus" style="font-size:11px;margin-top:8px;color:#9ca3af"></div>
-    <div style="display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px">
-      <button class="btn" onclick="signOutSwitch()">Switch User / Lock Admin</button>
-      <button class="btn" onclick="clearAdminOverrides()">Reset Local Overrides</button>
-    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px"><button class="btn" onclick="signOutSwitch()">Switch User / Lock Admin</button><button class="btn" onclick="clearAdminOverrides()">Reset Local Overrides</button></div>
   </div>`;
   bg.classList.remove('hide');
 }
@@ -416,14 +339,15 @@ function playerName(name){if(!name)return '';let k=PLAYERS.find(p=>p.toLowerCase
 function normEntries(entries){return Object.fromEntries(Object.entries(entries||{}).map(([n,e])=>[playerName(n),e]))}
 function huntTarget(monday){
   const last=state.nights.filter(n=>dateOf(n)>=addDays(monday,-7)&&dateOf(n)<monday);
-  const ranked=PLAYERS.map(player=>{
+  const nonBoss=PLAYERS.filter(p=>!OWNERS.includes(p.toLowerCase()));
+  const ranked=nonBoss.map(player=>{
     const pl=last.flatMap(n=>['rapid','blitz','bullet'].filter(l=>!(l==='rapid'&&n.rapidCanceled)).map(l=>Number(n.entries[player]?.[l])).filter(v=>v>0));
     return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)};
   }).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count||a.player.localeCompare(b.player));
   if(ranked.length)return ranked[0].player;
   let past=state.nights.filter(n=>dateOf(n)<monday);if(!past.length)past=state.nights.slice(0,1);
   const sc=p=>past.reduce((s,n)=>{const e=n.entries[p]||{};return s+rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)},0);
-  return [...PLAYERS].sort((a,b)=>sc(b)-sc(a))[0]||'—';
+  return [...nonBoss].sort((a,b)=>sc(b)-sc(a))[0]||'—';
 }
 function filteredNights(){
   const all=state.nights;if(state.window==='season')return all;
@@ -474,11 +398,19 @@ function biggestUpset(){
 function renderHunt(){
   const today=todayEAT(),m=mondayOf(today),d=huntDate(m);
   const lbl=new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
-  document.getElementById('huntTarget').textContent=huntTarget(m);
-  document.getElementById('huntDay').textContent=d===today?'Tonight! Rapid starts 8:30 PM EAT':d>today?`Hunt night: ${lbl}`:'Hunt finished. Next one appears Monday.';
+  const target=huntTarget(m);
   const last=state.nights.at(-1);
-  const winners=last?Object.entries(last.entries||{}).filter(([,e])=>Number(e.bountyPts)>0).map(([p])=>p):[];
-  document.getElementById('huntWinner').textContent=winners.length?`⚡ Giant Killer claimed: ${winners.join(' & ')} (+5 pts)`:'';
+  const dailyT=last?.dailyTarget||'—';
+  const pot=last?.weeklyPot||5;
+  document.getElementById('huntTarget').textContent=target;
+  document.getElementById('huntDay').innerHTML=`Hunt night: ${lbl} · Pot: <strong>+${pot} pts</strong> (rolls over +2 if unclaimed)`;
+  const winners=last?Object.entries(last.entries||{}).filter(([,e])=>Number(e.bountyPts)>0).map(([p,e])=>{
+    const tags=[];if(e.weeklyPts)tags.push(`Weekly +${e.weeklyPts}`);if(e.dailyPts)tags.push(`Daily +${e.dailyPts}`);if(e.bossPts)tags.push(`Boss +${e.bossPts}`);if(e.completerPts)tags.push(`Completer +${e.completerPts}`);
+    return `${p} (${tags.join(', ')})`;
+  }):[];
+  document.getElementById('huntWinner').innerHTML=
+    `⚡ <strong>Daily Mini-Bounty (+2):</strong> ${esc(dailyT)} &nbsp;|&nbsp; 👑 <strong>Boss Bounty:</strong> Beat ${BOSS_USER} +5 / Draw +2 &nbsp;|&nbsp; 🛡️ <strong>All-3-Legs Completer:</strong> +1<br>`+
+    (winners.length?`Last night's bounties: <strong style="color:#FCDD09">${esc(winners.join(' · '))}</strong>`:'');
 }
 function renderAwards(){
   const n=state.nights.at(-1),rows=computeStandings([n]);
@@ -487,7 +419,7 @@ function renderAwards(){
   const lead=k=>{const mx=Math.max(0,...rows.map(r=>r[k]));return{mx,list:mx>0?rows.filter(r=>r[k]===mx):[]}};
   const iron=lead('legsPlayed'),top=lead('tbGamePts'),giants=rows.filter(r=>r.bountyPts>0);
   set('awardIronmanPlayer',names(iron.list)||'—');set('awardIronmanNote',`Most legs (${iron.mx}) · ${dateOf(n)||''}`);
-  set('awardGiantPlayer',names(giants)||'Unclaimed');set('awardGiantNote',`Beat target · ${dateOf(n)||''}`);
+  set('awardGiantPlayer',names(giants)||'Unclaimed');set('awardGiantNote',`Claimed bounty · ${dateOf(n)||''}`);
   const up=biggestUpset();
   if(up){set('awardStreakPlayer',`${up.winner} beat ${up.loser}`);set('awardStreakNote',`+${up.diff} rating upset`)}
   else{set('awardStreakPlayer',names(top.list)||'—');set('awardStreakNote',`Most game pts (${top.mx.toFixed(1)})`)}
@@ -517,7 +449,7 @@ function renderCalendar(){
     if(n){
       const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)};
       const rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
-      html+=`<div class="sub-title"><span>Standings</span><span>Best 2 + Bounty</span></div><div style="overflow-x:auto"><table class="num"><thead><tr><th>#</th><th>Player</th><th class="c">R</th><th class="c">B</th><th class="c">Bu</th><th class="r">Pts</th><th class="r">TB</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${state.user&&r.player.toLowerCase()===state.user.toLowerCase()?'me-row':''}"><td class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">#${i+1}</td><td class="clickable" onclick="openProfile('${esc(r.player)}')">${esc(r.player)}</td><td class="c" style="color:#6ee7b7">${rapidCancelled?'—':(r.rapidPts||'—')}</td><td class="c" style="color:#fcd34d">${r.blitzPts||'—'}</td><td class="c" style="color:#fda4af">${r.bulletPts||'—'}</td><td class="r gold" style="font-weight:800">${bestTwo(r.player)}</td><td class="r" style="color:#9ca3af">${r.tbGamePts.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
+      html+=`<div class="sub-title"><span>Standings</span><span>Best 2 + Bounties</span></div><div style="overflow-x:auto"><table class="num"><thead><tr><th>#</th><th>Player</th><th class="c">R</th><th class="c">B</th><th class="c">Bu</th><th class="r">Pts</th><th class="r">TB</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${state.user&&r.player.toLowerCase()===state.user.toLowerCase()?'me-row':''}"><td class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">#${i+1}</td><td class="clickable" onclick="openProfile('${esc(r.player)}')">${esc(r.player)}</td><td class="c" style="color:#6ee7b7">${rapidCancelled?'—':(r.rapidPts||'—')}</td><td class="c" style="color:#fcd34d">${r.blitzPts||'—'}</td><td class="c" style="color:#fda4af">${r.bulletPts||'—'}</td><td class="r gold" style="font-weight:800">${bestTwo(r.player)}</td><td class="r" style="color:#9ca3af">${r.tbGamePts.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
     }
     html+=`<div class="sub-title"><span>🎮 Games (${dayGames.length})</span></div>`+(dayGames.length?`<div class="games-scroll">${dayGames.map(gameRow).join('')}</div>`:'<div class="empty-box">No game links yet.</div>');
   }else{
@@ -626,19 +558,12 @@ function openProfile(name){
   const modal=document.getElementById('profileModal'),st=computeStandings(state.nights);
   const rowIdx=st.findIndex(r=>r.player.toLowerCase()===name.toLowerCase());
   const row=st[rowIdx]||{player:name,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]};
-  const ps=playerStatsFor(name);
-  const trophies=getTrophiesFor(name,row,ps,rowIdx>=0?rowIdx+1:null);
+  const ps=playerStatsFor(name),trophies=getTrophiesFor(name,row,ps,rowIdx>=0?rowIdx+1:null);
   modal.innerHTML=`<div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">${esc(row.player)}</h3><button class="btn" onclick="closeProfile()">✕</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px">
-    <span class="pill p-all">Season: ${row.totalPts} pts</span>
-    <span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span>
-  </div>
-  <div class="sub-title"><span>Rivalry</span></div>
-  <div style="font-size:12px;color:#d1d5db">${ps.nemesis?`👹 Nemesis: <strong>${esc(ps.nemesis[0])}</strong> (${ps.nemesis[1].l}L)`:'👹 Nemesis: None'}<br>${ps.victim?`🍖 Prey: <strong>${esc(ps.victim[0])}</strong> (${ps.victim[1].w}W)`:'🍖 Prey: None'}</div>
-  <div class="sub-title"><span>Trophies (${trophies.filter(t=>t.unlocked).length}/${trophies.length})</span></div>
-  <div style="display:flex;flex-wrap:wrap;gap:4px">${trophies.map(t=>t.unlocked?`<span class="badge-chip">${t.icon} ${t.name}</span>`:`<span class="pill p-cancel" style="opacity:.6">🔒 ${t.name}</span>`).join('')}</div>
-  <div class="sub-title"><span>Recent Games</span></div>
-  ${ps.my.length?`<div class="games-scroll">${ps.my.slice(0,10).map(gameRow).join('')}</div>`:'<div class="empty-box">No games recorded yet.</div>'}</div>`;
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px"><span class="pill p-all">Season: ${row.totalPts} pts</span><span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span></div>
+  <div class="sub-title"><span>Rivalry</span></div><div style="font-size:12px;color:#d1d5db">${ps.nemesis?`👹 Nemesis: <strong>${esc(ps.nemesis[0])}</strong> (${ps.nemesis[1].l}L)`:'👹 Nemesis: None'}<br>${ps.victim?`🍖 Prey: <strong>${esc(ps.victim[0])}</strong> (${ps.victim[1].w}W)`:'🍖 Prey: None'}</div>
+  <div class="sub-title"><span>Trophies (${trophies.filter(t=>t.unlocked).length}/${trophies.length})</span></div><div style="display:flex;flex-wrap:wrap;gap:4px">${trophies.map(t=>t.unlocked?`<span class="badge-chip">${t.icon} ${t.name}</span>`:`<span class="pill p-cancel" style="opacity:.6">🔒 ${t.name}</span>`).join('')}</div>
+  <div class="sub-title"><span>Recent Games</span></div>${ps.my.length?`<div class="games-scroll">${ps.my.slice(0,10).map(gameRow).join('')}</div>`:'<div class="empty-box">No games recorded yet.</div>'}</div>`;
   modal.classList.remove('hide');
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hide')}
@@ -688,7 +613,7 @@ async function publishLeaderboardToGitHub(){
 
 function copyRecap(){
   const st=computeStandings(state.nights),[p1,p2,p3]=st,m=mondayOf(todayEAT()),last=state.nights.at(-1);
-  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()}`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Hunt (${huntDate(m)}): ${huntTarget(m)} (+5)`,'Rapid 8:30 PM · Blitz 9:05 PM · Bullet 9:30 PM EAT'].join('\n');
+  const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()}`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Weekly Hunt (${huntDate(m)}): ${huntTarget(m)} (+5/+7/+9) | Daily: +2 | Boss: +5`,'🛡️ Complete all legs for +1 | Rapid 8:30 · Blitz 9:05 · Bullet 9:30 EAT'].join('\n');
   navigator.clipboard?.writeText(text);showToast('Recap copied!');
 }
 function downloadStory(){
