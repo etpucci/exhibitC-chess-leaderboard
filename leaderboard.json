@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 19:38 EAT",
+  "updated_at": "2026-12-31 03:17 EAT",
   "nights": [
     {
       "date": "2026-12-29",
@@ -16,28 +16,28 @@
         "MATITOCOLD1": {
           "rapid": "DNP",
           "blitz": 2,
-          "bullet": 4,
+          "bullet": 3,
           "tbGamePts": 2.5,
           "bountyPts": 0
         },
         "kidusyz": {
           "rapid": "DNP",
           "blitz": 3,
-          "bullet": 3,
+          "bullet": 4,
           "tbGamePts": 2.0,
           "bountyPts": 0
         },
         "nimo_5": {
           "rapid": "DNP",
           "blitz": 4,
-          "bullet": 5,
+          "bullet": 7,
           "tbGamePts": 0.5,
           "bountyPts": 0
         },
         "RPGamU": {
           "rapid": "DNP",
           "blitz": 5,
-          "bullet": 7,
+          "bullet": 6,
           "tbGamePts": 0.0,
           "bountyPts": 0
         },
@@ -51,7 +51,63 @@
         "abenu082": {
           "rapid": "DNP",
           "blitz": "DNP",
-          "bullet": 6,
+          "bullet": 5,
+          "tbGamePts": 0.0,
+          "bountyPts": 0
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "label": "2026-12-30 Nightly",
+      "rapidCanceled": false,
+      "entries": {
+        "MATITOCOLD1": {
+          "rapid": 1,
+          "blitz": 3,
+          "bullet": 2,
+          "tbGamePts": 6.0,
+          "bountyPts": 0
+        },
+        "xokdz": {
+          "rapid": 2,
+          "blitz": 5,
+          "bullet": "DNP",
+          "tbGamePts": 2.5,
+          "bountyPts": 0
+        },
+        "puccithemachine": {
+          "rapid": 3,
+          "blitz": 1,
+          "bullet": 3,
+          "tbGamePts": 6.5,
+          "bountyPts": 0
+        },
+        "RPGamU": {
+          "rapid": 4,
+          "blitz": 6,
+          "bullet": 4,
+          "tbGamePts": 1.0,
+          "bountyPts": 0
+        },
+        "Robel2705": {
+          "rapid": 5,
+          "blitz": 2,
+          "bullet": 1,
+          "tbGamePts": 4.0,
+          "bountyPts": 0
+        },
+        "abenu082": {
+          "rapid": 6,
+          "blitz": 4,
+          "bullet": "DNP",
+          "tbGamePts": 1.0,
+          "bountyPts": 0
+        },
+        "zylox2z": {
+          "rapid": 7,
+          "blitz": "DNP",
+          "bullet": 5,
           "tbGamePts": 0.0,
           "bountyPts": 0
         }
