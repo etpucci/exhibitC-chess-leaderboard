@@ -29,8 +29,7 @@ let state={
   avgMode:'week',window:'season',
   nights:[structuredClone(DEC29)],
   user:localStorage.getItem('exhibit_identity')||'',
-  isAdmin:localStorage.getItem('exhibit_is_admin')==='1',
-  sb:null
+  isAdmin:localStorage.getItem('exhibit_is_admin')==='1'
 };
 let ALL_GAMES=[];
 
@@ -57,9 +56,7 @@ function normalizeLink(val){
 }
 
 /* ===== ONBOARDING: WHO ARE YOU? + OWNER LOCK ===== */
-function isOwnerName(name){
-  return OWNERS.includes((name||'').trim().toLowerCase());
-}
+function isOwnerName(name){return OWNERS.includes((name||'').trim().toLowerCase())}
 function getSelectablePlayers(){
   const all=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])];
   return all.filter(n=>n&&!isOwnerName(n)).sort((a,b)=>a.localeCompare(b));
@@ -71,12 +68,12 @@ function openAuth(force=false){
   if(cur && !force){
     bg.innerHTML=`<div class="modal" style="max-width:440px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <h3 style="margin:0;font-size:17px">👤 You are <span class="gold">${esc(cur)}</span> ${state.isAdmin?'<span class="pill admin-chip">OWNER/ADMIN</span>':''}</h3>
+        <h3 style="margin:0;font-size:17px">👤 You are <span class="gold">${esc(cur)}</span> ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</h3>
         <button class="btn" onclick="closeAuth()">✕</button>
       </div>
-      <p style="font-size:12px;color:#9ca3af;margin:10px 0">${state.isAdmin?'Owner mode active — you can open 🛠️ Admin anytime.':'Your Player HQ is active on the page.'}</p>
+      <p style="font-size:12px;color:#9ca3af;margin:10px 0">${state.isAdmin?'Owner mode active — Admin Panel unlocked.':'Your Rivalry Radar & Trophy Cabinet are active on the page.'}</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="closeAuth();openAdmin()">🛠️ Open Admin Panel</button>':''}
+        ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="closeAuth();openAdmin()">🛠️ Admin Panel</button>':''}
         <button class="btn gold" onclick="closeAuth();scrollToHq()">My Player HQ</button>
         <button class="btn" onclick="openAuth(true)">Switch Player</button>
       </div>
@@ -87,7 +84,7 @@ function openAuth(force=false){
         <h3 style="margin:0;font-size:18px">♟️ Who are you?</h3>
         <button class="btn" onclick="closeAuth()">✕</button>
       </div>
-      <p style="font-size:12px;color:#9ca3af;margin:8px 0 12px">Choose your Chess.com club username to unlock your personal Player HQ.</p>
+      <p style="font-size:12px;color:#9ca3af;margin:8px 0 12px">Pick your Chess.com club username to unlock your <strong>Rivalry Radar, Revenge Quest &amp; Trophy Cabinet</strong>.</p>
       <label style="font-size:11px;color:#9ca3af;font-weight:700">SELECT YOUR USERNAME
         <select id="whoUser" class="sel" style="width:100%;margin-top:6px;padding:11px">
           ${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}
@@ -95,10 +92,10 @@ function openAuth(force=false){
       </label>
       <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
         <button class="btn gold" style="border-color:rgba(252,221,9,.5);padding:10px 16px" onclick="confirmWho()">Enter Club Board →</button>
-        <button class="btn" onclick="closeAuth()">Just Browsing</button>
+        <button class="btn" style="opacity:.7" onclick="closeAuth()">Just Browsing</button>
       </div>
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)">
-        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">Owner / Admin access (<code>puccithemachine</code> &amp; <code>pucci2quest</code> are locked)</div>
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px">Owner / Admin (<code>puccithemachine</code> &amp; <code>pucci2quest</code> are locked)</div>
         <div style="display:flex;gap:6px">
           <input id="ownerPin" type="password" class="sel" placeholder="Owner PIN (default: pucci)" style="flex:1">
           <button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="confirmOwner()">👑 Unlock Admin</button>
@@ -113,64 +110,202 @@ function closeAuth(){document.getElementById('authModal').classList.add('hide')}
 function confirmWho(){
   const u=document.getElementById('whoUser').value;
   if(isOwnerName(u)){showToast('That account is reserved for the owner.');return}
-  state.user=u;
-  state.isAdmin=false;
+  state.user=u;state.isAdmin=false;
   localStorage.setItem('exhibit_identity',u);
   localStorage.removeItem('exhibit_is_admin');
-  closeAuth();
-  render();
+  closeAuth();render();
   showToast('Welcome, '+u+'!');
 }
 function confirmOwner(){
   const pin=(document.getElementById('ownerPin').value||'').trim();
   const msg=document.getElementById('ownerMsg');
-  if(pin!==ADMIN_PIN){
-    msg.textContent='❌ Wrong admin PIN.';
-    return;
-  }
-  state.user='puccithemachine';
-  state.isAdmin=true;
+  if(pin!==ADMIN_PIN){msg.textContent='❌ Wrong admin PIN.';return}
+  state.user='puccithemachine';state.isAdmin=true;
   localStorage.setItem('exhibit_identity','puccithemachine');
   localStorage.setItem('exhibit_is_admin','1');
-  closeAuth();
-  render();
+  closeAuth();render();
   showToast('👑 Owner/Admin mode unlocked!');
 }
 function signOutSwitch(){
   localStorage.removeItem('exhibit_identity');
   localStorage.removeItem('exhibit_is_admin');
-  state.user='';
-  state.isAdmin=false;
-  render();
-  openAuth(true);
+  state.user='';state.isAdmin=false;
+  render();openAuth(true);
 }
 function updateAuthBtn(){
-  const b=document.getElementById('memberBtn');
-  const ab=document.getElementById('adminBtn');
+  const b=document.getElementById('memberBtn'),ab=document.getElementById('adminBtn');
   if(b)b.textContent=state.user?`👤 ${state.user}`:'👤 Who are you?';
   if(ab)ab.classList.toggle('hide',!state.isAdmin);
 }
 function scrollToHq(){const el=document.getElementById('myHqCard');if(el&&!el.classList.contains('hide'))el.scrollIntoView({behavior:'smooth',block:'start'})}
 
-/* ===== ADMIN OVERRIDES (LOCAL) ===== */
-function getAdminOverrides(){
-  try{return JSON.parse(localStorage.getItem('exhibit_admin_overrides')||'{"bounty":{},"canceled":{},"bonus":{}}')}
-  catch(_){return {bounty:{},canceled:{},bonus:{}}}
+/* ===== PLAYER STATS, RIVALRY RADAR & TROPHIES ===== */
+function playerStatsFor(name){
+  const low=(name||'').toLowerCase();
+  const my=ALL_GAMES.filter(g=>[g.white?.username,g.black?.username].some(u=>(u||'').toLowerCase()===low));
+  let w=0,l=0,d=0,ratings={},rivals={},upsets=[];
+  my.forEach(g=>{
+    const isW=(g.white?.username||'').toLowerCase()===low,me=isW?g.white:g.black,opp=isW?g.black:g.white;
+    const f=(g.format||'').toLowerCase();
+    if(me?.rating)ratings[f]=me.rating;
+    if(me?.result==='win')w++;else if(opp?.result==='win')l++;else d++;
+    if(opp?.username){
+      const k=opp.username;rivals[k]=rivals[k]||{g:0,w:0,l:0,d:0};rivals[k].g++;
+      if(me?.result==='win')rivals[k].w++;else if(opp?.result==='win')rivals[k].l++;else rivals[k].d++;
+      if(opp?.rating&&me?.rating&&opp.rating>me.rating&&me.result==='win')upsets.push({opp:k,diff:opp.rating-me.rating,date:g.date});
+    }
+  });
+  const entries=Object.entries(rivals);
+  const victim=entries.filter(([,o])=>o.w>0).sort((a,b)=>b[1].w-a[1].w||b[1].g-a[1].g)[0];
+  const nemesis=entries.filter(([,o])=>o.l>0).sort((a,b)=>b[1].l-a[1].l||b[1].g-a[1].g)[0];
+  upsets.sort((a,b)=>b.diff-a.diff);
+  const beatenCount=entries.filter(([,o])=>o.w>0).length;
+  return {my,w,l,d,ratings,rivals:entries,victim,nemesis,upset:upsets[0]||null,beatenCount};
 }
+function getTrophiesFor(u,row,ps,rank){
+  const nightsPlayed=new Set();
+  state.nights.forEach(n=>{
+    const e=n.entries[u]||n.entries[Object.keys(n.entries).find(k=>k.toLowerCase()===u.toLowerCase())||''];
+    if(e&&(e.rapid!=='DNP'||e.blitz!=='DNP'||e.bullet!=='DNP'))nightsPlayed.add(dateOf(n));
+  });
+  return [
+    {icon:'⚔️', name:'First Blood', unlocked:ps.w>=1, hint:ps.w>=1?'Won your first game!':`Win 1 game (${ps.w}/1)`},
+    {icon:'🛡️', name:'Ironman', unlocked:(row?.legsPlayed||0)>=2, hint:(row?.legsPlayed||0)>=2?'Completed 2+ legs in a night':'Play 2+ legs in a night'},
+    {icon:'👑', name:'Podium Finisher', unlocked:rank!=null&&rank<=3, hint:rank&&rank<=3?`Reached Rank #${rank}`:`Reach Top 3 (now #${rank||'—'})`},
+    {icon:'🎯', name:'Giant Slayer', unlocked:(row?.bountyPts||0)>0, hint:(row?.bountyPts||0)>0?'Claimed a +5 Bounty':'Beat the weekly bounty target'},
+    {icon:'⚡', name:'Upset Artist', unlocked:!!ps.upset, hint:ps.upset?`+${ps.upset.diff} upset vs ${ps.upset.opp}`:'Beat a higher-rated player'},
+    {icon:'🗡️', name:'Double Hunter', unlocked:ps.beatenCount>=2, hint:ps.beatenCount>=2?`Owns ${ps.beatenCount} rivals`:`Beat 2+ different players (${ps.beatenCount}/2)`},
+    {icon:'🔥', name:'Club Regular', unlocked:ps.my.length>=5, hint:ps.my.length>=5?`${ps.my.length} games played`:`Play 5 games (${ps.my.length}/5)`},
+    {icon:'💎', name:'Season Veteran', unlocked:nightsPlayed.size>=2, hint:nightsPlayed.size>=2?`Played ${nightsPlayed.size} nights`:`Play on 2+ nights (${nightsPlayed.size}/2)`}
+  ];
+}
+function setH2HWith(opp){
+  const a=state.user,b=opp;if(!a||!b)return;
+  const l=document.getElementById('h2hLeft'),r=document.getElementById('h2hRight');
+  if(l&&[...l.options].some(o=>o.value===a))l.value=a;
+  if(r&&[...r.options].some(o=>o.value===b))r.value=b;
+  compareH2H();
+  document.getElementById('h2hSection')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderMyHQ(){
+  const card=document.getElementById('myHqCard');if(!card)return;
+  if(!state.user){
+    card.classList.remove('hide');
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#93c5fd">🔒 PLAYER HQ LOCKED</div>
+          <div style="font-size:18px;font-weight:900;margin-top:4px">Claim your name to see Revenge Targets &amp; Trophies</div>
+        </div>
+        <button class="btn gold" style="border-color:rgba(252,221,9,.5);padding:10px 16px" onclick="openAuth(true)">Claim My Username →</button>
+      </div>`;
+    return;
+  }
+  const u=state.user;
+  const st=computeStandings(filteredNights());
+  const rowIdx=st.findIndex(r=>r.player.toLowerCase()===u.toLowerCase());
+  const row=st[rowIdx]||{player:u,totalPts:0,tbGamePts:0,legsPlayed:0,rapidPts:0,blitzPts:0,bulletPts:0,bountyPts:0,form:[]};
+  const rank=rowIdx>=0?rowIdx+1:null;
+  const ps=playerStatsFor(u);
+  const trophies=getTrophiesFor(u,row,ps,rank);
+  const unlockedCount=trophies.filter(t=>t.unlocked).length;
+  const form=(row.form||[]).slice(-5).map(f=>`<span class="dot d-${f}"></span>`).join('');
+
+  card.classList.remove('hide');
+  card.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+      <div>
+        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#FCDD09">👤 MY PLAYER HQ · ${esc(u)} ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</div>
+        <div style="font-size:22px;font-weight:900;margin-top:4px">
+          ${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row.totalPts} pts</span>
+          <span style="font-size:12px;color:#9ca3af;font-weight:600">(TB ${row.tbGamePts.toFixed(1)})</span>
+        </div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          ${form?`<span style="font-size:11px;color:#9ca3af">Form: ${form}</span>`:''}
+          <span class="pill p-all">${ps.my.length} games · ${ps.w}W-${ps.l}L-${ps.d}D</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="openAdmin()">🛠️ Admin</button>':''}
+        <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="copyMyCard()">📋 Copy Flex Card</button>
+        <button class="btn" onclick="signOutSwitch()">Switch User</button>
+      </div>
+    </div>
+
+    <!-- #4 REVENGE QUEST & PREY (RIVALRY RADAR) -->
+    <div class="sub-title"><span>⚔️ Rivalry Radar — Revenge Quest &amp; Prey</span><span>${ps.rivals.length} opponent(s) faced</span></div>
+    <div class="grid3">
+      <div class="card" style="margin:0;padding:12px;border-color:rgba(244,63,94,.35)">
+        <div style="font-size:10px;color:#fda4af;font-weight:800">👹 REVENGE TARGET (NEMESIS)</div>
+        <div style="font-size:16px;font-weight:900;margin-top:4px">${ps.nemesis?esc(ps.nemesis[0]):'None yet'}</div>
+        <div style="font-size:12px;color:#d1d5db;margin-top:4px">
+          ${ps.nemesis?`Lost <strong>${ps.nemesis[1].l}x</strong> to them (${ps.nemesis[1].w}W-${ps.nemesis[1].l}L across ${ps.nemesis[1].g} games). Beat them next time to settle the score!`:'Play a few games — everyone has a rival.'}
+        </div>
+        ${ps.nemesis?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.nemesis[0])}')">⚔️ Scout ${esc(ps.nemesis[0])}</button>`:''}
+      </div>
+
+      <div class="card" style="margin:0;padding:12px;border-color:rgba(16,185,129,.35)">
+        <div style="font-size:10px;color:#6ee7b7;font-weight:800">🍖 CURRENT PREY (FAVORITE VICTIM)</div>
+        <div style="font-size:16px;font-weight:900;margin-top:4px">${ps.victim?esc(ps.victim[0]):'None yet'}</div>
+        <div style="font-size:12px;color:#d1d5db;margin-top:4px">
+          ${ps.victim?`<strong>${ps.victim[1].w} win(s)</strong> vs them (${ps.victim[1].w}W-${ps.victim[1].l}L across ${ps.victim[1].g} games). They are on the menu!`:'Win a game to mark your prey.'}
+        </div>
+        ${ps.victim?`<button class="btn" style="margin-top:8px;padding:5px 10px;font-size:11px" onclick="setH2HWith('${esc(ps.victim[0])}')">⚔️ Scout ${esc(ps.victim[0])}</button>`:''}
+      </div>
+
+      <div class="card" style="margin:0;padding:12px">
+        <div style="font-size:10px;color:#fcd34d;font-weight:800">📊 CAREER RECORD</div>
+        <div style="font-size:15px;font-weight:900;margin-top:4px">${ps.w}W - ${ps.l}L - ${ps.d}D</div>
+        <div style="font-size:12px;color:#9ca3af;margin-top:3px">Win rate: ${ps.my.length?Math.round(ps.w/ps.my.length*100):0}% (${ps.my.length} games)</div>
+        <div style="font-size:12px;color:#fcd34d;margin-top:4px">${ps.upset?`⚡ Best upset: +${ps.upset.diff} vs ${esc(ps.upset.opp)}`:'⚡ Beat a higher-rated player to log an upset'}</div>
+      </div>
+    </div>
+
+    <!-- #7 TROPHY CABINET -->
+    <div class="sub-title"><span>🏅 Trophy Cabinet</span><span>${unlockedCount} / ${trophies.length} Unlocked</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px">
+      ${trophies.map(t=>t.unlocked
+        ? `<div class="card" style="margin:0;padding:9px 11px;border-color:rgba(252,221,9,.5);background:rgba(252,221,9,.08)">
+             <div style="font-size:13px;font-weight:800;color:#FCDD09">${t.icon} ${t.name}</div>
+             <div style="font-size:11px;color:#d1d5db;margin-top:2px">${t.hint}</div>
+           </div>`
+        : `<div class="card" style="margin:0;padding:9px 11px;opacity:.58;border-style:dashed">
+             <div style="font-size:13px;font-weight:800;color:#9ca3af">🔒 ${t.name}</div>
+             <div style="font-size:11px;color:#6b7280;margin-top:2px">${t.hint}</div>
+           </div>`
+      ).join('')}
+    </div>
+  `;
+}
+function copyMyCard(){
+  if(!state.user)return;
+  const u=state.user,st=computeStandings(filteredNights()),rowIdx=st.findIndex(r=>r.player.toLowerCase()===u.toLowerCase()),row=st[rowIdx]||{totalPts:0,tbGamePts:0};
+  const ps=playerStatsFor(u),trophies=getTrophiesFor(u,row,ps,rowIdx>=0?rowIdx+1:null);
+  const unlocked=trophies.filter(t=>t.unlocked).map(t=>`${t.icon} ${t.name}`);
+  const lines=[
+    `♟️ exhibit CHESS CLUB — ${u} Card`,
+    `🏆 Rank: ${rowIdx>=0?'#'+(rowIdx+1):'Unranked'} · ${row.totalPts} pts (TB ${row.tbGamePts.toFixed(1)})`,
+    `📊 Record: ${ps.w}W-${ps.l}L-${ps.d}D (${ps.my.length} games)`,
+    ps.victim?`🍖 Prey: ${ps.victim[0]} (${ps.victim[1].w}W)`:'',
+    ps.nemesis?`👹 Revenge Target: ${ps.nemesis[0]} (${ps.nemesis[1].l}L)`:'',
+    `🏅 Trophies (${unlocked.length}/${trophies.length}): ${unlocked.join(', ')||'None yet'}`,
+    `👀 https://etpucci.github.io/exhibitC-chess-leaderboard/`
+  ].filter(Boolean).join('\n');
+  navigator.clipboard?.writeText(lines);
+  showToast('Flex card copied!');
+}
+
+/* ===== ADMIN OVERRIDES ===== */
+function getAdminOverrides(){try{return JSON.parse(localStorage.getItem('exhibit_admin_overrides')||'{"bounty":{},"canceled":{},"bonus":{}}')}catch(_){return {bounty:{},canceled:{},bonus:{}}}}
 function saveAdminOverrides(o){localStorage.setItem('exhibit_admin_overrides',JSON.stringify(o))}
 function applyAdminOverridesToNights(nights){
   const ov=getAdminOverrides();
   nights.forEach(n=>{
     const d=dateOf(n);if(!d)return;
     if(ov.canceled[d]!==undefined)n.rapidCanceled=!!ov.canceled[d];
-    Object.entries(ov.bounty[d]||{}).forEach(([p,val])=>{
-      n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};
-      n.entries[p].bountyPts=Number(val)||0;
-    });
-    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{
-      n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};
-      n.entries[p].tbGamePts=Number(val)||0;
-    });
+    Object.entries(ov.bounty[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].bountyPts=Number(val)||0});
+    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].tbGamePts=Number(val)||0});
   });
   return nights;
 }
@@ -181,17 +316,13 @@ function openAdmin(){
   const bg=document.getElementById('adminModal');
   const links=allLinks(),dates=Object.keys(links).sort().reverse(),defDate=todayEAT(),cur=links[defDate]||{};
   const allPlayers=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].sort();
-  const nightDates=state.nights.map(dateOf).filter(Boolean);
   const curNight=state.nights.find(n=>dateOf(n)===state.calSelected)||state.nights.at(-1)||{date:todayEAT(),rapidCanceled:false,entries:{}};
   const curDate=dateOf(curNight)||todayEAT();
-  const ov=getAdminOverrides();
-
   bg.innerHTML=`<div class="modal" style="max-width:660px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <h3 style="margin:0;font-size:18px">🛠️ Owner Admin Panel <span class="pill admin-chip">${esc(state.user)}</span></h3>
       <button class="btn" onclick="closeAdmin()">✕</button>
     </div>
-
     <div class="sub-title"><span>🔗 Slide In Tournament Links</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
       <input id="ctrlDate" type="date" class="sel" style="min-width:145px" value="${defDate}" onchange="loadDateIntoController(this.value)">
@@ -208,7 +339,6 @@ function openAdmin(){
       <button class="btn" onclick="downloadLinksJson()">⬇ links.json</button>
       <button class="btn" onclick="copyLinksJson()">📋 Copy JSON</button>
     </div>
-
     <div class="sub-title"><span>🎯 Award Bounty / Edit Night (${esc(curDate)})</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
       <select id="admBountyPlayer" class="sel" style="min-width:150px">${allPlayers.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</select>
@@ -220,8 +350,6 @@ function openAdmin(){
       <input id="admBonusVal" class="sel" type="number" step="0.5" placeholder="TB game pts (e.g. 3.0)" style="min-width:130px">
       <button class="btn" onclick="adminSetTB('${esc(curDate)}')">Set TB</button>
     </div>
-    <div style="font-size:11px;color:#9ca3af;margin-top:6px">Tip: click a date in 📅 Tournament History first to pick which night you're editing (currently <strong class="gold">${esc(curDate)}</strong>).</div>
-
     <div class="sub-title"><span>🚀 Publish to GitHub</span></div>
     <input id="ctrlToken" class="sel" type="password" placeholder="github_pat_..." style="width:100%" value="${esc(localStorage.getItem('exhibit_gh_token')||'')}">
     <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
@@ -234,15 +362,6 @@ function openAdmin(){
       <button class="btn" onclick="downloadLeaderboardJson()">⬇ leaderboard.json</button>
     </div>
     <div id="ctrlStatus" style="font-size:11px;margin-top:8px;color:#9ca3af"></div>
-
-    <div class="sub-title"><span>Saved Link Dates (${dates.length})</span></div>
-    <div style="max-height:110px;overflow-y:auto;font-size:12px">
-      ${dates.length?dates.map(d=>{
-        const x=links[d]||{};
-        const tags=['rapid','blitz','bullet'].filter(f=>x[f]).map(f=>`<span class="pill p-${f}">${f[0].toUpperCase()}</span>`).join(' ');
-        return `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.08);padding:5px 0"><span class="clickable" onclick="loadDateIntoController('${d}')">${d}</span><span>${tags||'<span style="color:#6b7280">empty</span>'} <button class="btn" style="padding:2px 7px;font-size:10px;margin-left:6px" onclick="deleteLinkDate('${d}')">🗑</button></span></div>`;
-      }).join(''):'<div style="color:#9ca3af">No links saved yet.</div>'}
-    </div>
     <div style="display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px">
       <button class="btn" onclick="signOutSwitch()">Switch User / Lock Admin</button>
       <button class="btn" onclick="clearAdminOverrides()">Reset Local Overrides</button>
@@ -252,47 +371,35 @@ function openAdmin(){
 }
 function closeAdmin(){document.getElementById('adminModal').classList.add('hide')}
 function clearAdminOverrides(){localStorage.removeItem('exhibit_admin_overrides');closeAdmin();render();showToast('Local admin overrides cleared.')}
-
 function adminAwardBounty(date){
-  const p=document.getElementById('admBountyPlayer').value;
-  const ov=getAdminOverrides();
-  ov.bounty[date]=ov.bounty[date]||{};
-  ov.bounty[date][p]=(Number(ov.bounty[date][p])||0)+5;
+  const p=document.getElementById('admBountyPlayer').value,ov=getAdminOverrides();
+  ov.bounty[date]=ov.bounty[date]||{};ov.bounty[date][p]=(Number(ov.bounty[date][p])||0)+5;
   saveAdminOverrides(ov);
   state.nights.forEach(n=>{if(dateOf(n)===date){n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].bountyPts=(Number(n.entries[p].bountyPts)||0)+5}});
   openAdmin();render();showToast(`+5 Bounty awarded to ${p} on ${date}`);
 }
 function adminToggleRapid(date,canceled){
-  const ov=getAdminOverrides();
-  ov.canceled[date]=canceled;
-  saveAdminOverrides(ov);
+  const ov=getAdminOverrides();ov.canceled[date]=canceled;saveAdminOverrides(ov);
   state.nights.forEach(n=>{if(dateOf(n)===date)n.rapidCanceled=canceled});
   openAdmin();render();showToast(`${date}: Rapid ${canceled?'Canceled':'Active'}`);
 }
 function adminSetTB(date){
-  const p=document.getElementById('admBonusPlayer').value;
-  const val=Number(document.getElementById('admBonusVal').value);
+  const p=document.getElementById('admBonusPlayer').value,val=Number(document.getElementById('admBonusVal').value);
   if(Number.isNaN(val)){showToast('Enter a number for TB pts');return}
-  const ov=getAdminOverrides();
-  ov.bonus[date]=ov.bonus[date]||{};
-  ov.bonus[date][p]=val;
-  saveAdminOverrides(ov);
+  const ov=getAdminOverrides();ov.bonus[date]=ov.bonus[date]||{};ov.bonus[date][p]=val;saveAdminOverrides(ov);
   state.nights.forEach(n=>{if(dateOf(n)===date){n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].tbGamePts=val}});
   openAdmin();render();showToast(`${p} TB set to ${val} on ${date}`);
 }
 
 /* ===== LIVE SCHEDULE ===== */
 function renderLiveSchedule(){
-  const e=eatNowParts();
-  const clk=document.getElementById('eatClock');
+  const e=eatNowParts(),clk=document.getElementById('eatClock');
   if(clk)clk.textContent=`${String(e.H).padStart(2,'0')}:${String(e.M).padStart(2,'0')}:${String(e.S).padStart(2,'0')} EAT`;
-  const nowMin=e.H*60+e.M+e.S/60;
-  const over=allLinks()[e.date]||{};
-  const box=document.getElementById('liveSchedule');
+  const nowMin=e.H*60+e.M+e.S/60,over=allLinks()[e.date]||{},box=document.getElementById('liveSchedule');
   if(!box)return;
   box.innerHTML=SCHEDULE.map(l=>{
-    const start=l.startH*60+l.startM, end=l.endH*60+l.endM, regOpen=start-60;
-    const regH=Math.floor(regOpen/60), regM=regOpen%60;
+    const start=l.startH*60+l.startM,end=l.endH*60+l.endM,regOpen=start-60;
+    const regH=Math.floor(regOpen/60),regM=regOpen%60;
     let cls='done',label='',sub='',url=over[l.f]||CLUB_URL;
     const diff=m=>{const mm=Math.max(0,Math.round(m-nowMin));return mm>=60?`${Math.floor(mm/60)}h ${mm%60}m`:`${mm}m`};
     if(nowMin<regOpen){cls='closed';label=`${l.name} · ${hhmm(l.startH,l.startM)}`;sub=`Registration opens in ${diff(regOpen)} (${hhmm(regH,regM)})`}
@@ -301,83 +408,6 @@ function renderLiveSchedule(){
     else{cls='done';label=`${l.name} finished`;sub=`Started ${hhmm(l.startH,l.startM)}`}
     return `<a class="live-pill ${cls}" href="${esc(url)}" target="_blank" rel="noopener"><strong>${label}</strong><span style="color:#9ca3af">${sub}</span></a>`;
   }).join('');
-}
-
-/* ===== PLAYER HQ ===== */
-function playerStatsFor(name){
-  const low=(name||'').toLowerCase();
-  const my=ALL_GAMES.filter(g=>[g.white?.username,g.black?.username].some(u=>(u||'').toLowerCase()===low));
-  let w=0,l=0,d=0,ratings={},rivals={},upsets=[];
-  my.forEach(g=>{
-    const isW=(g.white?.username||'').toLowerCase()===low,me=isW?g.white:g.black,opp=isW?g.black:g.white;
-    const f=(g.format||'').toLowerCase();
-    if(me?.rating)ratings[f]=me.rating;
-    if(me?.result==='win')w++;else if(opp?.result==='win')l++;else d++;
-    if(opp?.username){
-      const k=opp.username;rivals[k]=rivals[k]||{g:0,w:0,l:0};rivals[k].g++;
-      if(me?.result==='win')rivals[k].w++;else if(opp?.result==='win')rivals[k].l++;
-      if(opp?.rating&&me?.rating&&opp.rating>me.rating&&me.result==='win')upsets.push({opp:k,diff:opp.rating-me.rating,date:g.date});
-    }
-  });
-  const entries=Object.entries(rivals);
-  const victim=entries.filter(([,o])=>o.w>0).sort((a,b)=>b[1].w-a[1].w||b[1].g-a[1].g)[0];
-  const nemesis=entries.filter(([,o])=>o.l>0).sort((a,b)=>b[1].l-a[1].l||b[1].g-a[1].g)[0];
-  upsets.sort((a,b)=>b.diff-a.diff);
-  return {my,w,l,d,ratings,rivals:entries,victim,nemesis,upset:upsets[0]||null};
-}
-function setH2HWith(opp){
-  const a=state.user,b=opp;if(!a||!b)return;
-  const l=document.getElementById('h2hLeft'),r=document.getElementById('h2hRight');
-  if(l&&[...l.options].some(o=>o.value===a))l.value=a;
-  if(r&&[...r.options].some(o=>o.value===b))r.value=b;
-  compareH2H();
-  document.getElementById('h2hSection')?.scrollIntoView({behavior:'smooth',block:'start'});
-}
-function renderMyHQ(){
-  const card=document.getElementById('myHqCard');if(!card)return;
-  if(!state.user){card.classList.add('hide');card.innerHTML='';return}
-  const u=state.user,st=computeStandings(filteredNights()),row=st.find(r=>r.player.toLowerCase()===u.toLowerCase()),rank=row?st.indexOf(row)+1:null;
-  const ps=playerStatsFor(u);
-  const badges=[];
-  if(state.isAdmin)badges.push('👑 Club Owner');
-  if(rank===1)badges.push('🏆 Club Leader');
-  if(rank&&rank<=3)badges.push('🥇 Podium Finisher');
-  if(row&&row.bountyPts>0)badges.push('🎯 Giant Slayer (+'+row.bountyPts+')');
-  if(ps.upset)badges.push(`⚡ Upset Artist (+${ps.upset.diff})`);
-  if(row&&row.legsPlayed>=2)badges.push('🛡️ Ironman');
-  if(ps.victim)badges.push(`🗡️ Owns ${ps.victim[0]}`);
-  if(!badges.length)badges.push('♟️ Club Grinder');
-  const form=(row?.form||[]).slice(-5).map(f=>`<span class="dot d-${f}"></span>`).join('');
-  card.classList.remove('hide');
-  card.innerHTML=`
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
-      <div>
-        <div style="font-size:11px;font-weight:800;letter-spacing:.06em;color:#FCDD09">👤 MY PLAYER HQ · ${esc(u)} ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</div>
-        <div style="font-size:22px;font-weight:900;margin-top:4px">${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row?row.totalPts:0} pts</span> <span style="font-size:12px;color:#9ca3af">(TB ${row?row.tbGamePts.toFixed(1):'0.0'})</span></div>
-        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-          ${form?`<span style="font-size:11px;color:#9ca3af">Form: ${form}</span>`:''}
-          <span class="pill p-all">${ps.my.length} games · ${ps.w}W-${ps.l}L-${ps.d}D</span>
-        </div>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        ${state.isAdmin?'<button class="btn" style="border-color:rgba(96,165,250,.6);color:#93c5fd" onclick="openAdmin()">🛠️ Admin Panel</button>':''}
-        <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="copyMyCard()">📋 Copy Flex Card</button>
-        <button class="btn" onclick="signOutSwitch()">Switch User</button>
-      </div>
-    </div>
-    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:2px">${badges.map(b=>`<span class="badge-chip">${b}</span>`).join('')}</div>
-    <div class="grid3" style="margin-top:12px">
-      <div class="card" style="margin:0;padding:10px"><div style="font-size:10px;color:#9ca3af;font-weight:700">FAVORITE VICTIM</div><div style="font-weight:800;margin-top:3px">${ps.victim?esc(ps.victim[0]):'—'}</div><div style="font-size:11px;color:#6ee7b7">${ps.victim?`${ps.victim[1].w} win(s)`:'Beat someone to claim'}</div></div>
-      <div class="card" style="margin:0;padding:10px"><div style="font-size:10px;color:#9ca3af;font-weight:700">NEMESIS</div><div style="font-weight:800;margin-top:3px">${ps.nemesis?esc(ps.nemesis[0]):'—'}</div><div style="font-size:11px;color:#fda4af">${ps.nemesis?`Lost ${ps.nemesis[1].l} time(s)`:'No nemesis yet'}</div>${ps.nemesis?`<button class="btn" style="margin-top:5px;padding:3px 8px;font-size:10px" onclick="setH2HWith('${esc(ps.nemesis[0])}')">⚔️ Scout H2H</button>`:''}</div>
-      <div class="card" style="margin:0;padding:10px"><div style="font-size:10px;color:#9ca3af;font-weight:700">WIN RATE</div><div style="font-weight:800;margin-top:3px">${ps.my.length?Math.round(ps.w/ps.my.length*100):0}% wins</div><div style="font-size:11px;color:#fcd34d">${ps.upset?`+${ps.upset.diff} upset vs ${esc(ps.upset.opp)}`:'Play games to log upsets'}</div></div>
-    </div>`;
-}
-function copyMyCard(){
-  if(!state.user)return;
-  const u=state.user,st=computeStandings(filteredNights()),row=st.find(r=>r.player.toLowerCase()===u.toLowerCase()),rank=row?st.indexOf(row)+1:null;
-  const ps=playerStatsFor(u);
-  const lines=[`♟️ exhibit CHESS CLUB — ${u} Card`,`🏆 Rank: ${rank?'#'+rank:'Unranked'} (${row?row.totalPts:0} pts)`,`📊 Record: ${ps.w}W-${ps.l}L-${ps.d}D`,ps.victim?`🗡️ Owns: ${ps.victim[0]}`:'',ps.nemesis?`👹 Nemesis: ${ps.nemesis[0]}`:'',`👀 https://etpucci.github.io/exhibitC-chess-leaderboard/`].filter(Boolean).join('\n');
-  navigator.clipboard?.writeText(lines);showToast('Player card copied!');
 }
 
 /* ===== LEADERBOARD CORE ===== */
@@ -594,18 +624,26 @@ function compareH2H(){
 }
 function openProfile(name){
   const modal=document.getElementById('profileModal'),st=computeStandings(state.nights);
-  const row=st.find(r=>r.player.toLowerCase()===name.toLowerCase())||{player:name,totalPts:0,tbGamePts:0};
+  const rowIdx=st.findIndex(r=>r.player.toLowerCase()===name.toLowerCase());
+  const row=st[rowIdx]||{player:name,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]};
   const ps=playerStatsFor(name);
+  const trophies=getTrophiesFor(name,row,ps,rowIdx>=0?rowIdx+1:null);
   modal.innerHTML=`<div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">${esc(row.player)}</h3><button class="btn" onclick="closeProfile()">✕</button></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px">
-    <span class="pill p-all">Season: ${row.totalPts} pts</span><span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span>
+    <span class="pill p-all">Season: ${row.totalPts} pts</span>
+    <span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span>
   </div>
-  ${ps.my.length?`<div class="games-scroll" style="margin-top:10px">${ps.my.slice(0,10).map(gameRow).join('')}</div>`:'<div class="empty-box" style="margin-top:10px">No games recorded yet.</div>'}</div>`;
+  <div class="sub-title"><span>Rivalry</span></div>
+  <div style="font-size:12px;color:#d1d5db">${ps.nemesis?`👹 Nemesis: <strong>${esc(ps.nemesis[0])}</strong> (${ps.nemesis[1].l}L)`:'👹 Nemesis: None'}<br>${ps.victim?`🍖 Prey: <strong>${esc(ps.victim[0])}</strong> (${ps.victim[1].w}W)`:'🍖 Prey: None'}</div>
+  <div class="sub-title"><span>Trophies (${trophies.filter(t=>t.unlocked).length}/${trophies.length})</span></div>
+  <div style="display:flex;flex-wrap:wrap;gap:4px">${trophies.map(t=>t.unlocked?`<span class="badge-chip">${t.icon} ${t.name}</span>`:`<span class="pill p-cancel" style="opacity:.6">🔒 ${t.name}</span>`).join('')}</div>
+  <div class="sub-title"><span>Recent Games</span></div>
+  ${ps.my.length?`<div class="games-scroll">${ps.my.slice(0,10).map(gameRow).join('')}</div>`:'<div class="empty-box">No games recorded yet.</div>'}</div>`;
   modal.classList.remove('hide');
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hide')}
 
-/* ===== LINK CONTROLLER HELPERS ===== */
+/* ===== LINKS & GITHUB ===== */
 function getStoredLinks(){try{return JSON.parse(localStorage.getItem('exhibit_links_json')||'{}')}catch(_){return {}}}
 function saveLinksLocal(obj){localStorage.setItem('exhibit_links_json',JSON.stringify(obj));UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,obj);renderLiveSchedule()}
 function allLinks(){return Object.assign({},UPCOMING_LINKS,getStoredLinks())}
