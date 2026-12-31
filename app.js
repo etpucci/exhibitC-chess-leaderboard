@@ -288,7 +288,7 @@ function renderHunt(){
   const dCard=document.getElementById('dailyBountyCard');if(dCard)dCard.style.display=cfg.dailyEnabled?'block':'none';
   document.getElementById('huntTarget').textContent=target||'Not set';
   document.getElementById('huntDay').textContent=d?`Hunt night: ${lbl} · ${hhmm(...cfg.weeklyTime.split(':').map(Number))} EAT`:'Hunt night not announced yet';
-  document.getElementById('huntPot').textContent=`Pot: +${pot} pts (rolls over +2 if unclaimed)`;
+  document.getElementById('huntPot').textContent=`Pot: +${pot} pts`;
   document.getElementById('dailyTarget').textContent=dailyT||'Not set';
   document.getElementById('dailyDateLabel').textContent=`Today (${today}) · any leg tonight`;
   document.getElementById('dailyPot').textContent=`Pot: +${dailyPot} pts`;
