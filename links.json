@@ -1,0 +1,12 @@
+{
+  "_bounty": {
+    "weeklyEnabled": true,
+    "weeklyDate": "2027-01-02",
+    "weeklyTarget": "puccithemachine",
+    "weeklyPot": 5,
+    "weeklyTime": "20:30",
+    "dailyEnabled": true,
+    "dailyPot": 2,
+    "dailyTargets": { "2026-12-31": "MATITOCOLD1" }
+  }
+}
