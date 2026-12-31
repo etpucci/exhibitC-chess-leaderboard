@@ -12,7 +12,8 @@ EAT = timezone(timedelta(hours=3))
 HEADERS = {"User-Agent": "exhibit-chess-club/3.0 (https://etpucci.github.io/exhibitC-chess-leaderboard/)"}
 ALLOWED_TC = ("rapid", "blitz", "bullet")
 MARKERS = ("exhibit-rapid", "exhibit-blitz", "exhibit-bullet")
-HUNT_OVR = {"2026-12-28": "2027-01-02"}
+# Nights before this date keep the bounties they were already given.
+MANUAL_FROM = "2026-12-31"
 
 def fetch_json(url, retries=3):
     last = None
@@ -79,12 +80,6 @@ def monday_of(d):
     dt = datetime.strptime(d, "%Y-%m-%d")
     return add_days(d, -dt.weekday())
 
-def hunt_date(monday):
-    if monday in HUNT_OVR: return HUNT_OVR[monday]
-    h = 7
-    for c in monday: h = (h * 31 + ord(c)) & 0xFFFFFFFF
-    return add_days(monday, h % 7)
-
 def rank_pts(rank, canceled=False):
     if canceled or rank in ("DNP", None): return 0.0
     i = int(rank) - 1
@@ -113,38 +108,27 @@ def non_boss_players(nights):
             if p.lower() not in {b.lower() for b in BOSSES}: ps.add(p)
     return sorted(ps)
 
-def compute_weekly_target(prev_nights, all_players):
-    """Best avg placement from prev week among NON-BOSS players (min 3 legs), else season leader non-boss."""
-    avgs = []
-    for p in all_players:
-        if p.lower() in {b.lower() for b in BOSSES}: continue
-        pl = []
-        for n in prev_nights:
-            e = n["entries"].get(p, {})
-            for f in ALLOWED_TC:
-                if f == "rapid" and n.get("rapidCanceled"): continue
-                v = e.get(f)
-                if isinstance(v, (int, float)) and v > 0: pl.append(v)
-        if len(pl) >= 3:
-            avgs.append((sum(pl) / len(pl), -len(pl), p))
-    if avgs:
-        avgs.sort()
-        return avgs[0][2]
-    scores = {}
-    for p in all_players:
-        if p.lower() in {b.lower() for b in BOSSES}: continue
-        for n in prev_nights:
-            e = n["entries"].get(p, {})
-            scores[p] = scores.get(p, 0.0) + rank_pts(e.get("rapid"), n.get("rapidCanceled")) + rank_pts(e.get("blitz")) + rank_pts(e.get("bullet"))
-    return max(scores, key=scores.get) if scores else None
+def load_json(name):
+    p = Path(name)
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
-def compute_daily_target(date_str, present_names):
-    """Rotate daily +2 mini-bounty target among non-boss players present that night."""
-    pool = sorted(p for p in present_names if p.lower() not in {b.lower() for b in BOSSES})
-    if not pool: return None
-    h = 11
-    for c in date_str: h = (h * 31 + ord(c)) & 0xFFFFFFFF
-    return pool[h % len(pool)]
+def night_bounties(date, today, cfg, old):
+    """Targets and pots for one night. Only the owner's choices, never auto-picked."""
+    keys = ("weeklyTarget", "weeklyPot", "dailyTarget", "dailyPot")
+    if date < MANUAL_FROM:
+        b = {k: old.get(k) for k in keys}
+        b["dailyPot"] = b["dailyPot"] or 2
+        return b
+    b = dict.fromkeys(keys)
+    if date < today:  # keep what was recorded on the night
+        b.update({k: old.get(k) for k in keys})
+    weekly = cfg.get("weeklyTarget")
+    if cfg.get("weeklyEnabled", True) and cfg.get("weeklyDate") == date and weekly:
+        b["weeklyTarget"], b["weeklyPot"] = weekly, cfg.get("weeklyPot") or 5
+    daily = (cfg.get("dailyTargets") or {}).get(date)
+    if cfg.get("dailyEnabled", True) and daily:
+        b["dailyTarget"], b["dailyPot"] = daily, cfg.get("dailyPot") or 2
+    return b
 
 def main():
     now = datetime.now(EAT)
@@ -225,110 +209,95 @@ def main():
                 e["bountyPts"] = e.get("bountyPts", 0) + 1
         nights.append(night)
 
-    # Compute Weekly rollover & Daily mini-bounty + Boss bounty
-    # Group nights by Monday
-    by_week = {}
+    # Bounties: your choices from links.json, plus the standing Boss bounty
+    cfg = load_json("links.json").get("_bounty") or {}
+    old_nights = {n.get("date"): n for n in load_json("leaderboard.json").get("nights", [])}
+    today = now.strftime("%Y-%m-%d")
     for n in nights:
-        by_week.setdefault(monday_of(n["date"]), []).append(n)
+        d = n["date"]
+        b = night_bounties(d, today, cfg, old_nights.get(d, {}))
+        n.update(b)
+        n["bossUser"] = BOSS_USER
+        target, pot = b["weeklyTarget"], b["weeklyPot"] or 5
+        d_target, d_pot = b["dailyTarget"], b["dailyPot"] or 2
 
-    sorted_mondays = sorted(by_week.keys())
-    unclaimed_streak = 0
-    for m in sorted_mondays:
-        wn = by_week[m]
-        hdate = hunt_date(m)
-        target = compute_weekly_target([x for mm in sorted_mondays if mm < m for x in by_week[mm]], players)
-        pot = 5 + 2 * min(unclaimed_streak, 2)
-        claimed = False
-        for n in wn:
-            d = n["date"]
-            # Daily target rotation
-            present_names = list(n["entries"].keys())
-            d_target = compute_daily_target(d, present_names)
-            n["dailyTarget"] = d_target
-            n["weeklyTarget"] = target if d == hdate else None
-            n["weeklyPot"] = pot if d == hdate else None
-            n["bossUser"] = BOSS_USER
+        tl = (target or "").lower()
+        dl = (d_target or "").lower()
+        boss_l = BOSS_USER.lower()
+        awarded_week = set()
+        awarded_daily = set()
+        awarded_boss = set()
 
-            tl = (target or "").lower()
-            dl = (d_target or "").lower()
-            boss_l = BOSS_USER.lower()
-            awarded_week = set()
-            awarded_daily = set()
-            awarded_boss = set()
+        for g in by_date.get(d, []):
+            w_name = g["white"]["username"]; b_name = g["black"]["username"]
+            wl, bl = w_name.lower(), b_name.lower()
+            wr = g["white"]["result"] == "win"
+            br = g["black"]["result"] == "win"
+            dr = not wr and not br
 
-            for g in by_date.get(d, []):
-                w_name = g["white"]["username"]; b_name = g["black"]["username"]
-                wl, bl = w_name.lower(), b_name.lower()
-                wr = g["white"]["result"] == "win"
-                br = g["black"]["result"] == "win"
-                dr = not wr and not br
-
-                # Boss bounty: beat boss +5, draw boss +2 (for non-boss player)
-                if d == hdate or True:
-                    if wl == boss_l and bl not in {x.lower() for x in BOSSES}:
-                        if br and bl not in awarded_boss:
-                            awarded_boss.add(bl)
-                            wn_name = disp.get(bl, b_name)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["bossPts"] = e.get("bossPts", 0) + 5
-                            e["bountyPts"] = e.get("bountyPts", 0) + 5
-                        elif dr and bl not in awarded_boss:
-                            awarded_boss.add(bl)
-                            wn_name = disp.get(bl, b_name)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["bossPts"] = e.get("bossPts", 0) + 2
-                            e["bountyPts"] = e.get("bountyPts", 0) + 2
-                    elif bl == boss_l and wl not in {x.lower() for x in BOSSES}:
-                        if wr and wl not in awarded_boss:
-                            awarded_boss.add(wl)
-                            wn_name = disp.get(wl, w_name)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["bossPts"] = e.get("bossPts", 0) + 5
-                            e["bountyPts"] = e.get("bountyPts", 0) + 5
-                        elif dr and wl not in awarded_boss:
-                            awarded_boss.add(wl)
-                            wn_name = disp.get(wl, w_name)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["bossPts"] = e.get("bossPts", 0) + 2
-                            e["bountyPts"] = e.get("bountyPts", 0) + 2
-
-                # Weekly target (on hunt date)
-                if d == hdate and tl:
-                    if wl == tl and br:
+            # Boss bounty: beat boss +5, draw boss +2 (for non-boss player)
+            if True:
+                if wl == boss_l and bl not in {x.lower() for x in BOSSES}:
+                    if br and bl not in awarded_boss:
+                        awarded_boss.add(bl)
                         wn_name = disp.get(bl, b_name)
-                        if bl not in awarded_week:
-                            awarded_week.add(bl); claimed = True
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["weeklyPts"] = e.get("weeklyPts", 0) + pot
-                            e["bountyPts"] = e.get("bountyPts", 0) + pot
-                    elif bl == tl and wr:
-                        wn_name = disp.get(wl, w_name)
-                        if wl not in awarded_week:
-                            awarded_week.add(wl); claimed = True
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["weeklyPts"] = e.get("weeklyPts", 0) + pot
-                            e["bountyPts"] = e.get("bountyPts", 0) + pot
-
-                # Daily target (+2)
-                if dl:
-                    if wl == dl and br:
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["bossPts"] = e.get("bossPts", 0) + 5
+                        e["bountyPts"] = e.get("bountyPts", 0) + 5
+                    elif dr and bl not in awarded_boss:
+                        awarded_boss.add(bl)
                         wn_name = disp.get(bl, b_name)
-                        if bl not in awarded_daily:
-                            awarded_daily.add(bl)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["dailyPts"] = e.get("dailyPts", 0) + 2
-                            e["bountyPts"] = e.get("bountyPts", 0) + 2
-                    elif bl == dl and wr:
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["bossPts"] = e.get("bossPts", 0) + 2
+                        e["bountyPts"] = e.get("bountyPts", 0) + 2
+                elif bl == boss_l and wl not in {x.lower() for x in BOSSES}:
+                    if wr and wl not in awarded_boss:
+                        awarded_boss.add(wl)
                         wn_name = disp.get(wl, w_name)
-                        if wl not in awarded_daily:
-                            awarded_daily.add(wl)
-                            e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
-                            e["dailyPts"] = e.get("dailyPts", 0) + 2
-                            e["bountyPts"] = e.get("bountyPts", 0) + 2
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["bossPts"] = e.get("bossPts", 0) + 5
+                        e["bountyPts"] = e.get("bountyPts", 0) + 5
+                    elif dr and wl not in awarded_boss:
+                        awarded_boss.add(wl)
+                        wn_name = disp.get(wl, w_name)
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["bossPts"] = e.get("bossPts", 0) + 2
+                        e["bountyPts"] = e.get("bountyPts", 0) + 2
 
-            if d == hdate:
-                if claimed: unclaimed_streak = 0
-                else: unclaimed_streak += 1
+            # Weekly target (on hunt date)
+            if tl:
+                if wl == tl and br:
+                    wn_name = disp.get(bl, b_name)
+                    if bl not in awarded_week:
+                        awarded_week.add(bl)
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["weeklyPts"] = e.get("weeklyPts", 0) + pot
+                        e["bountyPts"] = e.get("bountyPts", 0) + pot
+                elif bl == tl and wr:
+                    wn_name = disp.get(wl, w_name)
+                    if wl not in awarded_week:
+                        awarded_week.add(wl)
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["weeklyPts"] = e.get("weeklyPts", 0) + pot
+                        e["bountyPts"] = e.get("bountyPts", 0) + pot
+
+            # Daily target
+            if dl:
+                if wl == dl and br:
+                    wn_name = disp.get(bl, b_name)
+                    if bl not in awarded_daily:
+                        awarded_daily.add(bl)
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["dailyPts"] = e.get("dailyPts", 0) + d_pot
+                        e["bountyPts"] = e.get("bountyPts", 0) + d_pot
+                elif bl == dl and wr:
+                    wn_name = disp.get(wl, w_name)
+                    if wl not in awarded_daily:
+                        awarded_daily.add(wl)
+                        e = n["entries"].setdefault(wn_name, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0.0,"bountyPts":0,"completerPts":0,"bossPts":0,"dailyPts":0,"weeklyPts":0})
+                        e["dailyPts"] = e.get("dailyPts", 0) + d_pot
+                        e["bountyPts"] = e.get("bountyPts", 0) + d_pot
+
 
     payload = {"updated_at": now.strftime("%Y-%m-%d %H:%M EAT"), "nights": nights}
     game_log.sort(key=lambda x: x.get("end_time") or 0, reverse=True)
