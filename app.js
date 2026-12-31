@@ -1,4 +1,4 @@
-const ADMIN_PIN = 'pucci'; // 🔐 Change this to your secret admin PIN
+const ADMIN_PIN = 'nova2229##'; // 🔐 Change this to your secret admin PIN
 const OWNERS = ['puccithemachine', 'pucci2quest'];
 
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
