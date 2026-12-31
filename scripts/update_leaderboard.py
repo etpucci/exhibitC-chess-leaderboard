@@ -14,6 +14,8 @@ ALLOWED_TC = ("rapid", "blitz", "bullet")
 MARKERS = ("exhibit-rapid", "exhibit-blitz", "exhibit-bullet")
 # Nights before this date keep the bounties they were already given.
 MANUAL_FROM = "2026-12-31"
+STREAK_EVERY = 3   # nights in a row
+STREAK_REWARD = 3  # points each time
 
 def fetch_json(url, retries=3):
     last = None
@@ -208,6 +210,18 @@ def main():
                 e["completerPts"] = 1
                 e["bountyPts"] = e.get("bountyPts", 0) + 1
         nights.append(night)
+
+    # Streaks: any leg counts; missing a logged night resets
+    streaks = {}
+    for n in nights:
+        here = {p: streaks.get(p, 0) + 1 for p, e in n["entries"].items()
+                if any(e.get(f) != "DNP" for f in ALLOWED_TC)}
+        streaks = here
+        for p, count in here.items():
+            e = n["entries"][p]
+            e["streak"] = count
+            e["streakPts"] = STREAK_REWARD if count % STREAK_EVERY == 0 else 0
+            e["bountyPts"] += e["streakPts"]
 
     # Bounties: your choices from links.json, plus the standing Boss bounty
     cfg = load_json("links.json").get("_bounty") or {}
