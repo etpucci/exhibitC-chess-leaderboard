@@ -1,4 +1,4 @@
-const ADMIN_PIN='nova2229##';
+const ADMIN_PIN='pucci';
 const OWNERS=['puccithemachine','pucci2quest'];
 const BOSS_USER='puccithemachine';
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
@@ -13,7 +13,6 @@ const DEC29={date:'2026-12-29',label:'2026-12-29 Nightly',rapidCanceled:true,ent
   abenu082:{rapid:'DNP',blitz:'DNP',bullet:5,tbGamePts:0,bountyPts:0}
 }};
 const MIN_DATE='2026-12-29';
-const HUNT_OVR={'2026-12-28':'2027-01-02'};
 const CLUB_URL='https://www.chess.com/club/exhibitc';
 let UPCOMING_LINKS={'2026-12-31':{rapid:'https://www.chess.com/play/tournament/31376016'}};
 let state={
@@ -45,7 +44,7 @@ function getStoredLinks(){try{return JSON.parse(localStorage.getItem('exhibit_li
 function allLinks(){return Object.assign({},UPCOMING_LINKS,getStoredLinks())}
 function saveLinksLocal(obj){localStorage.setItem('exhibit_links_json',JSON.stringify(obj));UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,obj);renderLiveSchedule()}
 function getBountyCfg(){
-  const b=getStoredLinks()._bounty||{};
+  const b=allLinks()._bounty||{};
   return{
     weeklyEnabled:b.weeklyEnabled!==false,weeklyDate:b.weeklyDate||'',weeklyTarget:b.weeklyTarget||'',
     weeklyPot:Number(b.weeklyPot)||5,weeklyTime:b.weeklyTime||'21:30',
@@ -58,13 +57,13 @@ function getSchedule(){
   const c=getBountyCfg(),r=parseHM(c.rapidTime,20,30),b=parseHM(c.blitzTime,21,5),u=parseHM(c.bulletTime,21,30);
   return[
     {f:'rapid',name:'Rapid',startH:r.h,startM:r.m,endH:r.h+1,endM:r.m},
-    {f:'blitz',name:'Blitz',startH:b.h,startM:b.m,endH:b.h,endM:Math.min(59,b.m+20)},
+    {f:'blitz',name:'Blitz',startH:b.h,startM:b.m,endH:b.h,endM:b.m+20},
     {f:'bullet',name:'Bullet',startH:u.h,startM:u.m,endH:u.h+1,endM:u.m}
   ];
 }
-function huntDate(monday){const c=getBountyCfg();if(c.weeklyDate)return c.weeklyDate;if(monday in HUNT_OVR)return HUNT_OVR[monday];let h=7;for(const x of monday)h=(h*31+x.charCodeAt(0))>>>0;return addDays(monday,h%7)}
-function autoDailyTarget(date){const pool=PLAYERS.filter(p=>!OWNERS.includes(p.toLowerCase())).sort();if(!pool.length)return'—';let h=11;for(const x of String(date))h=(h*31+x.charCodeAt(0))>>>0;return pool[h%pool.length]}
-function dailyTargetFor(date){const c=getBountyCfg();return(c.dailyTargets&&c.dailyTargets[date])||autoDailyTarget(date)}
+/* Bounties are manual: nothing is picked unless the owner sets it. */
+function huntDate(monday){const d=getBountyCfg().weeklyDate;return d&&d>=monday?d:''}
+function dailyTargetFor(date){return getBountyCfg().dailyTargets[date]||''}
 
 /* AUTH */
 function isOwnerName(n){return OWNERS.includes((n||'').trim().toLowerCase())}
@@ -158,31 +157,49 @@ function applyAdminOverridesToNights(nights){
   });
   return nights;
 }
+let admDailyDate='';
+const dayName=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',timeZone:'UTC'});
+function dayPicker(id,value,allowNone,after=''){
+  const t=todayEAT(),days=Array.from({length:7},(_,i)=>addDays(t,i));
+  const chip=(d,label)=>`<button type="button" class="btn ${value===d?'on':''}" data-d="${d}" onclick="pickDay('${id}','${d}');${after}">${label}</button>`;
+  return `<div id="${id}Chips" style="display:flex;gap:4px;flex-wrap:wrap;margin:4px 0">${allowNone?chip('','None'):''}${days.map((d,i)=>chip(d,i===0?'Today':i===1?'Tomorrow':dayName(d))).join('')}</div><input id="${id}" type="date" class="sel" value="${esc(value)}" onchange="pickDay('${id}',this.value);${after}">`;
+}
+function pickDay(id,d){document.getElementById(id).value=d;document.querySelectorAll(`#${id}Chips button`).forEach(b=>b.classList.toggle('on',b.dataset.d===d))}
+function timePicker(id,label,value){
+  const all=[];for(let m=17*60;m<24*60;m+=5)all.push(`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`);
+  if(!all.includes(value)){all.push(value);all.sort()}
+  return `<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span style="font-size:11px;font-weight:700;width:80px">${label}</span><button type="button" class="btn" onclick="stepTime('${id}',-5)">−5</button><select id="${id}" class="sel">${all.map(v=>{const[h,m]=v.split(':').map(Number);return`<option value="${v}" ${v===value?'selected':''}>${hhmm(h,m)}</option>`}).join('')}</select><button type="button" class="btn" onclick="stepTime('${id}',5)">+5</button></div>`;
+}
+function stepTime(id,by){
+  const el=document.getElementById(id),[h,m]=el.value.split(':').map(Number),t=(h*60+m+by+1440)%1440,v=`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;
+  if(![...el.options].some(o=>o.value===v))el.add(new Option(hhmm(Math.floor(t/60),t%60),v));
+  el.value=v;
+}
+function loadDailyPick(){admDailyDate=document.getElementById('cfgDailyDate').value;document.getElementById('cfgDailyTarget').value=dailyTargetFor(admDailyDate)}
+
 function openAdmin(){
   if(!state.isAdmin){openAuth(true);return}
   const bg=document.getElementById('adminModal'),links=allLinks(),defDate=todayEAT(),cur=links[defDate]||{},cfg=getBountyCfg();
   const allPlayers=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].sort();
-  const curDate=state.calSelected||todayEAT(),autoT=huntTarget(mondayOf(todayEAT())),curNight=state.nights.find(n=>dateOf(n)===curDate)||{rapidCanceled:false},dailyCur=cfg.dailyTargets[curDate]||'';
+  const curDate=state.calSelected||todayEAT(),dDate=admDailyDate||todayEAT(),curNight=state.nights.find(n=>dateOf(n)===curDate)||{rapidCanceled:false},dailyCur=cfg.dailyTargets[dDate]||'';
   bg.innerHTML=`<div class="modal" style="max-width:680px">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">🛠️ Owner Admin Panel <span class="pill admin-chip">${esc(state.user)}</span></h3><button class="btn" onclick="closeAdmin()">✕</button></div>
-    <div class="sub-title"><span>🎯 Weekly &amp; Daily Bounty Config</span></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <label style="font-size:11px;color:#FCDD09;font-weight:700">WEEKLY ENABLED<select id="cfgWeeklyEnabled" class="sel" style="width:100%;margin-top:3px"><option value="1" ${cfg.weeklyEnabled?'selected':''}>Yes</option><option value="0" ${!cfg.weeklyEnabled?'selected':''}>No</option></select></label>
-      <label style="font-size:11px;color:#FCDD09;font-weight:700">WEEKLY HUNT DATE<input id="cfgWeeklyDate" type="date" class="sel" style="width:100%;margin-top:3px" value="${esc(cfg.weeklyDate)}"></label>
-      <label style="font-size:11px;color:#FCDD09;font-weight:700">WEEKLY TARGET (Auto: ${esc(autoT)})<select id="cfgWeeklyTarget" class="sel" style="width:100%;margin-top:3px"><option value="">Auto (${esc(autoT)})</option>${allPlayers.map(p=>`<option value="${esc(p)}" ${cfg.weeklyTarget===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">WEEKLY POT<input id="cfgWeeklyPot" type="number" class="sel" style="width:100%;margin-top:3px" value="${cfg.weeklyPot}"></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY ENABLED<select id="cfgDailyEnabled" class="sel" style="width:100%;margin-top:3px"><option value="1" ${cfg.dailyEnabled?'selected':''}>Yes</option><option value="0" ${!cfg.dailyEnabled?'selected':''}>No</option></select></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY POT<input id="cfgDailyPot" type="number" class="sel" style="width:100%;margin-top:3px" value="${cfg.dailyPot}"></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY DATE<input id="cfgDailyDate" type="date" class="sel" style="width:100%;margin-top:3px" value="${esc(curDate)}"></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY TARGET (Auto: ${esc(dailyTargetFor(curDate))})<select id="cfgDailyTarget" class="sel" style="width:100%;margin-top:3px"><option value="">Auto (${esc(dailyTargetFor(curDate))})</option>${allPlayers.map(p=>`<option value="${esc(p)}" ${dailyCur===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-      <label style="font-size:11px;color:#93c5fd;font-weight:700">HUNT TIME<input id="cfgWeeklyTime" type="time" class="sel" style="width:100%;margin-top:3px" value="${esc(cfg.weeklyTime)}"></label>
-      <label style="font-size:11px;color:#6ee7b7;font-weight:700">RAPID START<input id="cfgRapidTime" type="time" class="sel" style="width:100%;margin-top:3px" value="${esc(cfg.rapidTime)}"></label>
-      <label style="font-size:11px;color:#fcd34d;font-weight:700">BLITZ START<input id="cfgBlitzTime" type="time" class="sel" style="width:100%;margin-top:3px" value="${esc(cfg.blitzTime)}"></label>
-      <label style="font-size:11px;color:#fda4af;font-weight:700">BULLET START<input id="cfgBulletTime" type="time" class="sel" style="width:100%;margin-top:3px" value="${esc(cfg.bulletTime)}"></label>
-    </div>
-    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn gold" onclick="saveBountySettingsFromAdmin('${esc(curDate)}')">✓ Save Bounty &amp; Time Settings</button><button class="btn" onclick="resetBountyCfg()">Reset to Auto</button></div>
+    <div class="sub-title"><span>🎯 Weekly Hunt (you choose)</span></div>
+    <select id="cfgWeeklyEnabled" class="sel" style="width:100%"><option value="1" ${cfg.weeklyEnabled?'selected':''}>On</option><option value="0" ${!cfg.weeklyEnabled?'selected':''}>Off</option></select>
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">HUNT DAY</label>${dayPicker('cfgWeeklyDate',cfg.weeklyDate,true)}
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">TARGET<select id="cfgWeeklyTarget" class="sel" style="width:100%"><option value="">No target</option>${allPlayers.map(p=>`<option value="${esc(p)}" ${cfg.weeklyTarget===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">POT<input id="cfgWeeklyPot" type="number" class="sel" style="width:100%" value="${cfg.weeklyPot}"></label>
+    ${timePicker('cfgWeeklyTime','Hunt time',cfg.weeklyTime)}
+    <div class="sub-title"><span>⚡ Daily Bounty (you choose)</span></div>
+    <select id="cfgDailyEnabled" class="sel" style="width:100%"><option value="1" ${cfg.dailyEnabled?'selected':''}>On</option><option value="0" ${!cfg.dailyEnabled?'selected':''}>Off</option></select>
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">DAY</label>${dayPicker('cfgDailyDate',dDate,false,'loadDailyPick()')}
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">TARGET<select id="cfgDailyTarget" class="sel" style="width:100%"><option value="">No target</option>${allPlayers.map(p=>`<option value="${esc(p)}" ${dailyCur===p?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+    <label style="font-size:11px;font-weight:700;display:block;margin-top:6px">POT<input id="cfgDailyPot" type="number" class="sel" style="width:100%" value="${cfg.dailyPot}"></label>
+    <div class="sub-title"><span>⏰ Start Times (EAT)</span></div>
+    ${timePicker('cfgRapidTime','Rapid',cfg.rapidTime)}${timePicker('cfgBlitzTime','Blitz',cfg.blitzTime)}${timePicker('cfgBulletTime','Bullet',cfg.bulletTime)}
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn gold" onclick="saveBountySettingsFromAdmin('${esc(curDate)}')">✓ Save Bounty &amp; Time Settings</button><button class="btn" onclick="resetBountyCfg()">Clear My Choices</button></div>
     <div class="sub-title"><span>🔗 Slide In Tournament Links</span></div>
-    <div style="display:flex;gap:6px;margin-bottom:8px"><input id="ctrlDate" type="date" class="sel" value="${defDate}" onchange="loadDateIntoController(this.value)"><button class="btn" onclick="setCtrlDate('${todayEAT()}')">Today</button><button class="btn" onclick="setCtrlDate('${addDays(todayEAT(),1)}')">Tomorrow</button></div>
+    <div style="margin-bottom:8px">${dayPicker('ctrlDate',defDate,false,"loadDateIntoController(document.getElementById('ctrlDate').value)")}</div>
     <div style="display:grid;gap:6px">
       <label style="font-size:11px;color:#6ee7b7;font-weight:700">🟢 RAPID URL/ID<input id="ctrlRapid" class="sel" style="width:100%" value="${esc(cur.rapid||'')}"></label>
       <label style="font-size:11px;color:#fcd34d;font-weight:700">🟡 BLITZ URL/ID<input id="ctrlBlitz" class="sel" style="width:100%" value="${esc(cur.blitz||'')}"></label>
@@ -208,9 +225,9 @@ function saveBountySettingsFromAdmin(curDate){
     dailyEnabled:document.getElementById('cfgDailyEnabled').value==='1',dailyPot:Number(document.getElementById('cfgDailyPot').value)||2,dailyTargets,
     rapidTime:document.getElementById('cfgRapidTime').value||'20:30',blitzTime:document.getElementById('cfgBlitzTime').value||'21:05',bulletTime:document.getElementById('cfgBulletTime').value||'21:30'
   });
-  openAdmin();render();showToast('Bounty & time settings saved!');
+  openAdmin();render();showToast('Saved. Publish links.json so players see it');
 }
-function resetBountyCfg(){const obj=getStoredLinks();delete obj._bounty;localStorage.setItem('exhibit_links_json',JSON.stringify(obj));openAdmin();render();showToast('Reset to auto')}
+function resetBountyCfg(){const obj=getStoredLinks();delete obj._bounty;localStorage.setItem('exhibit_links_json',JSON.stringify(obj));openAdmin();render();showToast('Choices cleared on this device')}
 function closeAdmin(){document.getElementById('adminModal').classList.add('hide')}
 function clearAdminOverrides(){localStorage.removeItem('exhibit_admin_overrides');closeAdmin();render();showToast('Overrides cleared')}
 function adminAwardBounty(date){const p=document.getElementById('admBountyPlayer').value,ov=getAdminOverrides();ov.bounty[date]=ov.bounty[date]||{};ov.bounty[date][p]=(Number(ov.bounty[date][p])||0)+5;saveAdminOverrides(ov);state.nights.forEach(n=>{if(dateOf(n)===date){n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].bountyPts=(Number(n.entries[p].bountyPts)||0)+5}});openAdmin();render();showToast(`+5 Bounty -> ${p}`)}
@@ -236,15 +253,7 @@ function renderLiveSchedule(){
 function rankPts(r,c=false){return c||r==='DNP'||r==null?0:(PTS[Number(r)]??.5)}
 function playerName(name){if(!name)return'';let k=PLAYERS.find(p=>p.toLowerCase()===name.toLowerCase());if(!k){PLAYERS.push(name);k=name}return k}
 function normEntries(entries){return Object.fromEntries(Object.entries(entries||{}).map(([n,e])=>[playerName(n),e]))}
-function huntTarget(monday){
-  const cfg=getBountyCfg();if(cfg.weeklyTarget)return cfg.weeklyTarget;
-  const last=state.nights.filter(n=>dateOf(n)>=addDays(monday,-7)&&dateOf(n)<monday),nonBoss=PLAYERS.filter(p=>!OWNERS.includes(p.toLowerCase()));
-  const ranked=nonBoss.map(player=>{const pl=last.flatMap(n=>['rapid','blitz','bullet'].filter(l=>!(l==='rapid'&&n.rapidCanceled)).map(l=>Number(n.entries[player]?.[l])).filter(v=>v>0));return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)}}).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count||a.player.localeCompare(b.player));
-  if(ranked.length)return ranked[0].player;
-  let past=state.nights.filter(n=>dateOf(n)<monday);if(!past.length)past=state.nights.slice(0,1);
-  const sc=p=>past.reduce((s,n)=>{const e=n.entries[p]||{};return s+rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)},0);
-  return[...nonBoss].sort((a,b)=>sc(b)-sc(a))[0]||'—';
-}
+function huntTarget(monday){return huntDate(monday)?getBountyCfg().weeklyTarget:''}
 function filteredNights(){
   const all=state.nights;if(state.window==='season')return all;
   const t=todayEAT();if(state.window==='month'){const ym=t.slice(0,7);return all.filter(n=>dateOf(n)?.slice(0,7)===ym)}
@@ -273,14 +282,14 @@ function resultText(g){return g.white?.result==='win'?'1-0':g.black?.result==='w
 function gameRow(g){const w=g.white?.username,k=g.black?.username,wr=g.white?.result==='win',br=g.black?.result==='win';return`<div class="game-row"><div class="col-fmt">${fmtPill(g.format)}</div><div class="game-match"><span class="${wr?'win-name':''}">${esc(w)}</span> vs <span class="${br?'win-name':''}">${esc(k)}</span>${g.bountyWin?' 🎯':''}</div><span class="res ${(wr||br)?'res-w':''}">${resultText(g)}</span><a class="btn" style="padding:5px 9px;font-size:11px" target="_blank" rel="noopener" href="${esc(g.url)}">View ↗</a></div>`}
 function biggestUpset(){let best=null;ALL_GAMES.forEach(g=>{const wr=g.white?.result==='win',br=g.black?.result==='win';if(!wr&&!br)return;const win=wr?g.white:g.black,los=wr?g.black:g.white;if(!win.rating||!los.rating)return;const diff=los.rating-win.rating;if(diff>0&&(!best||diff>best.diff))best={winner:win.username,loser:los.username,diff,date:g.date}});return best}
 function renderHunt(){
-  const today=todayEAT(),m=mondayOf(today),d=huntDate(m),cfg=getBountyCfg(),lbl=new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
+  const today=todayEAT(),m=mondayOf(today),d=huntDate(m),cfg=getBountyCfg(),lbl=d?new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'}):'';
   const target=huntTarget(m),pot=cfg.weeklyPot||5,boss=cfg.bossUser||BOSS_USER,dailyT=dailyTargetFor(today),dailyPot=cfg.dailyPot||2;
   const wCard=document.getElementById('weeklyBountyCard');if(wCard)wCard.style.display=cfg.weeklyEnabled?'block':'none';
   const dCard=document.getElementById('dailyBountyCard');if(dCard)dCard.style.display=cfg.dailyEnabled?'block':'none';
-  document.getElementById('huntTarget').textContent=target;
-  document.getElementById('huntDay').innerHTML=`Hunt night: ${lbl}${cfg.weeklyTime?` · ${cfg.weeklyTime} EAT`:''}`;
+  document.getElementById('huntTarget').textContent=target||'Not set';
+  document.getElementById('huntDay').textContent=d?`Hunt night: ${lbl} · ${hhmm(...cfg.weeklyTime.split(':').map(Number))} EAT`:'Hunt night not announced yet';
   document.getElementById('huntPot').textContent=`Pot: +${pot} pts (rolls over +2 if unclaimed)`;
-  document.getElementById('dailyTarget').textContent=dailyT;
+  document.getElementById('dailyTarget').textContent=dailyT||'Not set';
   document.getElementById('dailyDateLabel').textContent=`Today (${today}) · any leg tonight`;
   document.getElementById('dailyPot').textContent=`Pot: +${dailyPot} pts`;
   document.getElementById('bossBountyLine').textContent=`Beat ${boss}: +5 · Draw: +2`;
@@ -427,7 +436,7 @@ async function publishLeaderboardToGitHub(){
 
 function copyRecap(){
   const st=computeStandings(state.nights),[p1,p2,p3]=st,m=mondayOf(todayEAT()),cfg=getBountyCfg();
-  const text=[`🏆 exhibit Chess Club — ${todayEAT()}`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Weekly (${huntDate(m)}): ${huntTarget(m)} (+${cfg.weeklyPot}) | ⚡ Daily: ${dailyTargetFor(todayEAT())} (+${cfg.dailyPot})`,'👑 Boss: +5 win / +2 draw | 🛡️ All-legs completer +1'].join('\n');
+  const text=[`🏆 exhibit Chess Club — ${todayEAT()}`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Weekly: ${huntTarget(m)?`${huntTarget(m)} on ${huntDate(m)} (+${cfg.weeklyPot})`:'not set'} | ⚡ Daily: ${dailyTargetFor(todayEAT())?`${dailyTargetFor(todayEAT())} (+${cfg.dailyPot})`:'not set'}`,'👑 Boss: +5 win / +2 draw | 🛡️ All-legs completer +1'].join('\n');
   navigator.clipboard?.writeText(text);showToast('Recap copied!');
 }
 function downloadStory(){
