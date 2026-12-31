@@ -14,15 +14,13 @@ const MIN_DATE='2026-12-29';
 const HUNT_OVR={'2026-12-28':'2027-01-02'};
 const CLUB_URL='https://www.chess.com/club/exhibitc';
 
-// Optional exact tournament room links per date:
-const UPCOMING_LINKS={
+// Will be overwritten/merged from links.json + localStorage preview
+let UPCOMING_LINKS={
   '2026-12-31':{
     rapid:'https://www.chess.com/play/tournament/31376016'
   }
 };
 
-// Schedule in EAT (24h clock): 8:30 PM, 9:05 PM, 9:30 PM
-// Registration opens 60 min before start automatically.
 const SCHEDULE=[
   {f:'rapid',  name:'Rapid',  startH:20, startM:30, endH:21, endM:0},
   {f:'blitz',  name:'Blitz',  startH:21, startM:5,  endH:21, endM:25},
@@ -45,6 +43,15 @@ function eatNowParts(){
 }
 function todayEAT(){return eatNowParts().date}
 const hhmm=(h,m)=>`${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h>=12?'PM':'AM'}`;
+
+function normalizeLink(val){
+  const s=(val||'').trim();
+  if(!s)return '';
+  if(/^\d+$/.test(s))return `https://www.chess.com/play/tournament/${s}`;
+  if(/^https?:\/\//i.test(s))return s;
+  if(/^[a-z0-9-]+$/i.test(s))return `https://www.chess.com/play/tournament/${s}`;
+  return s;
+}
 
 function renderLiveSchedule(){
   const e=eatNowParts();
@@ -381,6 +388,157 @@ function openProfile(name){
 }
 function closeProfile(){document.getElementById('profileModal').classList.add('hide')}
 
+/* ================= LINK CONTROLLER ================= */
+function getStoredLinks(){
+  try{return JSON.parse(localStorage.getItem('exhibit_links_json')||'{}')}catch(_){return {}}
+}
+function saveLinksLocal(obj){
+  localStorage.setItem('exhibit_links_json',JSON.stringify(obj));
+  UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,obj);
+  renderLiveSchedule();
+}
+function allLinks(){
+  return Object.assign({},UPCOMING_LINKS,getStoredLinks());
+}
+function openController(){
+  let bg=document.getElementById('ctrlModal');
+  if(!bg){
+    bg=document.createElement('div');
+    bg.id='ctrlModal';bg.className='modal-bg';
+    bg.onclick=e=>{if(e.target===bg)closeController()};
+    document.body.appendChild(bg);
+  }
+  const links=allLinks();
+  const dates=Object.keys(links).sort().reverse();
+  const defDate=todayEAT();
+  const cur=links[defDate]||{};
+  bg.innerHTML=`<div class="modal" style="max-width:620px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0;font-size:17px">🔗 Tournament Link Controller</h3>
+      <button class="btn" onclick="closeController()">✕</button>
+    </div>
+    <p style="font-size:11px;color:#9ca3af;margin:6px 0 12px">Paste full Chess.com tournament URLs or just the numbers (e.g. <code>31376016</code>).</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <input id="ctrlDate" type="date" class="sel" style="min-width:150px" value="${defDate}" onchange="loadDateIntoController(this.value)">
+      <button class="btn" onclick="setCtrlDate('${todayEAT()}')">Today</button>
+      <button class="btn" onclick="setCtrlDate('${addDays(todayEAT(),1)}')">Tomorrow</button>
+    </div>
+    <div style="display:grid;gap:8px">
+      <label style="font-size:11px;color:#6ee7b7;font-weight:700">🟢 RAPID LINK / ID
+        <input id="ctrlRapid" class="sel" style="width:100%;margin-top:4px" placeholder="https://www.chess.com/play/tournament/... or 31376016" value="${esc(cur.rapid||'')}">
+      </label>
+      <label style="font-size:11px;color:#fcd34d;font-weight:700">🟡 BLITZ LINK / ID
+        <input id="ctrlBlitz" class="sel" style="width:100%;margin-top:4px" placeholder="https://www.chess.com/play/tournament/... or ID" value="${esc(cur.blitz||'')}">
+      </label>
+      <label style="font-size:11px;color:#fda4af;font-weight:700">🔴 BULLET LINK / ID
+        <input id="ctrlBullet" class="sel" style="width:100%;margin-top:4px" placeholder="https://www.chess.com/play/tournament/... or ID" value="${esc(cur.bullet||'')}">
+      </label>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="saveFromController()">✓ Save & Preview Live</button>
+      <button class="btn" onclick="downloadLinksJson()">⬇ Download links.json</button>
+      <button class="btn" onclick="copyLinksJson()">📋 Copy JSON</button>
+    </div>
+
+    <div class="sub-title" style="margin-top:16px"><span>Saved Dates (${dates.length})</span></div>
+    <div style="max-height:140px;overflow-y:auto;font-size:12px">
+      ${dates.length?dates.map(d=>{
+        const x=links[d]||{};
+        const tags=['rapid','blitz','bullet'].filter(f=>x[f]).map(f=>`<span class="pill p-${f}">${f[0].toUpperCase()}</span>`).join(' ');
+        return `<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.08);padding:6px 0">
+          <span class="clickable" onclick="loadDateIntoController('${d}')">${d}</span>
+          <span>${tags||'<span style="color:#6b7280">empty</span>'} <button class="btn" style="padding:2px 7px;font-size:10px;margin-left:6px" onclick="deleteLinkDate('${d}')">🗑</button></span>
+        </div>`;
+      }).join(''):'<div style="color:#9ca3af;padding:6px 0">No links saved yet.</div>'}
+    </div>
+
+    <div class="sub-title" style="margin-top:14px"><span>Publish to GitHub (optional)</span></div>
+    <p style="font-size:11px;color:#9ca3af;margin:0 0 6px">Fine-grained token with <strong>Contents: Read & Write</strong> on <code>etpucci/exhibitC-chess-leaderboard</code>. Stored only in this browser.</p>
+    <div style="display:grid;gap:6px">
+      <input id="ctrlToken" class="sel" type="password" placeholder="github_pat_... (or ghp_...)" value="${esc(localStorage.getItem('exhibit_gh_token')||'')}">
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input id="ctrlRepo" class="sel" style="flex:2;min-width:150px" value="${esc(localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard')}">
+        <input id="ctrlBranch" class="sel" style="flex:1;min-width:80px" value="${esc(localStorage.getItem('exhibit_gh_branch')||'main')}">
+      </div>
+      <button class="btn" style="border-color:rgba(96,165,250,.5);color:#93c5fd" onclick="publishLinksToGitHub()">🚀 Publish links.json to GitHub</button>
+    </div>
+    <div id="ctrlStatus" style="font-size:11px;margin-top:8px;color:#9ca3af"></div>
+  </div>`;
+  bg.classList.remove('hide');
+}
+function closeController(){const m=document.getElementById('ctrlModal');if(m)m.classList.add('hide')}
+function setCtrlDate(d){const el=document.getElementById('ctrlDate');if(el){el.value=d;loadDateIntoController(d)}}
+function loadDateIntoController(d){
+  const links=allLinks(),cur=links[d]||{};
+  document.getElementById('ctrlDate').value=d;
+  document.getElementById('ctrlRapid').value=cur.rapid||'';
+  document.getElementById('ctrlBlitz').value=cur.blitz||'';
+  document.getElementById('ctrlBullet').value=cur.bullet||'';
+}
+function saveFromController(){
+  const d=document.getElementById('ctrlDate').value;
+  const obj=getStoredLinks();
+  const entry={};
+  const r=normalizeLink(document.getElementById('ctrlRapid').value);
+  const b=normalizeLink(document.getElementById('ctrlBlitz').value);
+  const u=normalizeLink(document.getElementById('ctrlBullet').value);
+  if(r)entry.rapid=r;
+  if(b)entry.blitz=b;
+  if(u)entry.bullet=u;
+  if(Object.keys(entry).length)obj[d]=entry;else delete obj[d];
+  saveLinksLocal(obj);
+  openController();
+  showToast(`Saved links for ${d} (preview updated)`);
+}
+function deleteLinkDate(d){
+  const obj=getStoredLinks();delete obj[d];saveLinksLocal(obj);openController();
+}
+function downloadLinksJson(){
+  const merged=Object.assign({},UPCOMING_LINKS,getStoredLinks());
+  const blob=new Blob([JSON.stringify(merged,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='links.json';a.click();
+  showToast('Downloaded links.json — upload to repo root');
+}
+function copyLinksJson(){
+  const merged=Object.assign({},UPCOMING_LINKS,getStoredLinks());
+  navigator.clipboard?.writeText(JSON.stringify(merged,null,2));
+  showToast('links.json copied to clipboard');
+}
+async function publishLinksToGitHub(){
+  const st=document.getElementById('ctrlStatus');
+  const token=document.getElementById('ctrlToken').value.trim();
+  const repo=document.getElementById('ctrlRepo').value.trim();
+  const branch=document.getElementById('ctrlBranch').value.trim()||'main';
+  if(!token){st.textContent='⚠️ Enter a GitHub token first.';st.style.color='#fda4af';return}
+  localStorage.setItem('exhibit_gh_token',token);
+  localStorage.setItem('exhibit_gh_repo',repo);
+  localStorage.setItem('exhibit_gh_branch',branch);
+  const merged=Object.assign({},UPCOMING_LINKS,getStoredLinks());
+  const content=JSON.stringify(merged,null,2);
+  st.textContent='⏳ Checking existing links.json…';st.style.color='#93c5fd';
+  try{
+    let sha;
+    const getRes=await fetch(`https://api.github.com/repos/${repo}/contents/links.json?ref=${encodeURIComponent(branch)}`,{headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json'}});
+    if(getRes.ok){const j=await getRes.json();sha=j.sha}
+    else if(getRes.status!==404){throw new Error('GitHub GET '+getRes.status)}
+    st.textContent='🚀 Committing links.json…';
+    const bytes=new TextEncoder().encode(content);
+    let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+    const body={message:'Update tournament links via controller',content:btoa(bin),branch};
+    if(sha)body.sha=sha;
+    const putRes=await fetch(`https://api.github.com/repos/${repo}/contents/links.json`,{
+      method:'PUT',
+      headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    if(!putRes.ok){const err=await putRes.text();throw new Error('GitHub PUT '+putRes.status+': '+err)}
+    st.textContent='✅ Published! GitHub Pages will update in ~30 seconds.';st.style.color='#6ee7b7';
+    showToast('Published links.json to GitHub!');
+  }catch(e){
+    st.textContent='❌ '+e.message;st.style.color='#fda4af';
+  }
+}
+
 function copyRecap(){
   const st=computeStandings(state.nights),[p1,p2,p3]=st,m=mondayOf(todayEAT()),last=state.nights.at(-1);
   const text=[`🏆 exhibit Chess Club — ${last?last.date:todayEAT()} Recap`,`🥇 ${p1?`${p1.player} — ${p1.totalPts} pts`:''}`,`🥈 ${p2?`${p2.player} — ${p2.totalPts} pts`:''}`,`🥉 ${p3?`${p3.player} — ${p3.totalPts} pts`:''}`,`🎯 Next hunt (${huntDate(m)}): ${huntTarget(m)} (+5 pts)`,'Rapid 8:30 PM · Blitz 9:05 PM · Bullet 9:30 PM EAT'].join('\n');
@@ -424,6 +582,8 @@ document.getElementById('hofToggle').addEventListener('click',()=>document.getEl
 document.getElementById('toastClose').addEventListener('click',()=>{const b=document.getElementById('toastBanner');b.classList.add('hide');b.classList.remove('toast-show')});
 document.getElementById('copyIgBtn').addEventListener('click',copyRecap);
 document.getElementById('downloadStoryBtn').addEventListener('click',downloadStory);
+const ctrlBtn=document.getElementById('openControllerBtn');
+if(ctrlBtn)ctrlBtn.addEventListener('click',openController);
 
 async function syncLiveJson(){
   try{
@@ -450,9 +610,19 @@ async function loadGames(){
   }catch(_){}
   populateH2H();renderCalendar();renderAwards();renderHallOfFame();render();
 }
+async function loadLinksJson(){
+  try{
+    const r=await fetch('./links.json?t='+Date.now());
+    if(r.ok){
+      const d=await r.json();
+      if(d&&typeof d==='object')UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,d,getStoredLinks());
+    }
+  }catch(_){}
+  renderLiveSchedule();
+}
 
 render();populateH2H();
-syncLiveJson();loadGames();
+loadLinksJson();syncLiveJson();loadGames();
 setInterval(()=>{
   const e=eatNowParts();
   const clk=document.getElementById('eatClock');
