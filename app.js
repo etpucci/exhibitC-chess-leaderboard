@@ -453,21 +453,53 @@ function adminToggleRapid(date,canceled){
   openAdmin();render();showToast(`${date}: Rapid ${canceled?'Canceled':'Active'}`);
 }
 
-/* ===== LIVE SCHEDULE (RAW LINKS — NO target="_blank") ===== */
+/* ===== LIVE SCHEDULE (RAW URL + COUNTDOWN + COPY BUTTON) ===== */
+function copyUrl(url){
+  if(!url)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(()=>showToast('Link copied'));
+  }else{
+    const ta=document.createElement('textarea');ta.value=url;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');showToast('Link copied')}catch(_){showToast('Copy failed')}
+    document.body.removeChild(ta);
+  }
+}
 function renderLiveSchedule(){
   const e=eatNowParts(),clk=document.getElementById('eatClock');
   if(clk)clk.textContent=`${String(e.H).padStart(2,'0')}:${String(e.M).padStart(2,'0')}:${String(e.S).padStart(2,'0')} EAT`;
   const nowMin=e.H*60+e.M+e.S/60,over=allLinks()[e.date]||{},box=document.getElementById('liveSchedule');
   if(!box)return;
   box.innerHTML=getSchedule().map(l=>{
-    const start=l.startH*60+l.startM,end=l.endH*60+l.endM,regOpen=start-60;
-    let cls='done',label='',sub='',url=over[l.f]||CLUB_URL;
+    const start=l.startH*60+l.startM,end=l.endH*60+l.endM,regOpen=start-60,url=over[l.f]||CLUB_URL;
     const diff=m=>{const mm=Math.max(0,Math.round(m-nowMin));return mm>=60?`${Math.floor(mm/60)}h ${mm%60}m`:`${mm}m`};
-    if(nowMin<regOpen){cls='closed';label=`${l.name} · ${hhmm(l.startH,l.startM)}`;sub=`Registration opens in ${diff(regOpen)}`}
-    else if(nowMin<start){cls='open';label=`Join ${l.name} Now ↗`;sub=`Starts in ${diff(start)}`}
-    else if(nowMin<end){cls='live';label=`🔴 ${l.name.toUpperCase()} LIVE NOW ↗`;sub=`Started ${hhmm(l.startH,l.startM)}`}
-    else{cls='done';label=`${l.name} finished`;sub=`Started ${hhmm(l.startH,l.startM)}`}
-    return `<a class="live-pill ${cls}" href="${esc(url)}"><strong>${label}</strong><span style="color:#9ca3af">${sub}</span></a>`;
+    let cls='done',status='',sub='';
+    if(nowMin<regOpen){
+      cls='closed';
+      status=`Registration opens in ${diff(regOpen)}`;
+      const rh=Math.floor(((regOpen%1440)+1440)%1440/60),rm=((regOpen%60)+60)%60;
+      sub=`(${hhmm(rh,rm)})`;
+    }else if(nowMin<start){
+      cls='open';
+      status=`Starts in ${diff(start)}`;
+    }else if(nowMin<end){
+      cls='live';
+      status='🔴 LIVE NOW';
+      sub=`Started ${hhmm(l.startH,l.startM)}`;
+    }else{
+      cls='done';
+      status='Finished';
+      sub=`Started ${hhmm(l.startH,l.startM)}`;
+    }
+    return `<div class="live-pill ${cls}" style="cursor:default">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px">
+        <strong>${l.name}</strong>
+        <span style="font-size:10px;color:#9ca3af">${status} ${sub}</span>
+      </div>
+      <a href="${esc(url)}" style="font-size:10px;color:#93c5fd;word-break:break-all;text-decoration:underline;line-height:1.25" title="Tap to open in Chess.com">${esc(url)}</a>
+      <div style="margin-top:4px">
+        <button type="button" class="btn" style="padding:2px 7px;font-size:10px" data-url="${esc(url)}" onclick="copyUrl(this.dataset.url)">Copy link</button>
+      </div>
+    </div>`;
   }).join('');
 }
 
