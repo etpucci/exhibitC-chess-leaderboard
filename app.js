@@ -567,6 +567,7 @@ function computeStandings(list){
   for(const p of PLAYERS)totals.set(p,{player:p,rapidPts:0,blitzPts:0,bulletPts:0,rapidRank:null,blitzRank:null,bulletRank:null,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]});
   const single=list.length===1;
   for(const n of list)for(const p of PLAYERS){
+    setPts(n);
     const e=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0};
     const r=rankPts(e.rapid,n.rapidCanceled),bz=rankPts(e.blitz),bu=rankPts(e.bullet),row=totals.get(p);
     row.rapidPts+=r;row.blitzPts+=bz;row.bulletPts+=bu;
