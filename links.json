@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:21:42.328Z",
+  "updated_at": "2027-01-01T14:22:31.593Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -18,9 +18,7 @@
   },
   "_overrides": {
     "bounty": {
-      "2027-01-01": {
-        "RPGamU": 0.5
-      }
+      "2027-01-01": {}
     },
     "canceled": {},
     "bonus": {}
