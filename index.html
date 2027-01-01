@@ -92,6 +92,8 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
 .bounty-card.weekly{border-color:rgba(252,221,9,.5);box-shadow:0 0 0 1px rgba(252,221,9,.15)}
 .bounty-card.daily{border-color:rgba(16,185,129,.45)}
 .bounty-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#bountyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){#bountyGrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -131,7 +133,7 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
       <div style="font-size:13px;font-weight:900;color:#fff">🎯 Bounty Board</div>
       <div style="font-size:11px;color:#9ca3af">Beat the target in any official Exhibit C game</div>
     </div>
-    <div class="grid3" style="grid-template-columns:repeat(2,1fr)" id="bountyGrid">
+    <div class="grid3" id="bountyGrid">
       <div class="bounty-card weekly" id="weeklyBountyCard">
         <div class="bounty-label gold">🎯 Weekly Main Bounty Hunt</div>
         <div id="huntTarget" class="gold" style="font-size:28px;font-weight:900;margin:6px 0 2px">—</div>
@@ -253,6 +255,7 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
 <div id="profileModal" class="modal-bg hide" onclick="if(event.target===this)closeProfile()"></div>
 <div id="authModal" class="modal-bg hide" onclick="if(event.target===this)closeAuth()"></div>
 <div id="adminModal" class="modal-bg hide" onclick="if(event.target===this)closeAdmin()"></div>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=4"></script>
+<script src="./admin.js?v=1"></script>
 </body>
 </html>
