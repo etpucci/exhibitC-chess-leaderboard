@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:18:25.586Z",
+  "updated_at": "2027-01-01T14:19:26.068Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -29,5 +29,45 @@
     "rapid": "https://www.chess.com/play/tournament/31380646",
     "blitz": "https://www.chess.com/play/tournament/31380774",
     "bullet": "https://www.chess.com/play/tournament/31380918"
+  },
+  "_site": {
+    "banner": "todays bounty is nimo_5 win against him for free 2 points",
+    "hidden": [],
+    "points": [
+      10,
+      7,
+      5,
+      3,
+      2,
+      1,
+      0.5
+    ],
+    "tiers": {
+      "Wins": [
+        1,
+        25,
+        100
+      ],
+      "Games": [
+        5,
+        50,
+        200
+      ],
+      "Nights": [
+        2,
+        10,
+        30
+      ],
+      "Bounties": [
+        1,
+        5,
+        20
+      ]
+    },
+    "bossWin": 5,
+    "bossDraw": 2,
+    "completer": 1,
+    "streakNights": 3,
+    "streakPts": 3
   }
 }
