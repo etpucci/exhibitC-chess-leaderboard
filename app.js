@@ -58,26 +58,23 @@ function normalizeLink(val){
 
 /* ===== DEEP MERGE CONFIG (REMOTE WINS) ===== */
 function getStoredLinks(){try{return JSON.parse(localStorage.getItem('exhibit_links_json')||'{}')}catch(_){return{}}}
-function deepMergeLinks(base,over){
-  const out=Object.assign({},base||{});
-  const b=over||{};
-  for(const k of Object.keys(b)){
-    if(k==='_bounty'){
-      const prev=out._bounty||{};
-      const next=Object.assign({},prev,b._bounty||{});
-      next.dailyTargets=Object.assign({},prev.dailyTargets||{},(b._bounty&&b._bounty.dailyTargets)||{});
-      out._bounty=next;
-    }else{
-      out[k]=b[k];
-    }
-  }
-  return out;
-}
-function allLinks(){return deepMergeLinks(UPCOMING_LINKS,getStoredLinks())}
+function allLinks(){return JSON.parse(JSON.stringify(UPCOMING_LINKS))}
+/* Saves REPLACE the config (no merging), so removals stick. "dirty" = not yet published. */
 function saveLinksLocal(obj){
+  obj.updated_at=new Date().toISOString();
+  UPCOMING_LINKS=obj;
   localStorage.setItem('exhibit_links_json',JSON.stringify(obj));
-  UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,obj);
+  localStorage.setItem('exhibit_links_dirty','1');
   renderLiveSchedule();
+}
+function rememberToken(){
+  const v=(document.getElementById('ctrlToken')?.value||'').trim();
+  if(v)localStorage.setItem('exhibit_gh_token',v);
+}
+async function publishIfPossible(){
+  if(localStorage.getItem('exhibit_gh_token'))return publishLinksToGitHub();
+  showToast('Saved on this device only. Add your GitHub token and press Publish.');
+  return false;
 }
 function getBountyCfg(){
   const b=(allLinks()._bounty)||{};
@@ -97,13 +94,9 @@ function getBountyCfg(){
   };
 }
 function saveBountyCfg(patch){
-  const cur=getStoredLinks();
+  const cur=allLinks();
   cur._bounty=Object.assign({},cur._bounty||{},patch);
-  if(patch.dailyTargets){
-    cur._bounty.dailyTargets=Object.assign({},(cur._bounty.dailyTargets||{}),patch.dailyTargets);
-  }
-  localStorage.setItem('exhibit_links_json',JSON.stringify(cur));
-  UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,cur);
+  saveLinksLocal(cur);
   render();
 }
 function getSchedule(){
@@ -303,15 +296,24 @@ function copyMyCard(){
 }
 
 /* ===== ADMIN OVERRIDES & PANEL ===== */
-function getAdminOverrides(){try{return JSON.parse(localStorage.getItem('exhibit_admin_overrides')||'{"bounty":{},"canceled":{},"bonus":{}}')}catch(_){return{bounty:{},canceled:{},bonus:{}}}}
-function saveAdminOverrides(o){localStorage.setItem('exhibit_admin_overrides',JSON.stringify(o))}
+function getAdminOverrides(){
+  const o=allLinks()._overrides||{};
+  return{bounty:o.bounty||{},canceled:o.canceled||{},bonus:o.bonus||{}};
+}
+function saveAdminOverrides(o){const cur=allLinks();cur._overrides=o;saveLinksLocal(cur)}
+/* manualPts = manual points already counted in bountyPts, so nothing is added twice. */
 function applyAdminOverridesToNights(nights){
-  const ov=getAdminOverrides();
+  const ov=getAdminOverrides(),blank=()=>({rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0});
   nights.forEach(n=>{
     const d=dateOf(n);if(!d)return;
     if(ov.canceled[d]!==undefined)n.rapidCanceled=!!ov.canceled[d];
-    Object.entries(ov.bounty[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].bountyPts=Number(val)||0});
-    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].tbGamePts=Number(val)||0});
+    const add=ov.bounty[d]||{};
+    Object.keys(add).forEach(p=>{n.entries[p]=n.entries[p]||blank()});
+    Object.entries(n.entries).forEach(([p,e])=>{
+      const want=Number(add[p])||0,have=Number(e.manualPts)||0;
+      if(want!==have){e.bountyPts=(Number(e.bountyPts)||0)+want-have;e.manualPts=want}
+    });
+    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||blank();n.entries[p].tbGamePts=Number(val)||0});
   });
   return nights;
 }
@@ -429,7 +431,7 @@ function openAdmin(){
     <div id="ctrlStatus" style="font-size:11px;margin-top:8px;color:#9ca3af"></div>
     <div style="display:flex;justify-content:space-between;margin-top:14px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px">
       <button class="btn" onclick="signOutSwitch()">Switch User</button>
-      <button class="btn" onclick="clearAdminOverrides()">Reset Local Overrides</button>
+      <button class="btn" onclick="clearAdminOverrides()">Clear Manual Awards</button>
     </div>
   </div>`;
   bg.classList.remove('hide');
@@ -444,11 +446,14 @@ function pickDailyForEdit(d,p){
   if(sel)sel.value=p;
   showToast(`Editing daily target for ${d}`);
 }
-function deleteDailyTarget(d){
+async function deleteDailyTarget(d){
+  rememberToken();
   const old=getBountyCfg(),dt=Object.assign({},old.dailyTargets||{});
   delete dt[d];saveBountyCfg({dailyTargets:dt});openAdmin();showToast(`Removed daily target for ${d}`);
+  await publishIfPossible();
 }
 async function saveBountySettingsFromAdmin(curDate){
+  rememberToken();
   const old=getBountyCfg(),dailyTargets=Object.assign({},old.dailyTargets||{});
   const dailyDate=document.getElementById('cfgDailyDate').value||curDate;
   const dailyPick=document.getElementById('cfgDailyTarget').value;
@@ -467,27 +472,32 @@ async function saveBountySettingsFromAdmin(curDate){
     bulletTime:document.getElementById('cfgBulletTime').value||'21:30'
   });
   openAdmin();
-  const token=localStorage.getItem('exhibit_gh_token');
-  if(token){
-    await publishLinksToGitHub(true);
-  }else{
-    showToast('Saved locally! Enter GitHub token & click Publish links.json so phones see it.');
-  }
+  await publishIfPossible();
   render();
 }
 function closeAdmin(){document.getElementById('adminModal').classList.add('hide')}
-function clearAdminOverrides(){localStorage.removeItem('exhibit_admin_overrides');closeAdmin();render();showToast('Overrides cleared')}
-function adminAwardBounty(date){
+async function clearAdminOverrides(){
+  rememberToken();
+  saveAdminOverrides({bounty:{},canceled:{},bonus:{}});
+  applyAdminOverridesToNights(state.nights);
+  openAdmin();render();showToast('Manual awards cleared');
+  await publishIfPossible();
+}
+async function adminAwardBounty(date){
+  rememberToken();
   const p=document.getElementById('admBountyPlayer').value,ov=getAdminOverrides();
   ov.bounty[date]=ov.bounty[date]||{};ov.bounty[date][p]=(Number(ov.bounty[date][p])||0)+5;
   saveAdminOverrides(ov);
-  state.nights.forEach(n=>{if(dateOf(n)===date){n.entries[p]=n.entries[p]||{rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0};n.entries[p].bountyPts=(Number(n.entries[p].bountyPts)||0)+5}});
+  applyAdminOverridesToNights(state.nights);
   openAdmin();render();showToast(`+5 Bounty -> ${p}`);
+  await publishIfPossible();
 }
-function adminToggleRapid(date,canceled){
+async function adminToggleRapid(date,canceled){
+  rememberToken();
   const ov=getAdminOverrides();ov.canceled[date]=canceled;saveAdminOverrides(ov);
   state.nights.forEach(n=>{if(dateOf(n)===date)n.rapidCanceled=canceled});
   openAdmin();render();showToast(`${date}: Rapid ${canceled?'Canceled':'Active'}`);
+  await publishIfPossible();
 }
 
 /* ===== LIVE SCHEDULE ===== */
@@ -753,23 +763,18 @@ function closeProfile(){document.getElementById('profileModal').classList.add('h
 function setCtrlDate(d){const el=document.getElementById('ctrlDate');if(el){el.value=d;loadDateIntoController(d)}}
 function loadDateIntoController(d){const cur=allLinks()[d]||{};document.getElementById('ctrlDate').value=d;document.getElementById('ctrlRapid').value=cur.rapid||'';document.getElementById('ctrlBlitz').value=cur.blitz||'';document.getElementById('ctrlBullet').value=cur.bullet||''}
 async function saveFromController(){
-  const d=document.getElementById('ctrlDate').value,obj=getStoredLinks(),entry={};
+  rememberToken();
+  const d=document.getElementById('ctrlDate').value,obj=allLinks(),entry={};
   const r=normalizeLink(document.getElementById('ctrlRapid').value),b=normalizeLink(document.getElementById('ctrlBlitz').value),u=normalizeLink(document.getElementById('ctrlBullet').value);
   if(r)entry.rapid=r;if(b)entry.blitz=b;if(u)entry.bullet=u;
   if(Object.keys(entry).length)obj[d]=entry;else delete obj[d];
   saveLinksLocal(obj);
   openAdmin();
-  const token=localStorage.getItem('exhibit_gh_token');
-  if(token){
-    const ok=await publishLinksToGitHub(true);
-    showToast(ok?`Saved & Published links for ${d}!`:`Saved locally for ${d}, publish failed!`);
-  }else{
-    showToast(`Saved locally! Click Publish links.json so phones see it.`);
-  }
+  await publishIfPossible();
 }
 function downloadLinksJson(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(allLinks(),null,2)],{type:'application/json'}));a.download='links.json';a.click();showToast('Downloaded links.json')}
 async function ghPut(repo,branch,token,path,content,msg){
-  let sha;const g=await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`,{headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json'}});
+  let sha;const g=await fetch(`https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`,{cache:'no-store',headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json'}});
   if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw new Error('GET '+g.status);
   const bytes=new TextEncoder().encode(content);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
   const body={message:msg,content:btoa(bin),branch};if(sha)body.sha=sha;
@@ -786,6 +791,7 @@ async function publishLinksToGitHub(silent=false){
   try{
     const merged=allLinks();
     await ghPut(repo,branch,token,'links.json',JSON.stringify(merged,null,2),'Update links & manual bounty config');
+    localStorage.removeItem('exhibit_links_dirty');
     if(st){st.textContent='✅ Published links.json! Phones will see it in ~30s.';st.style.color='#6ee7b7'}
     if(!silent)showToast('Published links.json to GitHub!');
     return true;
@@ -857,19 +863,20 @@ async function loadGames(){
   populateH2H();renderCalendar();renderAwards();renderHallOfFame();render();
 }
 async function loadLinksJson(){
-  try{
-    const r=await fetch('./links.json?t='+Date.now(),{cache:'no-store'});
-    if(r.ok){
-      const d=await r.json();
-      if(d&&typeof d==='object'){
-        // Remote links.json is source of truth; deep-merge so _bounty / dailyTargets aren't wiped
-        UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,d);
-        // Also refresh local cache to match remote
-        const local=deepMergeLinks(getStoredLinks(),d);
-        localStorage.setItem('exhibit_links_json',JSON.stringify(local));
+  const stored=getStoredLinks();
+  if(state.isAdmin&&localStorage.getItem('exhibit_links_dirty')){
+    UPCOMING_LINKS=stored;
+    showToast('You have unpublished admin changes. Open Admin and press Publish.');
+  }else{
+    try{
+      const r=await fetch('./links.json?t='+Date.now(),{cache:'no-store'});
+      if(r.ok){
+        UPCOMING_LINKS=await r.json();
+        localStorage.setItem('exhibit_links_json',JSON.stringify(UPCOMING_LINKS));
+        localStorage.removeItem('exhibit_links_dirty');
       }
-    }
-  }catch(_){}
+    }catch(_){if(Object.keys(stored).length)UPCOMING_LINKS=stored}
+  }
   renderLiveSchedule();renderHunt();
 }
 
