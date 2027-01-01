@@ -1,19 +1,26 @@
 {
+  "updated_at": "2027-01-01T12:00:00Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
     "weeklyTarget": "puccithemachine",
-    "weeklyPot": 5,
+    "weeklyPot": 20,
     "weeklyTime": "20:30",
     "dailyEnabled": true,
-    "dailyPot": 2,
+    "dailyPot": 3,
     "dailyTargets": {
       "2026-12-31": "MATITOCOLD1",
       "2027-01-01": "RPGamU"
     },
     "rapidTime": "20:30",
     "blitzTime": "21:05",
-    "bulletTime": "21:30"
+    "bulletTime": "21:30",
+    "bossUser": "puccithemachine"
+  },
+  "_overrides": {
+    "bounty": {},
+    "bonus": {},
+    "canceled": {}
   },
   "2027-01-01": {
     "rapid": "https://www.chess.com/play/tournament/31380646",
