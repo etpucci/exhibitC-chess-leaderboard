@@ -1,10 +1,10 @@
 {
-  "updated_at": "2027-01-01T14:23:58.724Z",
+  "updated_at": "2027-01-01T15:21:40.462Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
     "weeklyTarget": "puccithemachine",
-    "weeklyPot": 20,
+    "weeklyPot": 21,
     "weeklyTime": "20:30",
     "dailyEnabled": true,
     "dailyPot": 3,
