@@ -1,9 +1,7 @@
 /* Admin page + extras. Settings live in links.json under _site. */
 const SITE_DEF={banner:'',hidden:[],points:[10,7,5,3,2,1,.5],bossWin:5,bossDraw:2,completer:1,streakNights:3,streakPts:3,
   tiers:{Wins:[1,25,100],Games:[5,50,200],Nights:[2,10,30],Bounties:[1,5,20]}};
-const DEF_PTS=Object.assign({},PTS);
 const site=()=>Object.assign({},SITE_DEF,allLinks()._site||{});
-function setPts(n){Object.assign(PTS,DEF_PTS);(n.pts||[]).forEach((v,i)=>PTS[i+1]=v)}
 const _standings=computeStandings;
 computeStandings=l=>{const h=site().hidden.map(x=>x.toLowerCase());return _standings(l).filter(r=>!h.includes(r.player.toLowerCase()))};
 const _trophies=getTrophiesFor;
