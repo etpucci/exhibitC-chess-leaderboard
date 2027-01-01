@@ -94,6 +94,32 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
 .bounty-label{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 #bountyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:640px){#bountyGrid{grid-template-columns:minmax(0,1fr)}}
+
+/* Scoring guide */
+.rules-guide{padding:18px;display:grid;gap:16px;color:#e5e7eb;font-size:13px;line-height:1.6}
+.rules-hero{padding:16px;border:1px solid rgba(252,221,9,.35);border-radius:14px;background:linear-gradient(120deg,rgba(252,221,9,.12),rgba(16,185,129,.06))}
+.rules-hero h3{margin:0 0 5px;font-size:18px;color:#fff}
+.rules-hero p{margin:0;color:#d1d5db}
+.rules-section h3{margin:0 0 10px;font-size:14px;color:#fff}
+.rules-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.rules-tile{border:1px solid rgba(255,255,255,.11);border-radius:12px;padding:12px;background:rgba(9,11,15,.64)}
+.rules-tile strong{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+.rules-tile p{margin:0;color:#cbd5e1;font-size:12px}
+.rules-value{font-size:21px;font-weight:900;color:#FCDD09;line-height:1.3}
+.rules-place{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.rules-place div{background:#0b0f16;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:10px 5px;text-align:center}
+.rules-place span{display:block;color:#aab3c2;font-size:11px}
+.rules-place strong{font-size:19px;color:#FCDD09}
+.rules-example{padding:13px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.3)}
+.rules-example strong{color:#6ee7b7}
+.rules-example p{margin:5px 0 0}
+.rules-mini{width:100%;border-collapse:collapse;font-size:12px}
+.rules-mini th,.rules-mini td{padding:9px 8px;text-align:left}
+.rules-mini th{color:#cbd5e1}
+.rules-mini td:last-child{color:#6ee7b7;font-weight:800;text-align:right}
+.rules-mini th:last-child{text-align:right}
+.rules-note{color:#aeb8c7;font-size:12px;margin:7px 0 0}
+@media(max-width:540px){.rules-guide{padding:12px}.rules-grid{grid-template-columns:1fr}.rules-place{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -244,10 +270,39 @@ a{color:var(--yel);text-decoration:none}a:hover{text-decoration:underline}
   </div>
 
   <div class="card" style="padding:0;overflow:hidden">
-    <button id="rulesToggle" class="acc"><span>📖 How Rankings &amp; Points Work</span><span>▾</span></button>
-    <div id="rulesPanel" class="hide" style="padding:14px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:12px;color:#d1d5db;line-height:1.5">
-      <div><strong>1st:</strong> 10 · <strong>2nd:</strong> 7 · <strong>3rd:</strong> 5 · <strong>4th:</strong> 3 · <strong>5th:</strong> 2 · <strong>6th:</strong> 1 · <strong>7th+:</strong> 0.5 · <strong>DNP/Canceled:</strong> 0</div>
-      <p style="margin:8px 0 0">Weekly Bounty, Daily Mini-Bounty, Boss Bounty (beat puccithemachine +5 / draw +2), and Gauntlet Completer (+1 for finishing all non-canceled legs).</p>
+    <button id="rulesToggle" class="acc" aria-controls="rulesPanel" aria-expanded="false" style="padding:17px 18px;align-items:center">
+      <span style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">📖</span><span><span style="display:block;font-size:15px;color:#fff">How to earn points</span><span style="display:block;font-size:11px;color:#9ca3af;font-weight:500;margin-top:3px">Placements · Bounties · Underdog wins · Streaks</span></span></span>
+      <span style="color:#FCDD09">▾</span>
+    </button>
+    <div id="rulesPanel" class="hide rules-guide">
+      <div class="rules-hero"><h3>🏆 Every game can move you up.</h3><p>Your season total combines tournament placement points and earned bonuses. Higher totals rank higher; game points (TB) break ties.</p></div>
+      <section class="rules-section"><h3>🥇 1. Tournament placement</h3>
+        <div class="rules-place">
+          <div><span>1st</span><strong>+10</strong></div><div><span>2nd</span><strong>+7</strong></div><div><span>3rd</span><strong>+5</strong></div><div><span>4th</span><strong>+3</strong></div>
+          <div><span>5th</span><strong>+2</strong></div><div><span>6th</span><strong>+1</strong></div><div><span>7th or lower</span><strong>+0.5</strong></div><div><span>Didn't play / canceled</span><strong>0</strong></div>
+        </div>
+        <p class="rules-note">Rapid, Blitz, and Bullet are scored separately. Season Standings add points earned across all legs. Admins can adjust placement values for future nights.</p>
+      </section>
+      <section class="rules-section"><h3>🎯 2. Bounties and consistency</h3>
+        <div class="rules-grid">
+          <div class="rules-tile"><strong>🎯 Weekly bounty</strong><div class="rules-value">+20 currently</div><p>Beat the designated weekly target. One bounty claim per eligible player for that event, even if you beat them again.</p></div>
+          <div class="rules-tile"><strong>⚡ Daily bounty</strong><div class="rules-value">+3 currently</div><p>Beat that day's chosen target. Claim it once for that day; extra wins can still earn underdog points.</p></div>
+          <div class="rules-tile"><strong>👑 Boss bounty</strong><div class="rules-value">+5 win / +2 draw</div><p>Earn the boss reward against puccithemachine. One boss bounty per eligible player per night.</p></div>
+          <div class="rules-tile"><strong>🛡️ Gauntlet completer</strong><div class="rules-value">+1</div><p>Participate in every non-canceled tournament leg that night.</p></div>
+          <div class="rules-tile"><strong>🔥 Consistency streak</strong><div class="rules-value">+3</div><p>Play on 3 consecutive tournament nights to trigger the streak bonus. Continue the streak to keep qualifying.</p></div>
+          <div class="rules-tile"><strong>➕ Manual adjustments</strong><div class="rules-value">± points</div><p>Admins can add or deduct points. These changes count toward Season Standings.</p></div>
+        </div>
+        <p class="rules-note">Bounty targets, amounts, and some bonuses can be changed by an admin. The values above reflect the current setup.</p>
+      </section>
+      <section class="rules-section"><h3>🚀 3. Underdog bonus</h3>
+        <p class="rules-note" style="margin:0 0 9px">If your Chess.com rating is lower than your opponent's, you can earn extra points by winning. The rating gap is measured from that game's recorded ratings, separately for Rapid, Blitz, and Bullet.</p>
+        <table class="rules-mini"><thead><tr><th>Rating disadvantage</th><th>Win</th><th>Draw</th></tr></thead><tbody>
+          <tr><td>Less than 100</td><td>0</td><td>0</td></tr><tr><td>100–199</td><td>+1</td><td>0</td></tr><tr><td>200–399</td><td>+3</td><td>0</td></tr><tr><td>400 or more</td><td>+5</td><td>+1</td></tr>
+        </tbody></table>
+        <div class="rules-example"><strong>Example: 500-rated vs 950-rated</strong><p>The 500-rated player wins three times: <b>+5 +5 +5 = +15 underdog points.</b> If the 950-rated player is also the weekly bounty target, the lower-rated player can claim that bounty once <b>in addition</b> to all three underdog bonuses.</p></div>
+        <p class="rules-note">Every qualifying win counts, including rematches. No nightly cap. Only the lower-rated player receives an underdog bonus. A 400+ gap draw earns +1; losses earn 0. Games without both ratings cannot earn this bonus until the ratings are available.</p>
+      </section>
+      <div class="rules-hero"><h3>🧮 Your total</h3><p><strong style="color:#FCDD09">Placement points + Bounties + Streak/Completer + Underdog points + Manual adjustments</strong> = Season total. Each bonus is counted once according to its own rules.</p></div>
     </div>
   </div>
 </div>
