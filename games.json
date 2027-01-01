@@ -1,4 +1,4 @@
-const ADMIN_PIN='pucci';
+const ADMIN_PIN='nova2229##';
 const OWNERS=['puccithemachine','pucci2quest'];
 const BOSS_USER='puccithemachine';
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
