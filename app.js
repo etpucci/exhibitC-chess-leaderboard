@@ -244,7 +244,7 @@ function renderMyHQ(){
     return;
   }
   const u=state.user,st=computeStandings(filteredNights()),idx=st.findIndex(r=>r.player.toLowerCase()===u.toLowerCase());
-  const row=st[idx]||{player:u,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]};
+  const row=st[idx]||{player:u,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,underdogPts:0,form:[]};
   const rank=idx>=0?idx+1:null,ps=playerStatsFor(u),trophies=getTrophiesFor(u,row,ps,rank),cfg=getBountyCfg();
   const form=(row.form||[]).slice(-5).map(f=>`<span class="dot d-${f}"></span>`).join('');
   card.classList.remove('hide');
@@ -252,7 +252,7 @@ function renderMyHQ(){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
       <div>
         <div style="font-size:11px;font-weight:800;color:#FCDD09">👤 MY PLAYER HQ · ${esc(u)} ${state.isAdmin?'<span class="pill admin-chip">OWNER</span>':''}</div>
-        <div style="font-size:22px;font-weight:900;margin-top:4px">${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row.totalPts} pts</span> <span style="font-size:12px;color:#9ca3af">(TB ${row.tbGamePts.toFixed(1)})</span></div>
+        <div style="font-size:22px;font-weight:900;margin-top:4px">${rank?`Rank #${rank}`:'Unranked'} · <span class="gold">${row.totalPts} pts</span> <span style="font-size:12px;color:#9ca3af">(TB ${row.tbGamePts.toFixed(1)}) · Underdog +${row.underdogPts||0}</span></div>
         <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">${form?`<span style="font-size:11px;color:#9ca3af">Form: ${form}</span>`:''}<span class="pill p-all">${ps.my.length} games · ${ps.w}W-${ps.l}L-${ps.d}D</span></div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -306,13 +306,9 @@ function saveAdminOverrides(o){const cur=allLinks();cur._overrides=o;saveLinksLo
 /* manualPts = manual points already counted in bountyPts, so nothing is added twice. */
 function applyAdminOverridesToNights(nights){
   const ov=getAdminOverrides(),blank=()=>({rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0});
-  // An admin can award points on a date with no tournament. Create a
-  // points-only night so season standings, charts and profiles all see it.
   for(const [d,awards] of Object.entries(ov.bounty||{})){
     if(!isDateKey(d)||!awards||!Object.values(awards).some(v=>Number(v)!==0))continue;
-    if(!nights.some(n=>dateOf(n)===d)){
-      nights.push({date:d,label:d+' Manual Points',rapidCanceled:true,entries:{},_manualOnly:true});
-    }
+    if(!nights.some(n=>dateOf(n)===d))nights.push({date:d,label:d+' Manual Points',rapidCanceled:true,entries:{},_manualOnly:true});
   }
   nights.forEach(n=>{
     const d=dateOf(n);if(!d)return;
@@ -325,11 +321,7 @@ function applyAdminOverridesToNights(nights){
     });
     Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{playerName(p);n.entries[p]=n.entries[p]||blank();n.entries[p].tbGamePts=Number(val)||0});
   });
-  // Remove empty temporary nights when their last manual award is undone.
-  for(let i=nights.length-1;i>=0;i--){
-    const n=nights[i];
-    if(n._manualOnly&&!Object.values(n.entries).some(e=>Number(e.bountyPts)||Number(e.tbGamePts)))nights.splice(i,1);
-  }
+  for(let i=nights.length-1;i>=0;i--){const n=nights[i];if(n._manualOnly&&!Object.values(n.entries).some(e=>Number(e.bountyPts)||Number(e.tbGamePts)))nights.splice(i,1)}
   nights.sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
   return nights;
 }
@@ -580,7 +572,7 @@ function filteredNights(){
 }
 function computeStandings(list){
   const totals=new Map();
-  for(const p of PLAYERS)totals.set(p,{player:p,rapidPts:0,blitzPts:0,bulletPts:0,rapidRank:null,blitzRank:null,bulletRank:null,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]});
+  for(const p of PLAYERS)totals.set(p,{player:p,rapidPts:0,blitzPts:0,bulletPts:0,rapidRank:null,blitzRank:null,bulletRank:null,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,underdogPts:0,form:[]});
   const single=list.length===1;
   for(const n of list)for(const p of PLAYERS){
     setPts(n);
@@ -588,7 +580,7 @@ function computeStandings(list){
     const r=rankPts(e.rapid,n.rapidCanceled),bz=rankPts(e.blitz),bu=rankPts(e.bullet),row=totals.get(p);
     row.rapidPts+=r;row.blitzPts+=bz;row.bulletPts+=bu;
     const bn=Number(e.bountyPts)||0;
-    row.totalPts+=r+bz+bu+bn;row.bountyPts+=bn;row.tbGamePts+=Number(e.tbGamePts)||0;
+    const ug=Number(e.underdogPts)||0;row.totalPts+=r+bz+bu+bn+ug;row.underdogPts+=ug;row.bountyPts+=bn;row.tbGamePts+=Number(e.tbGamePts)||0;
     if(!n.rapidCanceled&&e.rapid!=='DNP')row.legsPlayed++;
     if(e.blitz!=='DNP')row.legsPlayed++;
     if(e.bullet!=='DNP')row.legsPlayed++;
@@ -669,7 +661,7 @@ function renderCalendar(){
   let html=`<div class="cal-head"><div><strong>${state.calSelected}</strong> <span style="color:#9ca3af;font-size:11px">· Nightly</span> ${rapidCancelled?'<span class="pill p-cancel">Rapid Canceled</span>':''}</div></div><div class="seg-tabs">${tabs.map(t=>`<button type="button" class="${state.calFormat===t?'on':''}" onclick="setCalFormat('${t}')">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
   if(state.calFormat==='summary'){
     if(n){
-      const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)};
+      const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)+(Number(e.underdogPts)||0)};
       const rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
       html+=`<div class="sub-title"><span>Standings</span><span>Best 2 + Bounty</span></div><div style="overflow-x:auto"><table class="num"><thead><tr><th>#</th><th>Player</th><th class="c">R</th><th class="c">B</th><th class="c">Bu</th><th class="r">Pts</th><th class="r">TB</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${state.user&&r.player.toLowerCase()===state.user.toLowerCase()?'me-row':''}"><td class="${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">#${i+1}</td><td class="clickable" onclick="openProfile('${esc(r.player)}')">${esc(r.player)}</td><td class="c" style="color:#6ee7b7">${rapidCancelled?'—':(r.rapidPts||'—')}</td><td class="c" style="color:#fcd34d">${r.blitzPts||'—'}</td><td class="c" style="color:#fda4af">${r.bulletPts||'—'}</td><td class="r gold" style="font-weight:800">${bestTwo(r.player)}</td><td class="r" style="color:#9ca3af">${r.tbGamePts.toFixed(1)}</td></tr>`).join('')}</tbody></table></div>`;
     }
@@ -692,7 +684,7 @@ function renderRaceChart(){
   if(nights.length<2){box.innerHTML='<div class="empty-box">Race chart appears once 2+ nights are logged.</div>';return}
   const st=computeStandings(nights),top=st.slice(0,5),cols=['#FCDD09','#10b981','#f43f5e','#60a5fa','#c084fc'],W=760,H=180,pad=28,cum={};
   top.forEach(p=>cum[p.player]=[]);
-  top.forEach(p=>{let s=0;nights.forEach(n=>{const e=n.entries[p.player]||{},pts=rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)+(Number(e.bountyPts)||0);s+=pts;cum[p.player].push(s)})});
+  top.forEach(p=>{let s=0;nights.forEach(n=>{const e=n.entries[p.player]||{},pts=rankPts(e.rapid,n.rapidCanceled)+rankPts(e.blitz)+rankPts(e.bullet)+(Number(e.bountyPts)||0)+(Number(e.underdogPts)||0);s+=pts;cum[p.player].push(s)})});
   const maxY=Math.max(10,...Object.values(cum).flat()),x=i=>pad+i*((W-pad*2)/Math.max(1,nights.length-1)),y=v=>H-pad-(v/maxY)*(H-pad*2);
   let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:560px;height:auto">`;
   for(let g=0;g<=3;g++){const yy=pad+g*((H-pad*2)/3);svg+=`<line x1="${pad}" y1="${yy}" x2="${W-pad}" y2="${yy}" stroke="rgba(255,255,255,.08)"/>`;}
@@ -702,7 +694,7 @@ function renderRaceChart(){
 function renderHallOfFame(){
   const nights=state.nights;let nw={},lw={rapid:{},blitz:{},bullet:{}},bn={pts:0,who:'—'};
   nights.forEach(n=>{
-    const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)};
+    const bestTwo=p=>{const e=n.entries[p]||{},pts=[rankPts(e.rapid,n.rapidCanceled),rankPts(e.blitz),rankPts(e.bullet)].sort((a,b)=>b-a);return pts[0]+pts[1]+(Number(e.bountyPts)||0)+(Number(e.underdogPts)||0)};
     const rows=computeStandings([n]).sort((a,b)=>bestTwo(b.player)-bestTwo(a.player)||b.tbGamePts-a.tbGamePts);
     if(rows[0]){const w=rows[0].player,pts=bestTwo(w);nw[w]=(nw[w]||0)+1;if(pts>bn.pts)bn={pts,who:w}}
     ['rapid','blitz','bullet'].forEach(f=>{if(f==='rapid'&&n.rapidCanceled)return;Object.entries(n.entries||{}).forEach(([p,e])=>{if(Number(e[f])===1)lw[f][p]=(lw[f][p]||0)+1})});
@@ -746,7 +738,7 @@ function render(){
     const rank=i+1,rb=rank===1?'gold':rank===2?'#e2e8f0':rank===3?'#fbbf24':'#9ca3af',isMe=state.user&&row.player.toLowerCase()===state.user.toLowerCase();
     const form=row.form.slice(-5).map(f=>`<span class="dot d-${f}"></span>`).join('');
     const rc=canceled?formatLegCell('Canceled',0,true):`<span style="color:#d1d5db">${row.rapidPts} pts</span>`,bc=canceled?formatLegCell(row.blitzRank,row.blitzPts,false):`<span style="color:#d1d5db">${row.blitzPts} pts</span>`,uc=canceled?formatLegCell(row.bulletRank,row.bulletPts,false):`<span style="color:#d1d5db">${row.bulletPts} pts</span>`;
-    return`<tr class="${isMe?'me-row':''}"><td style="color:${rb};font-weight:800">#${rank}</td><td class="clickable" onclick="openProfile('${esc(row.player)}')">${esc(row.player)}${isMe?' <span class="gold" style="font-size:10px">(You)</span>':''}</td><td class="c">${form||'—'}</td><td class="c">${rc}</td><td class="c">${bc}</td><td class="c">${uc}</td><td class="r gold" style="font-weight:800">${row.totalPts}</td><td class="r" style="color:#d1d5db">${row.tbGamePts.toFixed(1)}</td></tr>`;
+    return`<tr class="${isMe?'me-row':''}"><td style="color:${rb};font-weight:800">#${rank}</td><td class="clickable" onclick="openProfile('${esc(row.player)}')">${esc(row.player)}${isMe?' <span class="gold" style="font-size:10px">(You)</span>':''}</td><td class="c">${form||'—'}</td><td class="c">${rc}</td><td class="c">${bc}</td><td class="c">${uc}</td><td class="r" style="color:#6ee7b7;font-weight:700">+${row.underdogPts}</td><td class="r gold" style="font-weight:800">${row.totalPts}</td><td class="r" style="color:#d1d5db">${row.tbGamePts.toFixed(1)}</td></tr>`;
   }).join('');
   renderMyHQ();renderRaceChart();renderCalendar();renderAverages();renderAwards();renderHunt();renderHallOfFame();renderLiveSchedule();updateAuthBtn();
 }
@@ -767,9 +759,9 @@ function compareH2H(){
 }
 function openProfile(name){
   const modal=document.getElementById('profileModal'),st=computeStandings(state.nights),idx=st.findIndex(r=>r.player.toLowerCase()===name.toLowerCase());
-  const row=st[idx]||{player:name,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,form:[]},ps=playerStatsFor(name),trophies=getTrophiesFor(name,row,ps,idx>=0?idx+1:null);
+  const row=st[idx]||{player:name,totalPts:0,tbGamePts:0,legsPlayed:0,bountyPts:0,underdogPts:0,form:[]},ps=playerStatsFor(name),trophies=getTrophiesFor(name,row,ps,idx>=0?idx+1:null);
   modal.innerHTML=`<div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">${esc(row.player)}</h3><button class="btn" onclick="closeProfile()">✕</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px"><span class="pill p-all">Season: ${row.totalPts} pts</span><span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:12px"><span class="pill p-all">Season: ${row.totalPts} pts</span><span class="pill p-all">Underdog: +${row.underdogPts||0} pts</span><span class="pill p-all">Games: ${ps.my.length} (${ps.w}W-${ps.l}L-${ps.d}D)</span></div>
   <div class="sub-title"><span>Rivalry</span></div><div style="font-size:12px;color:#d1d5db">${ps.nemesis?`👹 Nemesis: <strong>${esc(ps.nemesis[0])}</strong> (${ps.nemesis[1].l}L)`:'👹 Nemesis: None'}<br>${ps.victim?`🍖 Prey: <strong>${esc(ps.victim[0])}</strong> (${ps.victim[1].w}W)`:'🍖 Prey: None'}</div>
   <div class="sub-title"><span>Trophies (${trophies.filter(t=>t.unlocked).length}/${trophies.length})</span></div><div style="display:flex;flex-wrap:wrap;gap:4px">${trophies.map(t=>t.unlocked?`<span class="badge-chip">${t.icon} ${t.name}</span>`:`<span class="pill p-cancel" style="opacity:.6">🔒 ${t.name}</span>`).join('')}</div>
   <div class="sub-title"><span>Recent Games</span></div>${ps.my.length?`<div class="games-scroll">${ps.my.slice(0,10).map(gameRow).join('')}</div>`:'<div class="empty-box">No games recorded yet.</div>'}</div>`;
