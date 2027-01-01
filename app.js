@@ -3,6 +3,8 @@ const OWNERS=['puccithemachine','pucci2quest'];
 const BOSS_USER='puccithemachine';
 const PLAYERS=['puccithemachine','kidusyz','Robel2705','MATITOCOLD1','nimo_5','RPGamU','abenu082'];
 const PTS={1:10,2:7,3:5,4:3,5:2,6:1,7:.5,DNP:0};
+const DEF_PTS=Object.assign({},PTS);
+function setPts(n){Object.assign(PTS,DEF_PTS);(n.pts||[]).forEach((v,i)=>PTS[i+1]=v)}
 const DEC29={date:'2026-12-29',label:'2026-12-29 Nightly',rapidCanceled:true,entries:{
   puccithemachine:{rapid:'DNP',blitz:1,bullet:2,tbGamePts:5,bountyPts:0},
   MATITOCOLD1:{rapid:'DNP',blitz:2,bullet:4,tbGamePts:2.5,bountyPts:0},
