@@ -14,7 +14,14 @@ const DEC29={date:'2026-12-29',label:'2026-12-29 Nightly',rapidCanceled:true,ent
 }};
 const MIN_DATE='2026-12-29';
 const CLUB_URL='https://www.chess.com/club/exhibitc';
-let UPCOMING_LINKS={'2026-12-31':{rapid:'https://www.chess.com/play/tournament/31376016'}};
+let UPCOMING_LINKS={
+  '2026-12-31':{rapid:'https://www.chess.com/play/tournament/31376016'},
+  '2027-01-01':{
+    rapid:'https://www.chess.com/play/tournament/31380646',
+    blitz:'https://www.chess.com/play/tournament/31380774',
+    bullet:'https://www.chess.com/play/tournament/31380918'
+  }
+};
 let state={
   calMonth:'2026-12',calSelected:'2026-12-29',calFormat:'summary',avgMode:'week',window:'season',
   nights:[structuredClone(DEC29)],
@@ -49,12 +56,31 @@ function normalizeLink(val){
   return s;
 }
 
-/* ===== MANUAL CONFIG ===== */
+/* ===== DEEP MERGE CONFIG (REMOTE WINS) ===== */
 function getStoredLinks(){try{return JSON.parse(localStorage.getItem('exhibit_links_json')||'{}')}catch(_){return{}}}
-function allLinks(){return Object.assign({},UPCOMING_LINKS,getStoredLinks())}
-function saveLinksLocal(obj){localStorage.setItem('exhibit_links_json',JSON.stringify(obj));UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,obj);renderLiveSchedule()}
+function deepMergeLinks(base,over){
+  const out=Object.assign({},base||{});
+  const b=over||{};
+  for(const k of Object.keys(b)){
+    if(k==='_bounty'){
+      const prev=out._bounty||{};
+      const next=Object.assign({},prev,b._bounty||{});
+      next.dailyTargets=Object.assign({},prev.dailyTargets||{},(b._bounty&&b._bounty.dailyTargets)||{});
+      out._bounty=next;
+    }else{
+      out[k]=b[k];
+    }
+  }
+  return out;
+}
+function allLinks(){return deepMergeLinks(UPCOMING_LINKS,getStoredLinks())}
+function saveLinksLocal(obj){
+  localStorage.setItem('exhibit_links_json',JSON.stringify(obj));
+  UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,obj);
+  renderLiveSchedule();
+}
 function getBountyCfg(){
-  const b=getStoredLinks()._bounty||{};
+  const b=(allLinks()._bounty)||{};
   return{
     weeklyEnabled:b.weeklyEnabled!==false,
     weeklyDate:b.weeklyDate||'',
@@ -71,9 +97,13 @@ function getBountyCfg(){
   };
 }
 function saveBountyCfg(patch){
-  const obj=getStoredLinks();
-  obj._bounty=Object.assign({},obj._bounty||{},patch);
-  localStorage.setItem('exhibit_links_json',JSON.stringify(obj));
+  const cur=getStoredLinks();
+  cur._bounty=Object.assign({},cur._bounty||{},patch);
+  if(patch.dailyTargets){
+    cur._bounty.dailyTargets=Object.assign({},(cur._bounty.dailyTargets||{}),patch.dailyTargets);
+  }
+  localStorage.setItem('exhibit_links_json',JSON.stringify(cur));
+  UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,cur);
   render();
 }
 function getSchedule(){
@@ -352,7 +382,7 @@ function openAdmin(){
       </label>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="saveBountySettingsFromAdmin('${esc(curDate)}')">✓ Save Manual Bounty &amp; Times</button>
+      <button class="btn gold" style="border-color:rgba(252,221,9,.5)" onclick="saveBountySettingsFromAdmin('${esc(curDate)}')">✓ Save &amp; Publish Bounty &amp; Times</button>
     </div>
 
     <div class="sub-title"><span>⚡ Saved Daily Targets (${dailyEntries.length})</span></div>
@@ -375,7 +405,7 @@ function openAdmin(){
       <label style="font-size:11px;color:#fda4af;font-weight:700">🔴 BULLET URL/ID<input id="ctrlBullet" class="sel" style="width:100%" value="${esc(cur.bullet||'')}"></label>
     </div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      <button class="btn gold" onclick="saveFromController()">✓ Save Links</button>
+      <button class="btn gold" onclick="saveFromController()">✓ Save &amp; Publish Links</button>
       <button class="btn" onclick="downloadLinksJson()">⬇ links.json</button>
     </div>
 
@@ -386,14 +416,14 @@ function openAdmin(){
       <button class="btn" onclick="adminToggleRapid('${esc(curDate)}',${curNight.rapidCanceled?false:true})">${curNight.rapidCanceled?'Uncancel Rapid':'Cancel Rapid'}</button>
     </div>
 
-    <div class="sub-title"><span>🚀 Publish to GitHub</span></div>
+    <div class="sub-title"><span>🚀 Publish to GitHub (REQUIRED for phone / other users)</span></div>
     <input id="ctrlToken" class="sel" type="password" placeholder="github_pat_..." style="width:100%" value="${esc(localStorage.getItem('exhibit_gh_token')||'')}">
     <div style="display:flex;gap:6px;margin-top:6px">
       <input id="ctrlRepo" class="sel" style="flex:2" value="${esc(localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard')}">
       <input id="ctrlBranch" class="sel" style="flex:1" value="${esc(localStorage.getItem('exhibit_gh_branch')||'main')}">
     </div>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      <button class="btn" style="color:#93c5fd" onclick="publishLinksToGitHub()">🚀 Publish links.json (Bounty &amp; Links)</button>
+      <button class="btn" style="color:#93c5fd;border-color:rgba(96,165,250,.6)" onclick="publishLinksToGitHub()">🚀 Publish links.json (Bounty &amp; Links)</button>
       <button class="btn" style="color:#93c5fd" onclick="publishLeaderboardToGitHub()">🚀 Publish leaderboard.json</button>
     </div>
     <div id="ctrlStatus" style="font-size:11px;margin-top:8px;color:#9ca3af"></div>
@@ -418,7 +448,7 @@ function deleteDailyTarget(d){
   const old=getBountyCfg(),dt=Object.assign({},old.dailyTargets||{});
   delete dt[d];saveBountyCfg({dailyTargets:dt});openAdmin();showToast(`Removed daily target for ${d}`);
 }
-function saveBountySettingsFromAdmin(curDate){
+async function saveBountySettingsFromAdmin(curDate){
   const old=getBountyCfg(),dailyTargets=Object.assign({},old.dailyTargets||{});
   const dailyDate=document.getElementById('cfgDailyDate').value||curDate;
   const dailyPick=document.getElementById('cfgDailyTarget').value;
@@ -436,7 +466,14 @@ function saveBountySettingsFromAdmin(curDate){
     blitzTime:document.getElementById('cfgBlitzTime').value||'21:05',
     bulletTime:document.getElementById('cfgBulletTime').value||'21:30'
   });
-  openAdmin();render();showToast('Manual bounty & time settings saved!');
+  openAdmin();
+  const token=localStorage.getItem('exhibit_gh_token');
+  if(token){
+    await publishLinksToGitHub(true);
+  }else{
+    showToast('Saved locally! Enter GitHub token & click Publish links.json so phones see it.');
+  }
+  render();
 }
 function closeAdmin(){document.getElementById('adminModal').classList.add('hide')}
 function clearAdminOverrides(){localStorage.removeItem('exhibit_admin_overrides');closeAdmin();render();showToast('Overrides cleared')}
@@ -453,7 +490,7 @@ function adminToggleRapid(date,canceled){
   openAdmin();render();showToast(`${date}: Rapid ${canceled?'Canceled':'Active'}`);
 }
 
-/* ===== LIVE SCHEDULE (RAW URL + COUNTDOWN + COPY BUTTON) ===== */
+/* ===== LIVE SCHEDULE ===== */
 function copyUrl(url){
   if(!url)return;
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -715,12 +752,20 @@ function closeProfile(){document.getElementById('profileModal').classList.add('h
 /* ===== LINKS & GITHUB ===== */
 function setCtrlDate(d){const el=document.getElementById('ctrlDate');if(el){el.value=d;loadDateIntoController(d)}}
 function loadDateIntoController(d){const cur=allLinks()[d]||{};document.getElementById('ctrlDate').value=d;document.getElementById('ctrlRapid').value=cur.rapid||'';document.getElementById('ctrlBlitz').value=cur.blitz||'';document.getElementById('ctrlBullet').value=cur.bullet||''}
-function saveFromController(){
+async function saveFromController(){
   const d=document.getElementById('ctrlDate').value,obj=getStoredLinks(),entry={};
   const r=normalizeLink(document.getElementById('ctrlRapid').value),b=normalizeLink(document.getElementById('ctrlBlitz').value),u=normalizeLink(document.getElementById('ctrlBullet').value);
   if(r)entry.rapid=r;if(b)entry.blitz=b;if(u)entry.bullet=u;
   if(Object.keys(entry).length)obj[d]=entry;else delete obj[d];
-  saveLinksLocal(obj);openAdmin();showToast(`Saved links for ${d}`);
+  saveLinksLocal(obj);
+  openAdmin();
+  const token=localStorage.getItem('exhibit_gh_token');
+  if(token){
+    const ok=await publishLinksToGitHub(true);
+    showToast(ok?`Saved & Published links for ${d}!`:`Saved locally for ${d}, publish failed!`);
+  }else{
+    showToast(`Saved locally! Click Publish links.json so phones see it.`);
+  }
 }
 function downloadLinksJson(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(allLinks(),null,2)],{type:'application/json'}));a.download='links.json';a.click();showToast('Downloaded links.json')}
 async function ghPut(repo,branch,token,path,content,msg){
@@ -731,19 +776,33 @@ async function ghPut(repo,branch,token,path,content,msg){
   const p=await fetch(`https://api.github.com/repos/${repo}/contents/${path}`,{method:'PUT',headers:{Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!p.ok)throw new Error('PUT '+p.status+': '+await p.text());
 }
-async function publishLinksToGitHub(){
-  const st=document.getElementById('ctrlStatus'),token=document.getElementById('ctrlToken').value.trim(),repo=document.getElementById('ctrlRepo').value.trim(),branch=document.getElementById('ctrlBranch').value.trim()||'main';
-  if(!token){st.textContent='⚠️ Enter GitHub token';return}
+async function publishLinksToGitHub(silent=false){
+  const st=document.getElementById('ctrlStatus'),token=(document.getElementById('ctrlToken')?.value||localStorage.getItem('exhibit_gh_token')||'').trim();
+  const repo=(document.getElementById('ctrlRepo')?.value||localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard').trim();
+  const branch=(document.getElementById('ctrlBranch')?.value||localStorage.getItem('exhibit_gh_branch')||'main').trim();
+  if(!token){if(st)st.textContent='⚠️ Enter GitHub token first!';return false}
   localStorage.setItem('exhibit_gh_token',token);localStorage.setItem('exhibit_gh_repo',repo);localStorage.setItem('exhibit_gh_branch',branch);
-  st.textContent='⏳ Publishing links.json…';
-  try{await ghPut(repo,branch,token,'links.json',JSON.stringify(allLinks(),null,2),'Update links & manual bounty config');st.textContent='✅ Published links.json!';showToast('Published links.json!')}catch(e){st.textContent='❌ '+e.message}
+  if(st){st.textContent='⏳ Publishing links.json to GitHub…';st.style.color='#93c5fd'}
+  try{
+    const merged=allLinks();
+    await ghPut(repo,branch,token,'links.json',JSON.stringify(merged,null,2),'Update links & manual bounty config');
+    if(st){st.textContent='✅ Published links.json! Phones will see it in ~30s.';st.style.color='#6ee7b7'}
+    if(!silent)showToast('Published links.json to GitHub!');
+    return true;
+  }catch(e){
+    if(st){st.textContent='❌ '+e.message;st.style.color='#fda4af'}
+    if(!silent)showToast('Publish failed: '+e.message);
+    return false;
+  }
 }
 async function publishLeaderboardToGitHub(){
-  const st=document.getElementById('ctrlStatus'),token=document.getElementById('ctrlToken').value.trim(),repo=document.getElementById('ctrlRepo').value.trim(),branch=document.getElementById('ctrlBranch').value.trim()||'main';
-  if(!token){st.textContent='⚠️ Enter GitHub token';return}
+  const st=document.getElementById('ctrlStatus'),token=(document.getElementById('ctrlToken')?.value||localStorage.getItem('exhibit_gh_token')||'').trim();
+  const repo=(document.getElementById('ctrlRepo')?.value||localStorage.getItem('exhibit_gh_repo')||'etpucci/exhibitC-chess-leaderboard').trim();
+  const branch=(document.getElementById('ctrlBranch')?.value||localStorage.getItem('exhibit_gh_branch')||'main').trim();
+  if(!token){if(st)st.textContent='⚠️ Enter GitHub token';return}
   localStorage.setItem('exhibit_gh_token',token);localStorage.setItem('exhibit_gh_repo',repo);localStorage.setItem('exhibit_gh_branch',branch);
-  st.textContent='⏳ Publishing leaderboard.json…';
-  try{await ghPut(repo,branch,token,'leaderboard.json',JSON.stringify({updated_at:new Date().toISOString(),nights:state.nights},null,2),'Update leaderboard');st.textContent='✅ Published leaderboard.json!';showToast('Published leaderboard.json!')}catch(e){st.textContent='❌ '+e.message}
+  if(st)st.textContent='⏳ Publishing leaderboard.json…';
+  try{await ghPut(repo,branch,token,'leaderboard.json',JSON.stringify({updated_at:new Date().toISOString(),nights:state.nights},null,2),'Update leaderboard');if(st)st.textContent='✅ Published leaderboard.json!';showToast('Published leaderboard.json!')}catch(e){if(st)st.textContent='❌ '+e.message}
 }
 
 function copyRecap(){
@@ -776,7 +835,7 @@ document.getElementById('downloadStoryBtn').addEventListener('click',downloadSto
 
 async function syncLiveJson(){
   try{
-    const r=await fetch('./leaderboard.json?t='+Date.now());if(!r.ok)return;
+    const r=await fetch('./leaderboard.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const d=await r.json();
     if(Array.isArray(d.nights)){
       const mp=new Map([[DEC29.date,structuredClone(DEC29)]]);
@@ -789,7 +848,7 @@ async function syncLiveJson(){
 }
 async function loadGames(){
   try{
-    const r=await fetch('./games.json?t='+Date.now());
+    const r=await fetch('./games.json?t='+Date.now(),{cache:'no-store'});
     if(r.ok){
       const d=await r.json();ALL_GAMES=Array.isArray(d.games)?d.games:[];
       ALL_GAMES.forEach(g=>{playerName(g.white?.username);playerName(g.black?.username)});
@@ -799,15 +858,24 @@ async function loadGames(){
 }
 async function loadLinksJson(){
   try{
-    const r=await fetch('./links.json?t='+Date.now());
-    if(r.ok){const d=await r.json();if(d&&typeof d==='object')UPCOMING_LINKS=Object.assign({},UPCOMING_LINKS,d,getStoredLinks())}
+    const r=await fetch('./links.json?t='+Date.now(),{cache:'no-store'});
+    if(r.ok){
+      const d=await r.json();
+      if(d&&typeof d==='object'){
+        // Remote links.json is source of truth; deep-merge so _bounty / dailyTargets aren't wiped
+        UPCOMING_LINKS=deepMergeLinks(UPCOMING_LINKS,d);
+        // Also refresh local cache to match remote
+        const local=deepMergeLinks(getStoredLinks(),d);
+        localStorage.setItem('exhibit_links_json',JSON.stringify(local));
+      }
+    }
   }catch(_){}
   renderLiveSchedule();renderHunt();
 }
 
 (async()=>{
   state.nights=applyAdminOverridesToNights(state.nights);
-  render();populateH2H();loadLinksJson();syncLiveJson();loadGames();
+  render();populateH2H();await loadLinksJson();syncLiveJson();loadGames();
   if(!state.user)setTimeout(()=>openAuth(true),250);
   setInterval(()=>{const e=eatNowParts(),clk=document.getElementById('eatClock');if(clk)clk.textContent=`${String(e.H).padStart(2,'0')}:${String(e.M).padStart(2,'0')}:${String(e.S).padStart(2,'0')} EAT`},1000);
   renderLiveSchedule();setInterval(renderLiveSchedule,30000);
