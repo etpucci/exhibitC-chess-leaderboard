@@ -306,17 +306,31 @@ function saveAdminOverrides(o){const cur=allLinks();cur._overrides=o;saveLinksLo
 /* manualPts = manual points already counted in bountyPts, so nothing is added twice. */
 function applyAdminOverridesToNights(nights){
   const ov=getAdminOverrides(),blank=()=>({rapid:'DNP',blitz:'DNP',bullet:'DNP',tbGamePts:0,bountyPts:0});
+  // An admin can award points on a date with no tournament. Create a
+  // points-only night so season standings, charts and profiles all see it.
+  for(const [d,awards] of Object.entries(ov.bounty||{})){
+    if(!isDateKey(d)||!awards||!Object.values(awards).some(v=>Number(v)!==0))continue;
+    if(!nights.some(n=>dateOf(n)===d)){
+      nights.push({date:d,label:d+' Manual Points',rapidCanceled:true,entries:{},_manualOnly:true});
+    }
+  }
   nights.forEach(n=>{
     const d=dateOf(n);if(!d)return;
     if(ov.canceled[d]!==undefined)n.rapidCanceled=!!ov.canceled[d];
     const add=ov.bounty[d]||{};
-    Object.keys(add).forEach(p=>{n.entries[p]=n.entries[p]||blank()});
+    Object.keys(add).forEach(p=>{if(Number(add[p])){playerName(p);n.entries[p]=n.entries[p]||blank()}});
     Object.entries(n.entries).forEach(([p,e])=>{
       const want=Number(add[p])||0,have=Number(e.manualPts)||0;
       if(want!==have){e.bountyPts=(Number(e.bountyPts)||0)+want-have;e.manualPts=want}
     });
-    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{n.entries[p]=n.entries[p]||blank();n.entries[p].tbGamePts=Number(val)||0});
+    Object.entries(ov.bonus[d]||{}).forEach(([p,val])=>{playerName(p);n.entries[p]=n.entries[p]||blank();n.entries[p].tbGamePts=Number(val)||0});
   });
+  // Remove empty temporary nights when their last manual award is undone.
+  for(let i=nights.length-1;i>=0;i--){
+    const n=nights[i];
+    if(n._manualOnly&&!Object.values(n.entries).some(e=>Number(e.bountyPts)||Number(e.tbGamePts)))nights.splice(i,1);
+  }
+  nights.sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
   return nights;
 }
 function openAdmin(){
