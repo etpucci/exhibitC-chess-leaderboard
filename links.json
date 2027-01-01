@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T12:00:00Z",
+  "updated_at": "2027-01-01T12:18:44.573Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -9,8 +9,7 @@
     "dailyEnabled": true,
     "dailyPot": 3,
     "dailyTargets": {
-      "2026-12-31": "MATITOCOLD1",
-      "2027-01-01": "RPGamU"
+      "2027-01-01": "nimo_5"
     },
     "rapidTime": "20:30",
     "blitzTime": "21:05",
