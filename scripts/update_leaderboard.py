@@ -272,6 +272,7 @@ def main():
         for player, add_b in (ov_bounty.get(date) or {}).items():
             e = night["entries"].setdefault(player, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0,"bountyPts":0,"weeklyPts":0,"dailyPts":0,"bossPts":0,"completerPts":0})
             e["bountyPts"] = round((e.get("bountyPts") or 0) + float(add_b), 2)
+            e["manualPts"] = float(add_b)
         for player, tb_val in (ov_bonus.get(date) or {}).items():
             e = night["entries"].setdefault(player, {"rapid":"DNP","blitz":"DNP","bullet":"DNP","tbGamePts":0,"bountyPts":0,"weeklyPts":0,"dailyPts":0,"bossPts":0,"completerPts":0})
             e["tbGamePts"] = float(tb_val)
