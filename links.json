@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T15:23:35.101Z",
+  "updated_at": "2027-01-01T19:03:49.097Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -69,5 +69,10 @@
     "completer": 1,
     "streakNights": 3,
     "streakPts": 3
+  },
+  "2027-01-02": {
+    "rapid": "https://www.chess.com/play/tournament/31385058",
+    "blitz": "https://www.chess.com/play/tournament/31385232",
+    "bullet": "https://www.chess.com/play/tournament/31385462"
   }
 }
