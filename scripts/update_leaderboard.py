@@ -96,6 +96,27 @@ def leg_rank(games, fmt, eligible):
     ranked = sorted(((u, sc[u], buchholz(u)) for u in played), key=lambda t: (t[1], t[2]), reverse=True)
     return [(u, p) for u, p, _ in ranked], sc
 
+DRAW_RESULTS = {"agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient"}
+
+def underdog_award(g):
+    white, black = g.get("white") or {}, g.get("black") or {}
+    try:
+        wr, br = float(white["rating"]), float(black["rating"])
+    except (KeyError, TypeError, ValueError):
+        return None, 0
+    if wr == br:
+        return None, 0
+    low, high = (white, black) if wr < br else (black, white)
+    name = (low.get("username") or "").strip()
+    if not name:
+        return None, 0
+    diff = abs(wr - br)
+    if low.get("result") == "win":
+        return name, (5 if diff >= 400 else 3 if diff >= 200 else 1 if diff >= 100 else 0)
+    if diff >= 400 and low.get("result") in DRAW_RESULTS and high.get("result") in DRAW_RESULTS:
+        return name, 1
+    return name, 0
+
 def main():
     now = datetime.now(EAT)
     yr, mo = now.year, now.month
@@ -170,6 +191,18 @@ def main():
         d = g.get("date")
         if d: by_date.setdefault(d, []).append(g)
 
+    # Derive bonuses from the full recorded game log, not from rankings.
+    # Recomputed from scratch each run, so no double awards.
+    underdog_by_date = {}
+    missing_rating_games = 0
+    for date, gs in by_date.items():
+        for g in gs:
+            if g.get("white", {}).get("rating") is None or g.get("black", {}).get("rating") is None:
+                missing_rating_games += 1
+            name, pts = underdog_award(g)
+            if name and pts:
+                key = name.lower()
+                underdog_by_date.setdefault(date, {})[key] = underdog_by_date.setdefault(date, {}).get(key, 0) + pts
     nights = []
     for date in sorted(by_date):
         gs = by_date[date]
@@ -295,6 +328,14 @@ def main():
         locked = date in prev and date < current
         night = prev[date] if locked else built.get(date, prev.get(date))
         entries = night["entries"]
+        # Update only the underdog field on locked nights. Existing ranks,
+        # bounties and streak points remain untouched.
+        ud = underdog_by_date.get(date, {})
+        for name, pts in ud.items():
+            display = next((p for p in entries if p.lower() == name), disp.get(name, name))
+            entries.setdefault(display, {"rapid":"DNP", "blitz":"DNP", "bullet":"DNP", "tbGamePts":0, "bountyPts":0})
+        for p, e in entries.items():
+            e["underdogPts"] = ud.get(p.lower(), 0)
         if not locked:
             night["pts"] = site.get("points", [10, 7, 5, 3, 2, 1, 0.5])
         else:
@@ -324,6 +365,7 @@ def main():
     Path("leaderboard.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
     Path("games.json").write_text(json.dumps({"updated_at": payload["updated_at"], "games": game_log}, indent=2), encoding="utf-8")
     print(f"Wrote leaderboard.json ({len(nights)} nights) and games.json ({len(game_log)} games).")
+    print(f"Underdog audit: {missing_rating_games} game(s) missing ratings; no bonuses invented for them.")
 
 if __name__ == "__main__":
     main()
