@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:22:31.593Z",
+  "updated_at": "2027-01-01T14:23:38.002Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -18,7 +18,9 @@
   },
   "_overrides": {
     "bounty": {
-      "2027-01-01": {}
+      "2027-01-01": {
+        "RPGamU": 1
+      }
     },
     "canceled": {},
     "bonus": {}
@@ -29,7 +31,7 @@
     "bullet": "https://www.chess.com/play/tournament/31380918"
   },
   "_site": {
-    "banner": "todays bounty is nimo_5 win against him and get sweet 3 points",
+    "banner": "todays bounty is nimo_5 win against him for free 2 points",
     "hidden": [],
     "points": [
       10,
