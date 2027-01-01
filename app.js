@@ -323,7 +323,7 @@ function openAdmin(){
   const links=allLinks(),defDate=todayEAT(),cur=links[defDate]||{},cfg=getBountyCfg();
   const allPlayers=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].sort();
   const curDate=state.calSelected||todayEAT(),curNight=state.nights.find(n=>dateOf(n)===curDate)||{rapidCanceled:false};
-  const dailyCur=cfg.dailyTargets[curDate]||'';
+  const dailyDay=state.adminDailyDate||defDate,dailyCur=cfg.dailyTargets[dailyDay]||'';
   const dailyEntries=Object.entries(cfg.dailyTargets||{}).filter(([d])=>isDateKey(d)).sort().reverse();
 
   bg.innerHTML=`<div class="modal" style="max-width:680px">
@@ -365,7 +365,7 @@ function openAdmin(){
         <input id="cfgDailyPot" type="number" step="1" class="sel" style="width:100%;margin-top:3px" value="${cfg.dailyPot}">
       </label>
       <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY DATE
-        <input id="cfgDailyDate" type="date" class="sel" style="width:100%;margin-top:3px" value="${esc(curDate)}" onchange="refreshAdminDailyPick(this.value)">
+        <input id="cfgDailyDate" type="date" class="sel" style="width:100%;margin-top:3px" value="${esc(dailyDay)}" onchange="refreshAdminDailyPick(this.value)">
       </label>
       <label style="font-size:11px;color:#6ee7b7;font-weight:700">DAILY TARGET (manual)
         <select id="cfgDailyTarget" class="sel" style="width:100%;margin-top:3px">
@@ -457,6 +457,7 @@ async function saveBountySettingsFromAdmin(curDate){
   const old=getBountyCfg(),dailyTargets=Object.assign({},old.dailyTargets||{});
   const dailyDate=document.getElementById('cfgDailyDate').value||curDate;
   const dailyPick=document.getElementById('cfgDailyTarget').value;
+  state.adminDailyDate=dailyDate;
   if(dailyPick)dailyTargets[dailyDate]=dailyPick;else delete dailyTargets[dailyDate];
   saveBountyCfg({
     weeklyEnabled:document.getElementById('cfgWeeklyEnabled').value==='1',
