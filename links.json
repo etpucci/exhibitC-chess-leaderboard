@@ -7,6 +7,17 @@
     "weeklyTime": "20:30",
     "dailyEnabled": true,
     "dailyPot": 2,
-    "dailyTargets": { "2026-12-31": "MATITOCOLD1" }
+    "dailyTargets": {
+      "2026-12-31": "MATITOCOLD1",
+      "2027-01-01": "RPGamU"
+    },
+    "rapidTime": "20:30",
+    "blitzTime": "21:05",
+    "bulletTime": "21:30"
+  },
+  "2027-01-01": {
+    "rapid": "https://www.chess.com/play/tournament/31380646",
+    "blitz": "https://www.chess.com/play/tournament/31380774",
+    "bullet": "https://www.chess.com/play/tournament/31380918"
   }
 }
