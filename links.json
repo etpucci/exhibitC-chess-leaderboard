@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T07:07:21.102Z",
+  "updated_at": "2027-01-02T07:07:31.418Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -21,6 +21,9 @@
     "bounty": {
       "2027-01-01": {
         "RPGamU": 1
+      },
+      "2027-01-02": {
+        "kidusyz": 10
       }
     },
     "canceled": {},
