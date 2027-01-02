@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T19:04:43.378Z",
+  "updated_at": "2027-01-02T06:26:08.406Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -9,7 +9,8 @@
     "dailyEnabled": true,
     "dailyPot": 3,
     "dailyTargets": {
-      "2027-01-01": "nimo_5"
+      "2027-01-01": "nimo_5",
+      "2027-01-02": "ebd26"
     },
     "rapidTime": "20:30",
     "blitzTime": "21:05",
