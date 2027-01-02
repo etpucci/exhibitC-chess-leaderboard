@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-02T06:27:41.210Z",
+  "updated_at": "2027-01-02T07:03:40.220Z",
   "_bounty": {
     "weeklyEnabled": true,
     "weeklyDate": "2027-01-02",
@@ -34,6 +34,9 @@
   "_site": {
     "banner": "todays bounty is ebd26 win against him for sweet 3 points also look out for puccithemachin 21 bounty points",
     "hidden": [],
+    "removed": [
+      "Franckulin"
+    ],
     "points": [
       10,
       7,
@@ -43,6 +46,11 @@
       1,
       0.5
     ],
+    "bossWin": 5,
+    "bossDraw": 2,
+    "completer": 1,
+    "streakNights": 3,
+    "streakPts": 3,
     "tiers": {
       "Wins": [
         1,
@@ -64,13 +72,7 @@
         5,
         20
       ]
-    },
-    "bossWin": 5,
-    "bossDraw": 2,
-    "completer": 1,
-    "streakNights": 3,
-    "streakPts": 3,
-    "removed": []
+    }
   },
   "2027-01-02": {
     "rapid": "https://www.chess.com/play/tournament/31385058",
