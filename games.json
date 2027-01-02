@@ -1,6 +1,438 @@
 {
-  "updated_at": "2027-01-01 02:58 EAT",
+  "updated_at": "2027-01-02 03:26 EAT",
   "games": [
+    {
+      "date": "2027-01-01",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31380918",
+      "url": "https://www.chess.com/game/live/191544672730",
+      "end_time": 1798828630,
+      "time_class": "bullet",
+      "white": {
+        "username": "kidusyz",
+        "result": "win",
+        "rating": 824
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "checkmated",
+        "rating": 1430
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31380918",
+      "url": "https://www.chess.com/game/live/191544672728",
+      "end_time": 1798828530,
+      "time_class": "bullet",
+      "white": {
+        "username": "Robel2705",
+        "result": "win",
+        "rating": 759
+      },
+      "black": {
+        "username": "ebd26",
+        "result": "resigned",
+        "rating": 670
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31380918",
+      "url": "https://www.chess.com/game/live/191544357560",
+      "end_time": 1798828385,
+      "time_class": "bullet",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1430
+      },
+      "black": {
+        "username": "Robel2705",
+        "result": "timeout",
+        "rating": 759
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "bullet",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-bullet-31380918",
+      "url": "https://www.chess.com/game/live/191544357248",
+      "end_time": 1798828362,
+      "time_class": "bullet",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "checkmated",
+        "rating": 613
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "win",
+        "rating": 824
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543749724",
+      "end_time": 1798828216,
+      "time_class": "blitz",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "timeout",
+        "rating": 770
+      },
+      "black": {
+        "username": "ebd26",
+        "result": "win",
+        "rating": 713
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543749728",
+      "end_time": 1798828145,
+      "time_class": "blitz",
+      "white": {
+        "username": "kidusyz",
+        "result": "win",
+        "rating": 800
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "checkmated",
+        "rating": 439
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543749726",
+      "end_time": 1798828053,
+      "time_class": "blitz",
+      "white": {
+        "username": "Robel2705",
+        "result": "agreed",
+        "rating": 1010
+      },
+      "black": {
+        "username": "Franckulin",
+        "result": "agreed",
+        "rating": 1243
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543086208",
+      "end_time": 1798827814,
+      "time_class": "blitz",
+      "white": {
+        "username": "Robel2705",
+        "result": "win",
+        "rating": 1010
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "timeout",
+        "rating": 439
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543086202",
+      "end_time": 1798827778,
+      "time_class": "blitz",
+      "white": {
+        "username": "Franckulin",
+        "result": "resigned",
+        "rating": 1243
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191543086204",
+      "end_time": 1798827760,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "checkmated",
+        "rating": 996
+      },
+      "black": {
+        "username": "ebd26",
+        "result": "win",
+        "rating": 713
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191542462500",
+      "end_time": 1798827407,
+      "time_class": "blitz",
+      "white": {
+        "username": "nimo_5",
+        "result": "timeout",
+        "rating": 439
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191542462494",
+      "end_time": 1798827364,
+      "time_class": "blitz",
+      "white": {
+        "username": "ebd26",
+        "result": "win",
+        "rating": 713
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "timeout",
+        "rating": 800
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191542462498",
+      "end_time": 1798827243,
+      "time_class": "blitz",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 996
+      },
+      "black": {
+        "username": "Robel2705",
+        "result": "checkmated",
+        "rating": 1010
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191542462492",
+      "end_time": 1798827227,
+      "time_class": "blitz",
+      "white": {
+        "username": "glizy_09",
+        "result": "timeout",
+        "rating": 579
+      },
+      "black": {
+        "username": "Franckulin",
+        "result": "win",
+        "rating": 1243
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191541911248",
+      "end_time": 1798827026,
+      "time_class": "blitz",
+      "white": {
+        "username": "Franckulin",
+        "result": "win",
+        "rating": 1243
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "timeout",
+        "rating": 800
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191541911246",
+      "end_time": 1798826994,
+      "time_class": "blitz",
+      "white": {
+        "username": "Robel2705",
+        "result": "repetition",
+        "rating": 1010
+      },
+      "black": {
+        "username": "ebd26",
+        "result": "repetition",
+        "rating": 713
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191541911250",
+      "end_time": 1798826993,
+      "time_class": "blitz",
+      "white": {
+        "username": "glizy_09",
+        "result": "win",
+        "rating": 579
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "checkmated",
+        "rating": 996
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "blitz",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-blitz-31380774",
+      "url": "https://www.chess.com/game/live/191541911244",
+      "end_time": 1798826890,
+      "time_class": "blitz",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 770
+      },
+      "black": {
+        "username": "hu_lk9",
+        "result": "timeout",
+        "rating": 1086
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191539180452",
+      "end_time": 1798826018,
+      "time_class": "rapid",
+      "white": {
+        "username": "hu_lk9",
+        "result": "resigned",
+        "rating": 1086
+      },
+      "black": {
+        "username": "kidusyz",
+        "result": "win",
+        "rating": 1117
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191539180450",
+      "end_time": 1798825918,
+      "time_class": "rapid",
+      "white": {
+        "username": "MATITOCOLD1",
+        "result": "checkmated",
+        "rating": 1169
+      },
+      "black": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1430
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191539180446",
+      "end_time": 1798825629,
+      "time_class": "rapid",
+      "white": {
+        "username": "ebd26",
+        "result": "win",
+        "rating": 961
+      },
+      "black": {
+        "username": "nimo_5",
+        "result": "resigned",
+        "rating": 929
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191538451484",
+      "end_time": 1798825030,
+      "time_class": "rapid",
+      "white": {
+        "username": "puccithemachine",
+        "result": "win",
+        "rating": 1430
+      },
+      "black": {
+        "username": "hu_lk9",
+        "result": "checkmated",
+        "rating": 1086
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191538451884",
+      "end_time": 1798825005,
+      "time_class": "rapid",
+      "white": {
+        "username": "nimo_5",
+        "result": "checkmated",
+        "rating": 929
+      },
+      "black": {
+        "username": "MATITOCOLD1",
+        "result": "win",
+        "rating": 1169
+      }
+    },
+    {
+      "date": "2027-01-01",
+      "format": "rapid",
+      "tournament": "https://api.chess.com/pub/tournament/exhibit-rapid-31380646",
+      "url": "https://www.chess.com/game/live/191538451512",
+      "end_time": 1798824766,
+      "time_class": "rapid",
+      "white": {
+        "username": "kidusyz",
+        "result": "win",
+        "rating": 1117
+      },
+      "black": {
+        "username": "zylox2z",
+        "result": "checkmated",
+        "rating": 446
+      }
+    },
     {
       "date": "2026-12-31",
       "format": "bullet",
