@@ -131,7 +131,7 @@ def main():
     site = links_cfg.get("_site") or {}
     boss_win, boss_draw = site.get("bossWin", 5), site.get("bossDraw", 2)
     completer = site.get("completer", 1)
-    EXCLUDED_PLAYERS.update(p.lower() for p in site.get("hidden", []))
+    EXCLUDED_PLAYERS.update(str(p).lower() for p in (site.get("removed", []) or []) + (site.get("hidden", []) or []))
     prev = {}
     if Path("leaderboard.json").exists():
         prev = {n["date"]: n for n in json.loads(Path("leaderboard.json").read_text(encoding="utf-8")).get("nights", [])}
