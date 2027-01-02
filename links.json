@@ -69,7 +69,8 @@
     "bossDraw": 2,
     "completer": 1,
     "streakNights": 3,
-    "streakPts": 3
+    "streakPts": 3,
+    "removed": []
   },
   "2027-01-02": {
     "rapid": "https://www.chess.com/play/tournament/31385058",
