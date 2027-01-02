@@ -1,6 +1,6 @@
 /* Admin page + extras. Settings live in links.json under _site. */
 const SITE_DEF = {
-  banner: '', hidden: [], points: [10, 7, 5, 3, 2, 1, 0.5],
+  banner: '', hidden: [], removed: [], points: [10, 7, 5, 3, 2, 1, 0.5],
   bossWin: 5, bossDraw: 2, completer: 1, streakNights: 3, streakPts: 3,
   tiers: { Wins: [1, 25, 100], Games: [5, 50, 200], Nights: [2, 10, 30], Bounties: [1, 5, 20] }
 };
@@ -13,10 +13,12 @@ const site = () => {
     tiers: { ...SITE_DEF.tiers, ...(raw.tiers || {}) }
   };
 };
+const removedPlayers = () => new Set([...(site().removed || []), ...(site().hidden || [])].map(p => String(p).toLowerCase()));
+const isRemovedPlayer = name => removedPlayers().has(String(name || '').toLowerCase());
 const _standings = computeStandings;
 computeStandings = l => {
-  const h = site().hidden.map(x => x.toLowerCase());
-  return _standings(l).filter(r => !h.includes(r.player.toLowerCase()));
+  const h = removedPlayers();
+  return _standings(l).filter(r => !h.has(r.player.toLowerCase()));
 };
 const _trophies = getTrophiesFor;
 getTrophiesFor = (u, row, ps, rank) => {
@@ -59,7 +61,7 @@ openAdmin = function () {
   const closeBtn = box.querySelector('[onclick="closeAdmin()"]');
   if (closeBtn) closeBtn.textContent = '← Back';
   const s = site();
-  const names = [...new Set([...PLAYERS, ...ALL_GAMES.flatMap(g => [g.white?.username, g.black?.username]).filter(Boolean)])].sort();
+  const names = [...new Map([...PLAYERS, ...ALL_GAMES.flatMap(g => [g.white?.username, g.black?.username]).filter(Boolean)].map(p => [p.toLowerCase(),p])).values()].sort((a,b)=>a.localeCompare(b));
   const opts = names.map(p => `<option>${esc(p)}</option>`).join('');
   const inp = (id, label, v, type = 'text') => `<label style="font-size:11px;display:block;margin-top:6px">${label}<input id="${id}" type="${type}" class="sel" style="width:100%" value="${esc(String(v))}"></label>`;
   const log = Object.entries(getAdminOverrides().bounty || {}).flatMap(([d, o]) =>
@@ -74,10 +76,45 @@ openAdmin = function () {
     <div class="sub-title"><span>🏅 Achievements (bronze, silver, gold)</span></div>
     ${Object.entries(s.tiers).map(([k, t]) => inp('xTier' + k, k, t.join(','))).join('')}
     <div class="sub-title"><span>📢 Announcement</span></div>${inp('xBanner', 'Blank = no banner', s.banner)}
-    <div class="sub-title"><span>🚫 Hidden players</span></div>
-    <select id="xHidden" class="sel" multiple size="6" style="width:100%">${names.map(p => `<option ${s.hidden.includes(p) ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>
+      <div class="sub-title"><span>👥 Player Management</span></div>
+      <p style="font-size:12px;color:#aab3c2">Remove players from active rankings and menus without deleting their game history. Restore anytime.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+        <section style="border:1px solid #334155;border-radius:12px;padding:10px"><strong style="color:#6ee7b7">Active players</strong><div id="xActivePlayers" style="margin-top:8px;max-height:260px;overflow:auto"></div></section>
+        <section style="border:1px solid #334155;border-radius:12px;padding:10px"><strong style="color:#fda4af">Removed players</strong><div id="xRemovedPlayers" style="margin-top:8px;max-height:260px;overflow:auto"></div></section>
+      </div>
     <button class="btn gold" id="xSave" style="margin-top:10px">✓ Save &amp; Publish Site Settings</button>
   </div>`);
+    function drawPlayerManagement(){
+      const removed=removedPlayers();
+      const all=[...new Map([...names,...(s.removed||[]),...(s.hidden||[])].map(p=>[p.toLowerCase(),p])).values()];
+      for(const [id,players,action] of [
+        ['xActivePlayers',all.filter(p=>!removed.has(p.toLowerCase())),'Remove'],
+        ['xRemovedPlayers',all.filter(p=>removed.has(p.toLowerCase())),'Restore']
+      ]){
+        const el=document.getElementById(id);if(!el)continue;
+        el.replaceChildren();
+        if(!players.length){const empty=document.createElement('p');empty.textContent='None';empty.style.color='#9ca3af';el.appendChild(empty)}
+        for(const player of players){
+          const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #29303c';
+          const label=document.createElement('span');label.textContent=player;label.style.cssText='font-size:12px;overflow-wrap:anywhere';
+          const btn=document.createElement('button');btn.type='button';btn.className='btn';btn.textContent=action;
+          btn.style.cssText='padding:5px 9px;font-size:11px;flex-shrink:0';
+          btn.addEventListener('click',async()=>{
+            if(action==='Remove'&&!confirm('Remove '+player+' from active rankings and menus? Historical records will be kept.'))return;
+            rememberToken();const cur=allLinks(),cfg={...SITE_DEF,...(cur._site||{})};
+            const list=new Map([...(cfg.removed||[]),...(cfg.hidden||[])].map(p=>[p.toLowerCase(),p]));
+            if(action==='Remove')list.set(player.toLowerCase(),player);else list.delete(player.toLowerCase());
+            cfg.removed=[...list.values()];cfg.hidden=[];cur._site=cfg;
+            saveLinksLocal(cur);
+            populateH2H();render();openAdmin();
+            const ok=await publishIfPossible();
+            showToast(ok?player+' '+(action==='Remove'?'removed':'restored')+' and published':'Saved locally; publish links.json to sync other devices');
+          });
+          row.append(label,btn);el.appendChild(row);
+        }
+      }
+    }
+    drawPlayerManagement();
   const val = id => document.getElementById(id).value;
   const parseList = id => val(id).split(',').map(x => Number(x.trim()));
   const done = async () => {
@@ -109,7 +146,7 @@ openAdmin = function () {
     const cur = allLinks();
     cur._site = {
       banner: val('xBanner').trim(),
-      hidden: [...document.getElementById('xHidden').selectedOptions].map(o => o.value),
+      removed: [...new Map([...(s.removed||[]),...(s.hidden||[])].map(p=>[p.toLowerCase(),p])).values()], hidden: [],
       points, tiers,
       bossWin: Number(val('xBossWin')), bossDraw: Number(val('xBossDraw')),
       completer: Number(val('xCompleter')), streakNights: Number(val('xStreakN')), streakPts: Number(val('xStreakP'))
