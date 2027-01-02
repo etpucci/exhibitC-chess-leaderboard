@@ -120,7 +120,7 @@ function manualDailyTarget(date){
 function isOwnerName(n){return OWNERS.includes((n||'').trim().toLowerCase())}
 function getSelectablePlayers(){
   return[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])]
-    .filter(n=>n&&!isOwnerName(n)).sort((a,b)=>a.localeCompare(b));
+    .filter(n=>n&&!isOwnerName(n)&&!(typeof isRemovedPlayer==='function'&&isRemovedPlayer(n))).sort((a,b)=>a.localeCompare(b));
 }
 function openAuth(force=false){
   const bg=document.getElementById('authModal'),names=getSelectablePlayers(),cur=state.user;
@@ -329,7 +329,7 @@ function openAdmin(){
   if(!state.isAdmin){openAuth(true);return}
   const bg=document.getElementById('adminModal');
   const links=allLinks(),defDate=todayEAT(),cur=links[defDate]||{},cfg=getBountyCfg();
-  const allPlayers=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].sort();
+  const allPlayers=[...new Set([...PLAYERS,...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean)])].filter(p=>!(typeof isRemovedPlayer==='function'&&isRemovedPlayer(p))).sort();
   const curDate=state.calSelected||todayEAT(),curNight=state.nights.find(n=>dateOf(n)===curDate)||{rapidCanceled:false};
   const dailyDay=state.adminDailyDate||defDate,dailyCur=cfg.dailyTargets[dailyDay]||'';
   const dailyEntries=Object.entries(cfg.dailyTargets||{}).filter(([d])=>isDateKey(d)).sort().reverse();
@@ -718,7 +718,7 @@ function renderAverages(){
   const out=document.getElementById('avgResults');out.replaceChildren();
   for(const leg of['rapid','blitz','bullet']){
     const c=document.createElement('div');c.className='card';c.style.margin='0';
-    const rows=PLAYERS.map(player=>{const pl=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return[];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number(v)>0?[Number(v)]:[]});return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)}}).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count);
+    const rows=PLAYERS.filter(p=>!(typeof isRemovedPlayer==='function'&&isRemovedPlayer(p))).map(player=>{const pl=nights.flatMap(n=>{if(leg==='rapid'&&n.rapidCanceled)return[];const v=n.entries[player]?.[leg];return v!=='DNP'&&Number(v)>0?[Number(v)]:[]});return{player,count:pl.length,avg:pl.reduce((a,b)=>a+b,0)/(pl.length||1)}}).filter(r=>r.count>=3).sort((a,b)=>a.avg-b.avg||b.count-a.count);
     c.innerHTML=`<div class="gold" style="font-weight:700;font-size:13px;text-transform:capitalize;margin-bottom:6px">${leg}</div>`+(rows.length?rows.map((r,i)=>`<div style="border-top:1px solid rgba(255,255,255,.08);padding:4px 0;font-size:12px">#${i+1} ${esc(r.player)} · ${r.avg.toFixed(2)} (${r.count})</div>`).join(''):'<div style="font-size:11px;color:#9ca3af">No player has 3 appearances yet.</div>');
     out.appendChild(c);
   }
@@ -744,7 +744,7 @@ function render(){
 }
 function setWindow(w){state.window=w;['season','month','week'].forEach(x=>document.getElementById('win'+x[0].toUpperCase()+x.slice(1)).classList.toggle('on',w===x));render()}
 function populateH2H(){
-  const names=[...new Set([...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean),...PLAYERS])].sort((a,b)=>a.localeCompare(b));
+  const names=[...new Set([...ALL_GAMES.flatMap(g=>[g.white?.username,g.black?.username]).filter(Boolean),...PLAYERS])].filter(p=>!(typeof isRemovedPlayer==='function'&&isRemovedPlayer(p))).sort((a,b)=>a.localeCompare(b));
   const opts=names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join(''),l=document.getElementById('h2hLeft'),r=document.getElementById('h2hRight');
   l.innerHTML=opts;r.innerHTML=opts;if(names.length>1){l.value=names[0];r.value=names[1]}compareH2H();
 }
